@@ -1,3 +1,4 @@
+import { MediaImage } from "../components/MediaImage";
 import { ArrowLeftIcon, BookOpenIcon, ClockIcon } from "@heroicons/react/24/outline";
 import { PortableText } from "@portabletext/react";
 import { Link } from "react-router";
@@ -133,7 +134,7 @@ export function BlogArticleContent({
           }
         >
           {post.imageSrc ? (
-            <img
+            <MediaImage
               src={post.imageSrc}
               alt={post.imageAlt ?? ""}
               className="h-[22rem] w-full object-cover md:h-[30rem]"
