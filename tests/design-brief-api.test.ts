@@ -125,7 +125,7 @@ function createFakeSupabase({ existing = null, storedAssets = [], storedFiles = 
       calls.createSigned.push(path);
       return signedError
         ? { data: null, error: signedError }
-        : { data: { path, token: "signed-upload-token", signedUrl: `https://storage.test/${path}` }, error: null };
+        : { data: { path, token: "signed-upload-token", signedUrl: `https://storage.test/${path}` }, error: null }; // secret-scan:allow — mock storage response
     },
     async list(prefix) {
       calls.listed.push(prefix);
