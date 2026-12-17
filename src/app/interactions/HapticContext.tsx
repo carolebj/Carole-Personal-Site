@@ -2,8 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { scheduleSound, soundPalette, type SoundCue } from "./soundPalette";
 
 // Private build input: six half-second slots, in the listening board order.
-const files = import.meta.glob<string>("../../assets/private-gestures*.wav", { eager: true, import: "default", query: "?url" });
-const sampleUrl = files["../../assets/private-gestures.wav"];
+const files = import.meta.glob<string>("../../assets/private-gestures*.mp3", { eager: true, import: "default", query: "?url" });
+const sampleUrl = files["../../assets/private-gestures.mp3"];
 const gestures = {
   open: [0, .82], close: [.5, .69], secondary: [1, .49], primary: [1, .49],
   card: [1.5, .39], select: [2, .28], on: [2, .28], off: [2, .28], success: [2.5, .43],
@@ -115,7 +115,8 @@ export function HapticProvider({ children }: { children: ReactNode }) {
         const stop = () => source.stop();
         source.onended = () => activeSoundsRef.current.delete(stop);
         activeSoundsRef.current.add(stop);
-        source.start(0, offset, .5);
+        // Leave the last 100 ms silent to avoid MP3 pre-echo from the next slot.
+        source.start(0, offset, .4);
         return;
       }
       const cue: SoundCue = gesture === "card" ? "secondary" : gesture === "success" ? "on" : gesture;

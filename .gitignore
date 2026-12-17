@@ -167,3 +167,4 @@ output/
 
 # Licensed UI audio, provisioned privately before building
 /src/assets/private-gestures*.wav
+/src/assets/private-gestures*.mp3

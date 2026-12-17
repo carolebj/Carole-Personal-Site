@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 // Provision the mixed sprite only. Never expose its signed source URL to Vite.
-const target = new URL("../src/assets/private-gestures.wav", import.meta.url);
-const expected = "0d185f1b931754f3283883977bceff4df6690195f6c068175dbfca716c9d5da0";
+const target = new URL("../src/assets/private-gestures.mp3", import.meta.url);
+const expected = "d9a62e433078f3107cab43b15109fff478625e2cbf39c731d92aa61dfbb13fdf";
 const source = process.env.GESTURE_AUDIO_URL;
 const local = existsSync(target);
 if (local || source) {
