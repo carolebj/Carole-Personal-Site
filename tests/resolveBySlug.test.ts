@@ -50,3 +50,21 @@ test("normalizeSlug applies aliases", () => {
   assert.equal(normalizeSlug("content-creation", SERVICE_SLUG_ALIASES), "creation-contenus");
   assert.equal(normalizeSlug("creation-contenus", SERVICE_SLUG_ALIASES), "creation-contenus");
 });
+
+test("both language versions of each service open the same page in either locale", () => {
+  assert.equal(resolveBySlug([{ slug: "audit-conseil" }], "audit-advice", SERVICE_SLUG_ALIASES)?.slug, "audit-conseil");
+  for (const [fr, en] of [
+    ["strategie-editoriale", "editorial-strategy"],
+    ["communication-digitale", "digital-communication"],
+    ["creation-contenus", "content-creation"],
+    ["audit-conseil", "audit-consulting"],
+    ["identite-visuelle", "visual-identity"],
+  ]) {
+    for (const slug of [fr, en]) {
+      const items = [{slug}];
+      assert.equal(resolveBySlug(items, fr, SERVICE_SLUG_ALIASES), items[0]);
+      assert.equal(resolveBySlug(items, en, SERVICE_SLUG_ALIASES), items[0]);
+    }
+    assert.equal(resolveBySlug([{slug: fr}, {slug: en}], en, SERVICE_SLUG_ALIASES)?.slug, en);
+  }
+});
