@@ -1,3 +1,4 @@
+import { useHaptics } from "../interactions/HapticContext";
 import {
   ArrowPathIcon,
   CheckCircleIcon,
@@ -470,6 +471,7 @@ function QuestionField({
 }
 
 export default function DesignBrief() {
+  const { playSuccess } = useHaptics();
   const [answers, setAnswers] = useState<Answers>(() => {
     if (typeof window === "undefined") return {};
     try {
@@ -613,6 +615,7 @@ export default function DesignBrief() {
       if (error) throw error;
 
       setSubmitState("success");
+      playSuccess();
       window.localStorage.removeItem(STORAGE_KEY);
     } catch (error) {
       setSubmitState("error");

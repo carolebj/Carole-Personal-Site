@@ -2887,7 +2887,7 @@ export default function Home() {
                     const descriptionLines = serviceDescriptionLines[index] ?? [service.description];
                     return (
                       <Link
-                        to={`/services/${service.slug}`}
+                        data-sound="card" to={`/services/${service.slug}`}
                         key={`${service.title}-${service.accent}`}
                         onMouseEnter={() => setFocusedServiceIndex(index)}
                         onMouseLeave={() => setFocusedServiceIndex(null)}

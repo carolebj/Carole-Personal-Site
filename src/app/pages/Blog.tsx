@@ -91,7 +91,7 @@ export default function Blog() {
 
         {featuredPost ? (
         <Link
-          to={`/blog/${featuredPost.slug}`}
+          data-sound="card" to={`/blog/${featuredPost.slug}`}
           viewTransition
           aria-label={t("blog.readArticleLabel", { title: featuredPost.title })}
           className="group relative mx-auto block w-full max-w-[560px] overflow-hidden rounded-lg border border-border-accent/32 bg-white p-4 shadow-[0_24px_70px_rgba(28,27,27,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_90px_rgba(28,27,27,0.12)] dark:border-white/10 dark:bg-surface-panel"
@@ -192,7 +192,7 @@ export default function Blog() {
           {visiblePosts.map((post) => (
             <Link
               key={post.slug}
-              to={`/blog/${post.slug}`}
+              data-sound="card" to={`/blog/${post.slug}`}
               viewTransition
               aria-label={t("blog.readArticleLabel", { title: post.title })}
               className="group grid overflow-hidden rounded-lg border border-border-accent/28 bg-white shadow-[0_1px_2px_rgba(28,27,27,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(28,27,27,0.08)] dark:border-white/10 dark:bg-surface-panel sm:grid-cols-[12rem_1fr]"

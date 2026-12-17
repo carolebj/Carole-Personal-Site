@@ -164,3 +164,6 @@ output/
 # Local design workspaces retained outside version control
 /labs/carole-bento-lab/
 /plans/
+
+# Licensed UI audio, provisioned privately before building
+/src/assets/private-gestures*.wav

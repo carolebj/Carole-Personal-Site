@@ -7,7 +7,6 @@ import { localized } from "../../cms/types";
 import { useCmsCollection } from "../../cms/cmsContent";
 import { PageHero } from "../components/PageHero";
 import { PAGE_MAIN_SPACIOUS } from "../components/layout/publicPage";
-import { useDropdownSound } from "../interactions/HapticContext";
 import calendrierCm229Image from "../../assets/resources/calendrier-cm229.webp";
 import laveiyeImage from "../../assets/resources/laveiye.webp";
 import leDepotImage from "../../assets/resources/le-depot.webp";
@@ -52,7 +51,6 @@ function TypeScopeSelect({
   const listboxId = useId();
   const labelId = useId();
   const soundId = `tools-type-${listboxId}`;
-  useDropdownSound(soundId, open);
 
   useEffect(() => {
     if (!open) return;
