@@ -1,20 +1,25 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { scheduleSound, soundPalette, type SoundCue } from "./soundPalette";
 
+// Private build input: six half-second slots, in the listening board order.
+const files = import.meta.glob<string>("../../assets/private-gestures*.mp3", { eager: true, import: "default", query: "?url" });
+const sampleUrl = files["../../assets/private-gestures.mp3"];
+const gestures = {
+  open: [0, .82], close: [.5, .69], secondary: [1, .49], primary: [1, .49],
+  card: [1.5, .39], select: [2, .28], on: [2, .28], off: [2, .28], success: [2.5, .43],
+} as const;
+type Gesture = keyof typeof gestures;
+
 type HapticContextValue = {
+  playSuccess: () => void;
   enabled: boolean;
   setEnabled: (enabled: boolean) => void;
   toggleEnabled: () => void;
   unlockAudio: () => Promise<boolean>;
-  play: (kind?: "hover" | "click") => void;
-  transition: (id: string, open: boolean) => void;
+  playDropdown: (open: boolean) => void;
 };
 
 const STORAGE_KEY = "portfolio-haptics";
-// Listening comparison B approved: +2 dB, with the original timbre and envelope.
-const FEEDBACK_GAIN_MULTIPLIER = 10 ** (2 / 20);
-const HOVER_GAIN = 0.024 * FEEDBACK_GAIN_MULTIPLIER;
-const CLICK_GAIN = 0.046 * FEEDBACK_GAIN_MULTIPLIER;
 const SILENT_ZONE_SELECTOR = "[data-haptic-silent]";
 const HapticContext = createContext<HapticContextValue | null>(null);
 
@@ -36,9 +41,13 @@ export function HapticProvider({ children }: { children: ReactNode }) {
   const requestRef = useRef(0);
   const nextSoundAtRef = useRef(0);
   const activatedRef = useRef(false);
-  const suppressedCloseRef = useRef(new Map<string, number>());
-  const pendingTransitionsRef = useRef<Array<{ open: boolean }>>([]);
-  const transitionFlushRef = useRef(false);
+
+  const samples = useRef<Promise<AudioBuffer | null> | null>(null);
+  const loadSamples = (ctx: AudioContext) => {
+    if (!sampleUrl) return null;
+    return samples.current ??= fetch(sampleUrl).then(r => r.arrayBuffer())
+      .then(bytes => ctx.decodeAudioData(bytes)).catch(() => null);
+  };
 
   const getAudioContext = () => {
     const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
@@ -46,27 +55,9 @@ export function HapticProvider({ children }: { children: ReactNode }) {
 
     const context = audioContextRef.current ?? new AudioContextConstructor();
     audioContextRef.current = context;
+    loadSamples(context);
 
     return context;
-  };
-
-  const playTone = (context: AudioContext, kind: "hover" | "click") => {
-    const now = context.currentTime;
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(kind === "click" ? 540 : 760, now);
-    oscillator.frequency.exponentialRampToValueAtTime(kind === "click" ? 360 : 620, now + 0.055);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(kind === "click" ? CLICK_GAIN : HOVER_GAIN, now + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + (kind === "click" ? 0.085 : 0.045));
-
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    oscillator.start(now);
-    oscillator.stop(now + 0.1);
   };
 
   const resumeAudioContext = async () => {
@@ -91,22 +82,12 @@ export function HapticProvider({ children }: { children: ReactNode }) {
     return (await resumeAudioContext()) !== null;
   };
 
-  const play = (kind: "hover" | "click" = "hover") => {
-    if (!enabledRef.current || typeof window === "undefined") return;
-
-    void resumeAudioContext().then((context) => {
-      if (!context || !enabledRef.current) return;
-      playTone(context, kind);
-    });
-  };
-
   const setEnabled = (nextEnabled: boolean) => {
     enabledRef.current = nextEnabled;
     requestRef.current++;
     for (const stop of activeSoundsRef.current) stop();
     activeSoundsRef.current.clear();
     nextSoundAtRef.current = 0;
-    pendingTransitionsRef.current = [];
     setEnabledState(nextEnabled);
     try {
       window.localStorage.setItem(STORAGE_KEY, nextEnabled ? "on" : "off");
@@ -116,34 +97,34 @@ export function HapticProvider({ children }: { children: ReactNode }) {
     if (nextEnabled) playCue("on");
   };
 
-  const playCue = (cue: SoundCue) => {
+  const playCue = (gesture: Gesture) => {
     if (!activatedRef.current || !enabledRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const request = requestRef.current;
-    void resumeAudioContext().then((context) => {
+    const request = ++requestRef.current;
+    void resumeAudioContext().then(async (context) => {
+      const buffer = context && await loadSamples(context);
       if (!context || !enabledRef.current || request !== requestRef.current) return;
+      if (buffer) {
+        for (const stop of activeSoundsRef.current) stop();
+        activeSoundsRef.current.clear();
+        const [offset, level] = gestures[gesture];
+        const source = context.createBufferSource();
+        const gain = context.createGain();
+        gain.gain.value = .65 * level;
+        source.buffer = buffer;
+        source.connect(gain).connect(context.destination);
+        const stop = () => source.stop();
+        source.onended = () => activeSoundsRef.current.delete(stop);
+        activeSoundsRef.current.add(stop);
+        // Leave the last 100 ms silent to avoid MP3 pre-echo from the next slot.
+        source.start(0, offset, .4);
+        return;
+      }
+      const cue: SoundCue = gesture === "card" ? "secondary" : gesture === "success" ? "on" : gesture;
       const start = Math.max(context.currentTime, nextSoundAtRef.current);
       nextSoundAtRef.current = start + soundPalette[cue].duration;
       const stop = scheduleSound(context, cue, start);
       activeSoundsRef.current.add(stop);
       window.setTimeout(() => activeSoundsRef.current.delete(stop), (start - context.currentTime + soundPalette[cue].duration + .05) * 1000);
-    });
-  };
-
-  const transition = (id: string, open: boolean) => {
-    const suppressedAt = suppressedCloseRef.current.get(id);
-    if (!open && suppressedAt !== undefined) {
-      suppressedCloseRef.current.delete(id);
-      if (performance.now() - suppressedAt < 250) return;
-    }
-    pendingTransitionsRef.current.push({ open });
-    if (transitionFlushRef.current) return;
-    transitionFlushRef.current = true;
-    queueMicrotask(() => {
-      transitionFlushRef.current = false;
-      const pending = pendingTransitionsRef.current.splice(0);
-      // Switching menus closes the old surface before opening the new one.
-      pending.sort((a, b) => Number(a.open) - Number(b.open));
-      for (const item of pending) playCue(item.open ? "open" : "close");
     });
   };
 
@@ -162,21 +143,19 @@ export function HapticProvider({ children }: { children: ReactNode }) {
       // The existing WOW badge owns a separate long-press sound.
       if (target.hasAttribute("aria-describedby") && target.getAttribute("aria-describedby") === "hero-wow-hint") return;
       if (target.querySelector("[data-wow-progress]")) return;
-      // State transitions own dropdown triggers, never an additional click cue.
-      if ((target.hasAttribute("aria-expanded") && target.closest("[data-sound-dropdown]")) || target.hasAttribute("data-sound-trigger")) return;
       activatedRef.current = true;
+      // Navbar owns its delayed desktop reveal; clicks cancel that timer.
+      if (target.hasAttribute("aria-expanded") && target.closest("[data-sound-dropdown], [data-sound-trigger]")) {
+        playCue(target.getAttribute("aria-expanded") === "true" ? "close" : "open");
+        return;
+      }
       const explicit = target.getAttribute("data-sound");
+      if (explicit === "card") return playCue("card");
+      if (explicit === "close") return playCue("close");
       const selection = Boolean(target.closest("[data-sound-dropdown], [data-sound-selections]")) && target.matches("a[href], [role='radio'], [role='tab'], [role='option']");
       if (target.matches("[role='radio'][aria-checked='true'], [role='tab'][aria-selected='true']")) return;
       const languageChoice = target.matches("footer button[aria-pressed]");
       if (languageChoice && target.getAttribute("aria-pressed") === "true") return;
-      if (selection) {
-        let scope = target.closest("[data-sound-dropdown]");
-        while (scope) {
-          suppressedCloseRef.current.set(scope.getAttribute("data-sound-dropdown")!, performance.now());
-          scope = scope.parentElement?.closest("[data-sound-dropdown]") ?? null;
-        }
-      }
       if (explicit === "primary" || explicit === "select") playCue(explicit);
       else if (selection) playCue("select");
       else if (target.matches("[role='switch'], input[type='checkbox']")) {
@@ -190,8 +169,6 @@ export function HapticProvider({ children }: { children: ReactNode }) {
 
     const handleActivation = () => {
       activatedRef.current = true;
-      // A subsequent independent action must never inherit a selection's close suppression.
-      suppressedCloseRef.current.clear();
       void unlockAudio();
     };
 
@@ -208,7 +185,6 @@ export function HapticProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => () => {
     requestRef.current++;
-    pendingTransitionsRef.current = [];
     for (const stop of activeSoundsRef.current) stop();
     activeSoundsRef.current.clear();
   }, []);
@@ -219,8 +195,8 @@ export function HapticProvider({ children }: { children: ReactNode }) {
       setEnabled,
       toggleEnabled: () => setEnabled(!enabled),
       unlockAudio,
-      play,
-      transition,
+      playSuccess: () => playCue("success"),
+      playDropdown: (open: boolean) => playCue(open ? "open" : "close"),
     }),
     [enabled]
   );
@@ -237,16 +213,9 @@ export function useHaptics() {
   return context;
 }
 
-/** Observe actual React state changes, not incidental pointer movement. */
-export function useDropdownSound(id: string, open: boolean) {
-  const { transition } = useHaptics();
-  const previous = useRef(open);
-  useEffect(() => {
-    if (previous.current !== open) {
-      previous.current = open;
-      transition(id, open);
-    }
-  }, [id, open, transition]);
+/** For explicit menu actions outside the native click path, e.g. contextmenu. */
+export function useDropdownSound() {
+  return useHaptics().playDropdown;
 }
 
 declare global {

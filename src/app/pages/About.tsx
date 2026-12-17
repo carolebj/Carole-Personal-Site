@@ -1,3 +1,4 @@
+import { MediaImage } from "../components/MediaImage";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useMemo, useRef } from "react";
@@ -139,7 +140,7 @@ export default function About() {
 
             <figure className="mx-auto w-full max-w-[220px] md:col-start-2 md:row-start-1 md:mx-0 md:max-w-none">
               <div className="overflow-hidden rounded-lg border border-border-subtle bg-surface-page">
-                <img
+                <MediaImage
                   src={portraitSrc}
                   alt={content.imageAlt}
                   className="aspect-[4/5] w-full object-cover object-[50%_28%]"

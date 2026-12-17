@@ -1,3 +1,27 @@
+[data-media-placeholder] {
+  --paper: #f1e5de;
+  --ink: #74304b20;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 12% 110%, #b7606530, transparent 70%),
+    repeating-radial-gradient(circle at 90% 0%, transparent 0 17px, var(--ink) 18px 19px, transparent 20px 30px);
+}
+
+.dark [data-media-placeholder] {
+  --paper: #382931;
+  --ink: #f1c4ca24;
+}
+
+/* Suppress progressive scans, including images with inline cropping. */
+img[data-media-placeholder] {
+  object-fit: none !important;
+  object-position: 100000px 100000px !important;
+  color: transparent;
+  transition: none !important;
+}
+
+span[data-media-placeholder] { display: block; }
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

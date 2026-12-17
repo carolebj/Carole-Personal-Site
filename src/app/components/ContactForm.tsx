@@ -1,3 +1,4 @@
+import { useHaptics } from "../interactions/HapticContext";
 import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
 import { useId, useState, type FormHTMLAttributes } from "react";
 import { useTranslation } from "react-i18next";
@@ -36,6 +37,7 @@ export function ContactForm({
   showTitle = false,
   formProps,
 }: ContactFormProps) {
+  const { playSuccess } = useHaptics();
   const { t } = useTranslation();
   const formId = useId();
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldName, string>>>({});
@@ -92,6 +94,7 @@ export function ContactForm({
         }
         form.reset();
         setSubmitState("success");
+        playSuccess();
       } catch {
         setSubmitState("error");
       }
