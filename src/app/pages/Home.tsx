@@ -1,3 +1,4 @@
+import { MediaImage } from "../components/MediaImage";
 import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, EnvelopeIcon, PlayIcon } from "@heroicons/react/24/outline";
 import { ContactForm } from "../components/ContactForm";
 import { EditorialAsteriskIcon } from "../components/icons/EditorialAsteriskIcon";
@@ -552,7 +553,7 @@ function CircularTestimonials({
             className="absolute inset-x-8 bottom-0 top-6 overflow-hidden rounded-lg border border-[#fcf9f8] bg-[#fff3ee] shadow-[0_22px_50px_rgba(91,65,55,0.14)] transition-[opacity,transform] duration-[780ms] ease-[cubic-bezier(.4,1.7,.3,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#854d63] dark:border-white/10 dark:bg-[#2b1b20] sm:inset-x-10"
             style={getImageStyle(index)}
           >
-            <img
+            <MediaImage
               src={testimonial.src}
               alt={testimonial.name}
               className="h-full w-full object-cover"
@@ -1779,12 +1780,7 @@ export default function Home() {
   const isDev = import.meta.env.DEV;
   const enableAboutVideo = aboutPreviewMode !== "image";
   const allowAboutVideoAutoplay = aboutPreviewMode === "video" || !reduceMotion;
-  const showAboutVideo =
-    aboutPreviewMode === "video"
-      ? true
-      : aboutPreviewMode === "image"
-        ? false
-        : enableAboutVideo && aboutVideoReady;
+  const showAboutVideo = enableAboutVideo && aboutVideoReady;
   const heroPortraitStyle: CSSProperties = {
     width: `${visualTuning.heroWidth}%`,
     height: `${visualTuning.heroHeight}%`,
@@ -2020,7 +2016,7 @@ export default function Home() {
         window.clearTimeout(aboutIdleReplayTimeoutRef.current);
         aboutIdleReplayTimeoutRef.current = null;
       }
-      setAboutVideoReady(true);
+      setAboutVideoReady(video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA);
       setAboutVideoMode("idle");
       video.loop = false;
       try {
@@ -2576,13 +2572,13 @@ export default function Home() {
               className="relative z-10 aspect-[4/5] w-[74%] max-w-[330px] overflow-hidden bg-transparent shadow-[0_24px_60px_rgba(28,27,27,0.18)] sm:max-w-[350px] lg:max-w-[360px]"
               style={{ borderRadius: visualTuning.heroFrameRadius }}
             >
-              <img
+              <MediaImage
                 src={heroPortraitLight}
                 alt={heroPortraitAlt}
                 className="absolute left-1/2 top-1/2 h-full w-full object-cover object-bottom dark:hidden"
                 style={heroPortraitStyle}
               />
-              <img
+              <MediaImage
                 src={heroPortraitDark}
                 alt=""
                 aria-hidden="true"
@@ -2680,7 +2676,7 @@ export default function Home() {
             <br />
             <span className="relative isolate inline-block font-liberation-serif italic text-text-accent dark:text-text-accent">
               {usingCms ? localized(manifestoData?.accent, locale) : t("manifesto.titleAccent")}
-              <img
+              <MediaImage
                 src={decorativeArc}
                 alt=""
                 aria-hidden="true"
@@ -2746,7 +2742,7 @@ export default function Home() {
                 className="absolute transition-opacity duration-700 ease-in-out"
                 style={aboutMediaLayerStyle(visualTuning, "image", showAboutVideo ? 0 : 1)}
               >
-                <img
+                <MediaImage
                   src={aboutImageSrc}
                   alt={aboutImageAlt}
                   loading="eager"

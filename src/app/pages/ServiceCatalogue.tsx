@@ -1,3 +1,4 @@
+import { MediaImage } from "../components/MediaImage";
 import { useTranslation } from "react-i18next";
 import { toServiceViewModel } from "../../cms/adapters";
 import { useCmsCollection } from "../../cms/cmsContent";
@@ -42,7 +43,7 @@ export function useServiceCatalogue() {
 
 export function ServiceArt({ src }: { src: string }) {
   return (
-    <img
+    <MediaImage
       src={src}
       alt=""
       width={1200}

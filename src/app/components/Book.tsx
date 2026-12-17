@@ -1,3 +1,4 @@
+import { MediaImage } from "./MediaImage";
 interface BookProps {
   title: string;
   coverUrl?: string;
@@ -77,7 +78,7 @@ export function Book({
         >
           {coverUrl ? (
             <div className="relative h-full w-full bg-[#f9f8f5]">
-              <img
+              <MediaImage
                 src={coverUrl}
                 alt={title}
                 loading="eager"

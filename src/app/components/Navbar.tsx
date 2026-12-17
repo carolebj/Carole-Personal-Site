@@ -1,3 +1,4 @@
+import { MediaImage } from "./MediaImage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import {
@@ -575,7 +576,7 @@ export default function Navbar() {
           className="fixed left-1/2 top-3 z-[60] flex h-14 w-28 -translate-x-1/2 items-center justify-center rounded-full border border-white/35 bg-[#1c1b1b]/56 shadow-[0_18px_48px_rgba(28,27,27,0.18)] backdrop-blur-xl transition-colors hover:bg-[#1c1b1b] dark:border-white/18 dark:bg-[#f8f1ec]/72 dark:shadow-[0_18px_48px_rgba(0,0,0,0.34)] dark:hover:bg-[#f8f1ec]"
           aria-label={t("nav.openHeader")}
         >
-          <img src={caroleLogoSymbol} alt="" aria-hidden="true" className="size-9 invert dark:invert-0" />
+          <MediaImage src={caroleLogoSymbol} alt="" aria-hidden="true" className="size-9 invert dark:invert-0" />
         </motion.button>
       ) : null}
     </AnimatePresence>
@@ -596,7 +597,7 @@ export default function Navbar() {
           className="flex min-h-12 min-w-12 items-center gap-2 text-text-primary"
           aria-label="Carole Tonoukouen"
         >
-          <img
+          <MediaImage
             src={caroleLogoSymbol}
             alt=""
             aria-hidden="true"
@@ -809,7 +810,7 @@ export default function Navbar() {
                                 <span className="text-[10px] text-text-accent">{menuHighlight.category}</span>
                               </div>
                               <div className="mt-3 flex h-[112px] items-center justify-center overflow-hidden rounded-xl bg-surface-accent-muted p-3">
-                                <img
+                                <MediaImage
                                   src={menuHighlightImage}
                                   alt=""
                                   aria-hidden="true"

@@ -1,3 +1,4 @@
+import { MediaImage } from "../MediaImage";
 /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 */
 import { useState } from "react";
 
@@ -84,7 +85,7 @@ function BrandReferenceImage({ reference, locale }: { reference: BrandReference;
   }
 
   return (
-    <img
+    <MediaImage
       src={reference.src}
       alt={alt}
       loading="lazy"

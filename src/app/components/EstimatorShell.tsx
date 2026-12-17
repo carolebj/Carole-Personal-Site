@@ -1,3 +1,4 @@
+import { MediaImage } from "./MediaImage";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
@@ -31,7 +32,7 @@ export default function EstimatorShell({ children }: EstimatorShellProps) {
             className="flex size-10 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page"
             aria-label={isEnglish ? "Carole Tonoukouen — home" : "Carole Tonoukouen — accueil"}
           >
-            <img
+            <MediaImage
               src={caroleLogoSymbol}
               alt=""
               className="size-8 dark:invert"

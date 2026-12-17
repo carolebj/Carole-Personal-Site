@@ -1,3 +1,4 @@
+import { MediaImage } from "../components/MediaImage";
 import { ArrowRightIcon, BookOpenIcon, ClockIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { Link } from "react-router";
 import { motion } from "motion/react";
@@ -101,13 +102,13 @@ export default function Blog() {
             style={{ viewTransitionName: `blog-image-${featuredPost.slug}` } as React.CSSProperties}
           >
             {getPostImage(featuredPost.slug) ? (
-              <img
+              <MediaImage
                 src={getPostImage(featuredPost.slug)}
                 alt=""
                 aria-hidden
                 className="public-media-outline h-full w-full object-cover transition duration-700 group-hover:scale-[1.035]"
               />
-            ) : null}
+            ) : <span data-media-placeholder="" aria-hidden className="h-full w-full" />}
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(28,27,27,0)_28%,rgba(28,27,27,0.72)_100%)]" />
             <div className="absolute bottom-5 left-5 right-5 text-white">
               <p className="text-[12px] font-semibold uppercase tracking-[2px] text-white/78">
@@ -202,7 +203,7 @@ export default function Blog() {
                 style={{ viewTransitionName: `blog-image-${post.slug}` } as React.CSSProperties}
               >
                 {getPostImage(post.slug) ? (
-                  <img
+                  <MediaImage
                     src={getPostImage(post.slug)}
                     alt=""
                     aria-hidden
@@ -210,7 +211,7 @@ export default function Blog() {
                     decoding="async"
                     className="public-media-outline h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
                   />
-                ) : null}
+                ) : <span data-media-placeholder="" aria-hidden className="h-full w-full" />}
               </div>
               <div className="p-6">
                 <div className="flex flex-wrap gap-3 text-[11px] font-semibold uppercase tracking-[1.6px] text-text-accent dark:text-text-accent">
