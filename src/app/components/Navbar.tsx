@@ -396,6 +396,9 @@ export default function Navbar() {
     cancelDesktopDropdownClose();
     setHoveredNavId(menu);
     desktopDropdownTimerRef.current = window.setTimeout(() => {
+      const trigger = menu === "services" ? servicesTriggerRef.current : carnetTriggerRef.current;
+      // Cue the actual reveal, not pointer travel or re-entry into an open menu.
+      if (trigger?.getAttribute("aria-expanded") === "false") playDropdown(true);
       setIsServicesOpen(menu === "services");
       setIsCarnetOpen(menu === "carnet");
       desktopDropdownTimerRef.current = null;

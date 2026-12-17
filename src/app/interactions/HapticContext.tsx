@@ -144,8 +144,7 @@ export function HapticProvider({ children }: { children: ReactNode }) {
       if (target.hasAttribute("aria-describedby") && target.getAttribute("aria-describedby") === "hero-wow-hint") return;
       if (target.querySelector("[data-wow-progress]")) return;
       activatedRef.current = true;
-      // Only explicit toggles have a voice. Hover, blur and navigation may
-      // change the same state, but never cause a second or incidental cue.
+      // Navbar owns its delayed desktop reveal; clicks cancel that timer.
       if (target.hasAttribute("aria-expanded") && target.closest("[data-sound-dropdown], [data-sound-trigger]")) {
         playCue(target.getAttribute("aria-expanded") === "true" ? "close" : "open");
         return;

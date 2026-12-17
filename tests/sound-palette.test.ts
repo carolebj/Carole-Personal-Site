@@ -16,7 +16,11 @@ test("synthesized fallback retains bounded headroom", () => {
   assert.ok(soundPalette.off.notes[1].f < soundPalette.off.notes[0].f);
 });
 
-test("dropdown cues belong to clicks, never to hover-driven state changes", () => {
+test("only delayed desktop menu reveals opt in to hover audio", () => {
+  const navbar = readFileSync(new URL("../src/app/components/Navbar.tsx", import.meta.url), "utf8");
+  const preview = navbar.slice(navbar.indexOf("const previewDesktopMenu"), navbar.indexOf("}, 180);") + 8);
+  assert.match(preview, /setTimeout[\s\S]*aria-expanded"\) === "false"\) playDropdown\(true\)/);
+  assert.equal(navbar.match(/onMouseEnter=\{\(\) => previewDesktopMenu/g)?.length, 2);
   const source = readFileSync(new URL("../src/app/interactions/HapticContext.tsx", import.meta.url), "utf8");
   assert.ok(!source.includes('addEventListener("pointerover"'));
   assert.ok(!source.includes('play("click")'));
