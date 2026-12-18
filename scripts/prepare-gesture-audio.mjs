@@ -1,30 +1,18 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
-// Provision the mixed sprite only. Never expose its signed source URL to Vite.
+// Only the mixed playback asset is emitted. Never put the build input in Git.
 const target = new URL("../src/assets/private-gestures.mp3", import.meta.url);
-const expected = "d9a62e433078f3107cab43b15109fff478625e2cbf39c731d92aa61dfbb13fdf";
-const source = process.env.GESTURE_AUDIO_URL;
-const local = existsSync(target);
-if (local || source) {
-  let data;
-  if (local) {
-    data = readFileSync(target);
-  } else {
-    try {
-      const url = new URL(source);
-      if (url.protocol !== "https:") throw new Error();
-      const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(15000) });
-      if (!response.ok) throw new Error();
-      data = Buffer.from(await response.arrayBuffer());
-    } catch {
-      throw new Error("Cannot retrieve gesture audio. Check the private build configuration.");
-    }
-  }
+const expected = "b20b5ae8ace687387b2662ebe3f7d665b61f29415bfd6a97e97996549554bc6b";
+const source = process.env.GESTURE_AUDIO_BASE64;
+if (source || existsSync(target)) {
+  const data = source ? Buffer.from(source, "base64") : readFileSync(target);
   if (createHash("sha256").update(data).digest("hex") !== expected) {
     throw new Error("Unexpected gesture audio. Check the approved sprite.");
   }
-  if (!local) writeFileSync(target, data, { flag: "wx" });
+  if (source) writeFileSync(target, data);
+} else if (process.env.VERCEL_ENV === "production") {
+  throw new Error("Production requires the approved gesture audio.");
 } else {
   console.warn("No gesture sprite provided; using synthesized feedback.");
 }
