@@ -1,3 +1,4 @@
+import { MediaImage } from "../components/MediaImage";
 import { ArrowUpRightIcon, CheckIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { motion } from "motion/react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -7,7 +8,6 @@ import { localized } from "../../cms/types";
 import { useCmsCollection } from "../../cms/cmsContent";
 import { PageHero } from "../components/PageHero";
 import { PAGE_MAIN_SPACIOUS } from "../components/layout/publicPage";
-import { useDropdownSound } from "../interactions/HapticContext";
 import calendrierCm229Image from "../../assets/resources/calendrier-cm229.webp";
 import laveiyeImage from "../../assets/resources/laveiye.webp";
 import leDepotImage from "../../assets/resources/le-depot.webp";
@@ -52,7 +52,6 @@ function TypeScopeSelect({
   const listboxId = useId();
   const labelId = useId();
   const soundId = `tools-type-${listboxId}`;
-  useDropdownSound(soundId, open);
 
   useEffect(() => {
     if (!open) return;
@@ -193,7 +192,7 @@ function ResourceCard({
       onBlur={() => setIsEngaged(false)}
       className="group relative block h-full min-h-[24rem] w-full overflow-hidden rounded-xl border border-border-subtle bg-[#1c1b1b] shadow-[0_14px_38px_rgba(58,42,35,0.10)] outline-none transition-[box-shadow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/30 hover:shadow-[0_24px_60px_rgba(58,42,35,0.18)] focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-4 focus-visible:ring-offset-[color:var(--surface-page)] motion-reduce:transition-none dark:border-white/16"
     >
-      <img
+      <MediaImage
         src={imageUrl}
         alt=""
         className="absolute inset-0 h-full w-full object-cover object-top transition-[transform,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:group-hover:scale-[1.025] [@media(hover:hover)]:group-hover:blur-[4px] [@media(hover:hover)]:group-hover:brightness-[0.48] group-focus-visible:scale-[1.025] group-focus-visible:blur-[4px] group-focus-visible:brightness-[0.48] motion-reduce:transition-none"

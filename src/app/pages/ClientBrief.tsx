@@ -1,3 +1,4 @@
+import { useHaptics } from "../interactions/HapticContext";
 /* Hallmark · genre: editorial · macrostructure: Narrative Workflow · pre-emit critique: P5 H5 E5 S5 R5 V5 */
 import {
   ArrowDownTrayIcon,
@@ -171,6 +172,7 @@ function AssetUpload({ assets, locale, busy, error, onFiles, onRemove }: { asset
 }
 
 export default function ClientBrief() {
+  const { playSuccess } = useHaptics();
   const { slug = "" } = useParams();
   const [searchParams] = useSearchParams();
   const template = getClientBriefTemplateBySlug(slug);
@@ -262,6 +264,7 @@ export default function ClientBrief() {
       } else {
         setDraft((current) => current ? { ...current, outcome: action.kind === "download" ? "exported" : "submitted" } : current);
         setAction({ ...action, phase: "success", downloadUrl: body.downloadUrl });
+        if (action.kind === "submit") playSuccess();
       }
     } catch (error) {
       const code = error instanceof Error ? error.message : "request_failed";

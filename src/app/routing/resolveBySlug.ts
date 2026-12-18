@@ -4,11 +4,14 @@
  */
 
 export const SERVICE_SLUG_ALIASES: Record<string, string> = {
+  "editorial-strategy": "strategie-editoriale",
+  "digital-communication": "communication-digitale",
   "direction-social-media": "communication-digitale",
-  "social-media-direction": "digital-communication",
+  "social-media-direction": "communication-digitale",
   "creation-contenu": "creation-contenus",
   "content-creation": "creation-contenus",
   "audit-conseil": "audit-consulting",
+  "audit-advice": "audit-consulting",
   "graphic-design": "identite-visuelle",
   "visual-identity": "identite-visuelle",
   "design-graphique": "identite-visuelle",
@@ -19,7 +22,7 @@ export function normalizeSlug(
   aliases?: Record<string, string>,
 ): string | undefined {
   if (!slug) return undefined;
-  return aliases?.[slug] ?? slug;
+  return aliases && Object.prototype.hasOwnProperty.call(aliases, slug) ? aliases[slug] : slug;
 }
 
 export function resolveBySlug<T extends { slug: string }>(
@@ -29,5 +32,6 @@ export function resolveBySlug<T extends { slug: string }>(
 ): T | undefined {
   const normalized = normalizeSlug(slug, aliases);
   if (!normalized) return undefined;
-  return items.find((item) => item.slug === normalized);
+  return items.find((item) => item.slug === slug)
+    ?? items.find((item) => normalizeSlug(item.slug, aliases) === normalized);
 }

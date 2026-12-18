@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { soundPalette, SOUND_LEVEL } from "../src/app/interactions/soundPalette.ts";
 
-test("minimal palette retains approved board parameters and bounded headroom", () => {
+test("synthesized fallback retains bounded headroom", () => {
   assert.deepEqual(Object.keys(soundPalette), ["primary", "secondary", "select", "open", "close", "on", "off"]);
   assert.equal(SOUND_LEVEL, .35);
   for (const spec of Object.values(soundPalette)) {
@@ -16,7 +16,11 @@ test("minimal palette retains approved board parameters and bounded headroom", (
   assert.ok(soundPalette.off.notes[1].f < soundPalette.off.notes[0].f);
 });
 
-test("semantic click coverage retains mute and real-transition ownership", () => {
+test("only delayed desktop menu reveals opt in to hover audio", () => {
+  const navbar = readFileSync(new URL("../src/app/components/Navbar.tsx", import.meta.url), "utf8");
+  const preview = navbar.slice(navbar.indexOf("const previewDesktopMenu"), navbar.indexOf("}, 180);") + 8);
+  assert.match(preview, /setTimeout[\s\S]*aria-expanded"\) === "false"\) playDropdown\(true\)/);
+  assert.equal(navbar.match(/onMouseEnter=\{\(\) => previewDesktopMenu/g)?.length, 2);
   const source = readFileSync(new URL("../src/app/interactions/HapticContext.tsx", import.meta.url), "utf8");
   assert.ok(!source.includes('addEventListener("pointerover"'));
   assert.ok(!source.includes('play("click")'));
@@ -26,6 +30,9 @@ test("semantic click coverage retains mute and real-transition ownership", () =>
   assert.ok(source.includes('getItem(STORAGE_KEY) !== "off"'));
   assert.ok(source.includes('else playCue("secondary")'));
   assert.ok(source.includes('target.hasAttribute("aria-expanded")'));
-  assert.ok(source.includes('suppressedCloseRef.current.delete(id)'));
+  assert.ok(source.includes('target.getAttribute("aria-expanded") === "true" ? "close" : "open"'));
+  assert.doesNotMatch(source, /HOVER_GAIN|pendingTransitionsRef|previous\.current !== open/);
+  assert.ok(soundPalette.open.notes[0].end > soundPalette.open.notes[0].f);
+  assert.ok(soundPalette.close.notes[0].end < soundPalette.close.notes[0].f);
   assert.ok(!source.includes('SOUND_CADENCE_MS'));
 });

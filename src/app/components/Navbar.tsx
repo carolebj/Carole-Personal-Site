@@ -1,3 +1,4 @@
+import { MediaImage } from "./MediaImage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import {
@@ -131,7 +132,6 @@ function ThemeSwitcher({
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
-  useDropdownSound("theme", isOpen);
   const ActiveIcon = themeOptions.find((option) => option.value === theme)?.Icon ?? ComputerDesktopIcon;
   const orderedThemeOptions = [
     ...themeOptions.filter((option) => option.value !== theme),
@@ -229,7 +229,7 @@ function ThemeSwitcher({
                       role="radio"
                       aria-checked={isActive}
                       aria-label={t(`nav.${labelKey}`)}
-                      data-sound={isActive ? undefined : "select"}
+                      data-sound={isActive ? "close" : "select"}
                       onClick={() => chooseTheme(value)}
                       className={`relative flex size-12 items-center justify-center rounded-full transition ${
                         isActive
@@ -303,22 +303,18 @@ export default function Navbar() {
   const [openMobileAccordion, setOpenMobileAccordion] = useState<MobileAccordion>(null);
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [isCarnetOpen, setIsCarnetOpen] = useState(false);
+  const playDropdown = useDropdownSound();
   const [isLogoMenuOpen, setIsLogoMenuOpen] = useState(false);
-  useDropdownSound("services", isServicesOpen);
-  useDropdownSound("carnet", isCarnetOpen);
-  useDropdownSound("logo", isLogoMenuOpen);
-  useDropdownSound("mobile", isMobileMenuOpen);
-  useDropdownSound("mobile-services", openMobileAccordion === "services");
-  useDropdownSound("mobile-carnet", openMobileAccordion === "carnet");
   const [hoveredNavId, setHoveredNavId] = useState<string | null>(null);
   const [isCompact, setIsCompact] = useState(false);
   const [isForcedOpen, setIsForcedOpen] = useState(false);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const logoMenuRef = useRef<HTMLDivElement>(null);
+  const carnetTriggerRef = useRef<HTMLButtonElement>(null);
   const servicesTriggerRef = useRef<HTMLButtonElement>(null);
   const servicesMenuRef = useRef<HTMLLIElement>(null);
   const carnetMenuRef = useRef<HTMLLIElement>(null);
-  const desktopDropdownCloseTimeoutRef = useRef<number | null>(null);
+  const desktopDropdownTimerRef = useRef<number | null>(null);
   const lastScrollYRef = useRef(0);
   const { t, i18n } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
@@ -389,21 +385,36 @@ export default function Navbar() {
   const logoDropdownPhase = useDropdownTransition(isLogoMenuOpen);
 
   const cancelDesktopDropdownClose = () => {
-    if (desktopDropdownCloseTimeoutRef.current === null) return;
+    if (desktopDropdownTimerRef.current === null) return;
 
-    window.clearTimeout(desktopDropdownCloseTimeoutRef.current);
-    desktopDropdownCloseTimeoutRef.current = null;
+    window.clearTimeout(desktopDropdownTimerRef.current);
+    desktopDropdownTimerRef.current = null;
+  };
+
+  // A deliberate hover still previews a menu. A quick click/tap must be
+  // able to open it before the browser synthesises mouse-enter on touch.
+  const previewDesktopMenu = (menu: "services" | "carnet") => {
+    cancelDesktopDropdownClose();
+    setHoveredNavId(menu);
+    desktopDropdownTimerRef.current = window.setTimeout(() => {
+      const trigger = menu === "services" ? servicesTriggerRef.current : carnetTriggerRef.current;
+      // Cue the actual reveal, not pointer travel or re-entry into an open menu.
+      if (trigger?.getAttribute("aria-expanded") === "false") playDropdown(true);
+      setIsServicesOpen(menu === "services");
+      setIsCarnetOpen(menu === "carnet");
+      desktopDropdownTimerRef.current = null;
+    }, 180);
   };
 
   const scheduleDesktopDropdownClose = () => {
     cancelDesktopDropdownClose();
-    desktopDropdownCloseTimeoutRef.current = window.setTimeout(() => {
+    desktopDropdownTimerRef.current = window.setTimeout(() => {
       setIsServicesOpen(false);
       setIsCarnetOpen(false);
       setHoveredNavId((current) =>
         current === "services" || current === "carnet" ? null : current,
       );
-      desktopDropdownCloseTimeoutRef.current = null;
+      desktopDropdownTimerRef.current = null;
     }, 120);
   };
 
@@ -464,8 +475,8 @@ export default function Navbar() {
   }, [isForcedOpen]);
 
   useEffect(() => () => {
-    if (desktopDropdownCloseTimeoutRef.current !== null) {
-      window.clearTimeout(desktopDropdownCloseTimeoutRef.current);
+    if (desktopDropdownTimerRef.current !== null) {
+      window.clearTimeout(desktopDropdownTimerRef.current);
     }
   }, []);
 
@@ -496,18 +507,20 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (!isServicesOpen) return undefined;
+    if (!isServicesOpen && !isCarnetOpen) return undefined;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      cancelDesktopDropdownClose();
       setIsServicesOpen(false);
+      setIsCarnetOpen(false);
       setHoveredNavId(null);
-      servicesTriggerRef.current?.focus();
+      (isServicesOpen ? servicesTriggerRef : carnetTriggerRef).current?.focus();
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isServicesOpen]);
+  }, [isServicesOpen, isCarnetOpen]);
 
   useEffect(() => {
     setIsServicesOpen(false);
@@ -542,6 +555,7 @@ export default function Navbar() {
 
   const handleLogoContextMenu = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
+    if (!isLogoMenuOpen) playDropdown(true);
     setIsLogoMenuOpen(true);
   };
 
@@ -562,7 +576,7 @@ export default function Navbar() {
           className="fixed left-1/2 top-3 z-[60] flex h-14 w-28 -translate-x-1/2 items-center justify-center rounded-full border border-white/35 bg-[#1c1b1b]/56 shadow-[0_18px_48px_rgba(28,27,27,0.18)] backdrop-blur-xl transition-colors hover:bg-[#1c1b1b] dark:border-white/18 dark:bg-[#f8f1ec]/72 dark:shadow-[0_18px_48px_rgba(0,0,0,0.34)] dark:hover:bg-[#f8f1ec]"
           aria-label={t("nav.openHeader")}
         >
-          <img src={caroleLogoSymbol} alt="" aria-hidden="true" className="size-9 invert dark:invert-0" />
+          <MediaImage src={caroleLogoSymbol} alt="" aria-hidden="true" className="size-9 invert dark:invert-0" />
         </motion.button>
       ) : null}
     </AnimatePresence>
@@ -583,7 +597,7 @@ export default function Navbar() {
           className="flex min-h-12 min-w-12 items-center gap-2 text-text-primary"
           aria-label="Carole Tonoukouen"
         >
-          <img
+          <MediaImage
             src={caroleLogoSymbol}
             alt=""
             aria-hidden="true"
@@ -675,12 +689,7 @@ export default function Navbar() {
                   ref={servicesMenuRef}
                   data-sound-dropdown="services"
                   className="relative"
-                  onMouseEnter={() => {
-                    cancelDesktopDropdownClose();
-                    setHoveredNavId(link.id);
-                    setIsServicesOpen(true);
-                    setIsCarnetOpen(false);
-                  }}
+                  onMouseEnter={() => previewDesktopMenu("services")}
                   onMouseLeave={scheduleDesktopDropdownClose}
                   onBlurCapture={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget as Node)) {
@@ -695,10 +704,10 @@ export default function Navbar() {
                     id="services-menu-trigger"
                     aria-expanded={isServicesOpen}
                     aria-controls="services-mega-menu"
-                    onClick={(event) => {
+                    onClick={() => {
                       cancelDesktopDropdownClose();
                       setIsCarnetOpen(false);
-                      setIsServicesOpen((current) => event.detail === 0 ? !current : true);
+                      setIsServicesOpen((current) => !current);
                       setHoveredNavId(link.id);
                     }}
                     className={linkClass}
@@ -801,7 +810,7 @@ export default function Navbar() {
                                 <span className="text-[10px] text-text-accent">{menuHighlight.category}</span>
                               </div>
                               <div className="mt-3 flex h-[112px] items-center justify-center overflow-hidden rounded-xl bg-surface-accent-muted p-3">
-                                <img
+                                <MediaImage
                                   src={menuHighlightImage}
                                   alt=""
                                   aria-hidden="true"
@@ -840,19 +849,8 @@ export default function Navbar() {
                   ref={carnetMenuRef}
                   data-sound-dropdown="carnet"
                   className="relative"
-                  onMouseEnter={() => {
-                    cancelDesktopDropdownClose();
-                    setHoveredNavId(link.id);
-                    setIsCarnetOpen(true);
-                    setIsServicesOpen(false);
-                  }}
+                  onMouseEnter={() => previewDesktopMenu("carnet")}
                   onMouseLeave={scheduleDesktopDropdownClose}
-                  onFocusCapture={() => {
-                    cancelDesktopDropdownClose();
-                    setHoveredNavId(link.id);
-                    setIsCarnetOpen(true);
-                    setIsServicesOpen(false);
-                  }}
                   onBlurCapture={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget as Node)) {
                       setHoveredNavId(null);
@@ -860,11 +858,12 @@ export default function Navbar() {
                     }
                   }}
                 >
-                  <a
-                    href={link.href}
+                  <button
+                    type="button"
+                    ref={carnetTriggerRef}
+                    aria-controls="carnet-mega-menu"
                     aria-expanded={isCarnetOpen}
-                    onClick={(event) => {
-                      event.preventDefault();
+                    onClick={() => {
                       cancelDesktopDropdownClose();
                       setIsServicesOpen(false);
                       setHoveredNavId(link.id);
@@ -879,11 +878,12 @@ export default function Navbar() {
                         isCarnetOpen ? "rotate-180" : ""
                       }`}
                     />
-                  </a>
+                  </button>
                   <AnimatePresence>
                     {isCarnetOpen ? (
                       <div className="absolute left-1/2 top-full z-[75] w-max -translate-x-1/2 pt-4">
                         <motion.div
+                          id="carnet-mega-menu"
                           layout
                           layoutId="portfolio-primary-dropdown"
                           initial={{ opacity: 0 }}
@@ -1002,6 +1002,8 @@ export default function Navbar() {
           type="button"
           aria-label={t("nav.menu")}
           data-sound-trigger="true"
+          aria-expanded={isMobileMenuOpen}
+          aria-controls="mobile-nav-panel"
           className="flex size-12 items-center justify-center rounded-full border border-nav-border-control text-text-primary lg:hidden"
           onClick={() => {
             setIsMobileMenuOpen((current) => {
@@ -1027,6 +1029,7 @@ export default function Navbar() {
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
+            id="mobile-nav-panel"
             data-sound-dropdown="mobile"
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -1138,6 +1141,7 @@ export default function Navbar() {
                         onClick={() => setOpenMobileAccordion((current) => (current === "carnet" ? null : "carnet"))}
                         className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[12px] font-semibold uppercase tracking-[1.6px] text-text-accent transition hover:text-[#6a364b] dark:hover:text-[#f8f1ec]"
                         aria-expanded={isAccordionOpen}
+                        aria-controls="mobile-carnet-panel"
                       >
                         <span>{link.name}</span>
                         <ChevronDownIcon className={`size-4 transition-transform duration-300 ${isAccordionOpen ? "rotate-180" : ""}`} />
@@ -1146,6 +1150,7 @@ export default function Navbar() {
                         {isAccordionOpen ? (
                           <motion.div
                             key="mobile-carnet"
+                            id="mobile-carnet-panel"
                             data-sound-dropdown="mobile-carnet"
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: "auto", opacity: 1 }}

@@ -1,3 +1,4 @@
+import { MediaImage } from "../MediaImage";
 /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 */
 import {
   DocumentCheckIcon,
@@ -168,7 +169,7 @@ export function VisualIdentityInspirationField({
             return (
               <article key={preview.id} className="group min-w-0 border border-border-subtle bg-surface-panel p-3">
                 <div className="relative flex h-32 items-center justify-center overflow-hidden bg-surface-page-muted">
-                  {preview.url ? <img src={preview.url} alt="" className="size-full object-cover" /> : <DocumentCheckIcon className="size-9 text-text-accent" aria-hidden="true" />}
+                  {preview.url ? <MediaImage src={preview.url} alt="" className="size-full object-cover" /> : <DocumentCheckIcon className="size-9 text-text-accent" aria-hidden="true" />}
                   <button
                     type="button"
                     onClick={() => {

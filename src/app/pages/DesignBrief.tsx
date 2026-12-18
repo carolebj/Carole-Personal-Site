@@ -1,3 +1,5 @@
+import { MediaImage } from "../components/MediaImage";
+import { useHaptics } from "../interactions/HapticContext";
 import {
   ArrowPathIcon,
   CheckCircleIcon,
@@ -470,6 +472,7 @@ function QuestionField({
 }
 
 export default function DesignBrief() {
+  const { playSuccess } = useHaptics();
   const [answers, setAnswers] = useState<Answers>(() => {
     if (typeof window === "undefined") return {};
     try {
@@ -613,6 +616,7 @@ export default function DesignBrief() {
       if (error) throw error;
 
       setSubmitState("success");
+      playSuccess();
       window.localStorage.removeItem(STORAGE_KEY);
     } catch (error) {
       setSubmitState("error");
@@ -693,7 +697,7 @@ export default function DesignBrief() {
                                     <span className="absolute h-12 w-12 rotate-45 border border-[#161313]/45" />
                                   </span>
                                 ) : (
-                                  <img src={style.image} alt="" className="max-h-12 max-w-[140px] object-contain" loading="lazy" />
+                                  <MediaImage src={style.image} alt="" className="h-12 w-[140px] max-w-full object-contain" loading="lazy" />
                                 )}
                               </span>
                               <span className="mt-3 flex items-start justify-between gap-3">
@@ -805,7 +809,7 @@ export default function DesignBrief() {
                           {files.map((item) => (
                             <div key={item.previewUrl} className="flex items-center gap-3 rounded-md border border-border-subtle bg-white p-2 dark:border-white/10 dark:bg-[#201918]">
                               {item.file.type.startsWith("image/") ? (
-                                <img src={item.previewUrl} alt="" className="size-12 rounded object-cover" />
+                                <MediaImage src={item.previewUrl} alt="" className="size-12 rounded object-cover" />
                               ) : (
                                 <LinkIcon className="size-5 text-text-accent" />
                               )}
