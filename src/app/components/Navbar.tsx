@@ -708,7 +708,7 @@ export default function Navbar() {
                               <div className="flex flex-wrap items-center gap-2">
                                 <Link
                                   to="/estimer-mon-projet"
-                                  onClick={() => setIsServicesOpen(false)}
+                                  onClick={() => updateDesktopMenu(null)}
                                   className="inline-flex h-12 items-center gap-2 rounded-full border border-border-accent/35 bg-surface-accent-muted px-3.5 text-[11px] font-semibold text-text-accent transition hover:border-border-accent hover:bg-surface-accent"
                                 >
                                   <CalculatorIcon className="size-4" />
