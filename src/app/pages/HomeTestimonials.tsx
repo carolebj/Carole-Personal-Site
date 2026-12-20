@@ -22,9 +22,7 @@ const sourceName = "bachiratou issiako toure";
 const unverifiedNames = new Set(["cynthia s.", "julian f.", "uzoma obidike"]);
 const carouselOffsets = [-2, -1, 0, 1, 2];
 const rotationDelayMs = 8000;
-const teaserPortraits = import.meta.env.DEV
-  ? import.meta.glob<string>("../../assets/testimonials/testimonial-teaser-*.webp", { eager: true, import: "default", query: "?url" })
-  : {};
+const teaserPortraits = import.meta.glob<string>("../../assets/testimonials/testimonial-teaser-*.webp", { eager: true, import: "default", query: "?url" });
 const teaserProfiles = [
   { name: "Joël Kouassi", portrait: "campaign" },
   { name: "Nadia Mensah", portrait: "language" },
@@ -70,9 +68,9 @@ export function HomeTestimonials() {
     return name && item.quote.trim() && !unverifiedNames.has(name);
   });
 
-  if (import.meta.env.DEV && recommendations.length > 0) {
+  if (recommendations.length > 0 && recommendations.length < 5) {
     const teasers = t("homeEditorial.teaserExamples", { returnObjects: true }) as Pick<Recommendation, "quote" | "role">[];
-    recommendations.push(...teasers.slice(0, Math.max(0, 5 - recommendations.length)).map((copy, index) => {
+    recommendations.push(...teasers.slice(0, 5 - recommendations.length).map((copy, index) => {
       const profile = teaserProfiles[index];
       return {
         ...copy,
@@ -178,13 +176,14 @@ export function HomeTestimonials() {
             const isSideCard = offset === 1 || (offset === -1 && count > 2);
             const position = isActive ? "center" : offset < 0 ? "left" : "right";
             const publishedPortrait = cmsImageUrl(item.portrait);
-            const useCloseUp = !publishedPortrait && import.meta.env.DEV && item.name.trim().toLowerCase() === sourceName;
+            const useCloseUp = !publishedPortrait && item.name.trim().toLowerCase() === sourceName;
             const portrait = item.previewPortrait || publishedPortrait || (useCloseUp ? bachiratouPortrait : undefined);
             return (
               <div
                 key={slot}
                 data-slide-position={position}
                 data-slide-offset={offset}
+                data-nosnippet={item.teaser ? "" : undefined}
                 data-offstage={!isActive && !isSideCard ? "" : undefined}
                 aria-hidden={!isActive && !isSideCard ? true : undefined}
                 style={{ "--slide-offset": offset } as CSSProperties}
