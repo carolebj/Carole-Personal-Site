@@ -1,22 +1,21 @@
 import {
   ArrowUpIcon,
-  CheckIcon,
   EnvelopeIcon,
+  SpeakerWaveIcon,
+  SpeakerXMarkIcon,
 } from "@heroicons/react/24/outline";
 import { animate, motion, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { langLabels, useLang, type Lang } from "../i18n/LanguageContext";
+import { langLabels, useLang } from "../i18n/LanguageContext";
+import { useHaptics } from "../interactions/HapticContext";
 import { useTheme } from "../theme/ThemeContext";
 import { useCmsCollection, useCmsSingleton } from "../../cms/cmsContent";
 import type { CmsService, CmsSiteSettings } from "../../cms/types";
 import { toServiceViewModel } from "../../cms/adapters";
 
-const languages: { code: Lang; flag: string }[] = [
-  { code: "fr", flag: "FR" },
-  { code: "en", flag: "EN" },
-];
+const languages = ["fr", "en"] as const;
 const FOOTER_REVEAL_DELAY_MS = 650;
 const FOOTER_REVEAL_DEEP_DELAY_MS = 900;
 const FOOTER_REVEAL_PEEK_PX = 56;
@@ -300,29 +299,34 @@ function FooterShaderCanvas({
           float aspect = iResolution.x / max(iResolution.y, 1.0);
           vec2 p = vec2((uv.x - 0.5) * aspect, uv.y);
 
-          float time = iTime * 0.11;
+          float time = iTime * 0.14;
+          // Carry both layers together while their contours evolve at different rates.
+          vec2 drift = p - vec2(time * 0.84, time * 0.16);
           vec2 q = vec2(
-            fbm(p * 1.22 + vec2(time, -time * 0.28)),
-            fbm(p * 1.08 + vec2(-time * 0.34, time * 0.92))
+            fbm(drift * 1.22 + vec2(time * 0.28, -time * 0.28)),
+            fbm(drift * 1.08 + vec2(-time * 0.34, time * 0.92))
           );
           vec2 r = vec2(
-            fbm(p * 1.55 + 2.0 * q + vec2(time * 0.62, 0.0)),
-            fbm(p * 1.35 + 1.7 * q + vec2(0.0, -time * 0.48))
+            fbm(drift * 1.55 + 2.0 * q + vec2(time * 0.62, 0.0)),
+            fbm(drift * 1.35 + 1.7 * q + vec2(0.0, -time * 0.48))
           );
 
-          float wave = sin((p.x + r.x * 0.42) * 4.8 + time * 2.4) * 0.11;
-          wave += sin((p.x - r.y * 0.32) * 8.2 - time * 1.7) * 0.045;
-          float arch = -pow(p.x * 0.42, 2.0) + 0.22;
-          float field = smoothstep(0.08, 1.02, uv.y + wave + arch + (r.x - 0.5) * 0.42);
+          float wave = sin((drift.x + r.x * 0.42) * 4.8 + time * 1.2) * 0.14;
+          wave += sin((drift.x - r.y * 0.32) * 8.2 - time * 1.7) * 0.045;
+          float arch = -0.44 * (uv.x - 0.5) * (uv.x - 0.5) + 0.22;
+          float field = smoothstep(0.08, 1.02, uv.y + wave + arch + (r.x - 0.5) * 0.68);
 
           vec3 color = palette(field);
-          float topLight = smoothstep(0.18, 0.92, uv.y);
+          float topLight = smoothstep(0.02, 0.78, uv.y);
           vec3 topTint = mix(vec3(1.0, 0.94, 0.93), vec3(0.06, 0.04, 0.03), uDarkMode);
-          color = mix(topTint, color, topLight * 0.86);
+          color = mix(topTint, color, topLight * 0.95);
 
           vec3 glowColor = mix(vec3(1.0, 0.92, 0.88), vec3(0.15, 0.08, 0.12), uDarkMode);
           float glow = 0.14 * exp(-3.6 * abs(uv.y - (0.42 + wave * 0.9)));
-          color += glowColor * glow;
+          color += glowColor * glow * 0.55;
+          float mist = smoothstep(0.32, 0.76, mix(r.y, q.x, 0.36));
+          vec3 plume = mix(vec3(0.91, 0.36, 0.51), vec3(0.72, 0.38, 0.59), uDarkMode);
+          color = mix(color, plume, mist * topLight * 0.32);
 
           float grain = hash(uv * iResolution.xy + iTime * 14.0) - 0.5;
           float grainStrength = mix(0.014, 0.006, uDarkMode);
@@ -370,6 +374,7 @@ function FooterShaderCanvas({
     let animationFrame = 0;
     let lastFrameAt = performance.now();
     let shaderTime = 0;
+    let speed = speedMultiplierRef.current;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -386,7 +391,9 @@ function FooterShaderCanvas({
       const now = performance.now();
       const delta = Math.min(0.05, (now - lastFrameAt) / 1000);
       lastFrameAt = now;
-      shaderTime += reducedMotion ? 0 : delta * speedMultiplierRef.current;
+      const target = speedMultiplierRef.current;
+      speed += (target - speed) * (1 - Math.exp(-delta * (target > speed ? 6 : 2.8)));
+      shaderTime += reducedMotion ? 0 : delta * speed;
 
       gl.useProgram(program);
       gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
@@ -432,6 +439,7 @@ function FooterShaderCanvas({
 export default function Footer() {
   const { t, i18n } = useTranslation();
   const { lang, setLang } = useLang();
+  const { enabled: hapticsEnabled, toggleEnabled: toggleHaptics } = useHaptics();
   const { resolvedTheme } = useTheme();
   const shouldReduceMotion = useReducedMotion();
   const { data: siteData } = useCmsSingleton<CmsSiteSettings | null>("siteSettings", null);
@@ -796,31 +804,37 @@ export default function Footer() {
                 {t("footer.tagline")}
               </p>
               <span className="mt-8 block h-px w-14 bg-border-accent" />
-              <div className="mt-7 flex flex-wrap gap-3">
-                {languages.map((language) => (
-                  <button
-                    key={language.code}
-                    type="button"
-                    onClick={() => setLang(language.code)}
-                    className={`inline-flex h-12 min-w-0 items-center justify-center gap-2 rounded-full border px-4 text-[11px] font-semibold uppercase tracking-[1.5px] transition ${FOOTER_FOCUS_RING} sm:min-w-[8.25rem] ${
-                      lang === language.code
-                        ? "border-border-accent bg-surface-accent text-text-accent"
-                        : "border-border-subtle bg-transparent text-text-muted hover:border-border-accent hover:text-text-accent"
-                    }`}
-                    aria-pressed={lang === language.code}
-                  >
-                    {language.flag}
-                    <span>{langLabels[language.code].toUpperCase()}</span>
-                    <span
-                      className="t-icon-swap size-4"
-                      data-state={lang === language.code ? "b" : "a"}
-                      aria-hidden="true"
+              <div className="mt-7 flex flex-wrap items-center gap-3 [--focus-ring:var(--text-accent)]">
+                <div role="group" aria-label={t("nav.language")} className="inline-flex rounded-full border border-border-subtle p-0.5">
+                  {languages.map((language) => (
+                    <button
+                      key={language}
+                      type="button"
+                      lang={language}
+                      onClick={() => setLang(language)}
+                      aria-pressed={lang === language}
+                      className={`inline-flex min-h-11 items-center justify-center px-3 text-xs font-semibold transition-colors first:rounded-l-full last:rounded-r-full focus-visible:z-10 ${FOOTER_FOCUS_RING} ${lang === language
+                        ? "bg-surface-accent text-text-accent"
+                        : "text-text-secondary hover:bg-surface-accent-muted hover:text-text-accent"}`}
                     >
-                      <span className="t-icon size-4" data-icon="a" />
-                      <CheckIcon className="t-icon size-4" data-icon="b" />
-                    </span>
-                  </button>
-                ))}
+                      {langLabels[language]}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={toggleHaptics}
+                  data-haptic-silent="true"
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-border-subtle px-3 text-xs font-semibold text-text-secondary transition-colors hover:border-border-accent hover:text-text-accent ${FOOTER_FOCUS_RING}`}
+                >
+                  {hapticsEnabled ? (
+                    <SpeakerWaveIcon className="size-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <SpeakerXMarkIcon className="size-4 shrink-0" aria-hidden="true" />
+                  )}
+                  {t(hapticsEnabled ? "footer.muteSound" : "footer.enableSound")}
+                </button>
               </div>
             </div>
 
@@ -927,7 +941,7 @@ export default function Footer() {
       >
         <FooterShaderCanvas
           reducedMotion={shouldReduceMotion}
-          speedMultiplier={isShaderAccelerated ? 3.25 : 0.72}
+          speedMultiplier={isShaderAccelerated ? 4.8 : 0.72}
           darkMode={resolvedTheme === "dark"}
         />
 

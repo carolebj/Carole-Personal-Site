@@ -1,14 +1,9 @@
 import { MediaImage } from "../components/MediaImage";
-import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, EnvelopeIcon, PlayIcon } from "@heroicons/react/24/outline";
+import { ArrowRightIcon, EnvelopeIcon, PlayIcon } from "@heroicons/react/24/outline";
 import { ContactForm } from "../components/ContactForm";
 import { EditorialAsteriskIcon } from "../components/icons/EditorialAsteriskIcon";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  layoutWithLines,
-  prepareWithSegments,
-  type PreparedTextWithSegments,
-} from "@chenglou/pretext";
 import {
   useCallback,
   useEffect,
@@ -19,11 +14,11 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
-import { toServiceViewModel, toTestimonialViewModel } from "../../cms/adapters";
-import { cmsImageUrl, useCmsCollection, useCmsSingleton } from "../../cms/cmsContent";
-import { localized, type CmsHomePage, type CmsService, type CmsTestimonial } from "../../cms/types";
+import { toServiceViewModel } from "../../cms/adapters";
+import { useCmsCollection, useCmsSingleton } from "../../cms/cmsContent";
+import { localized, type CmsHomePage, type CmsService } from "../../cms/types";
 import { useHaptics } from "../interactions/HapticContext";
 import { bodyToParagraphs } from "./BlogArticleContent";
 import heroPortraitDark from "../../assets/carole-home-portrait-dark.webp";
@@ -35,7 +30,8 @@ import brandFlagIcon from "../../assets/icons/brand-flag.svg?raw";
 import coffeeCupIcon from "../../assets/icons/coffee-cup.svg?raw";
 import decorativeArc from "../../assets/icons/decorative-arc.svg";
 import documentEditIcon from "../../assets/icons/document-edit.svg?raw";
-import testimonialBachiratouImage from "../../assets/testimonials/testimonial-bachiratou-issiako-toure.webp";
+import { HomeLatestArticles, HomeSelectedWork } from "./HomeEditorial";
+import { HomeTestimonials } from "./HomeTestimonials";
 import { homeServiceAccents, serviceIcons } from "../components/serviceStyle";
 
 type Service = {
@@ -47,18 +43,6 @@ type Service = {
 
 type Trait = {
   label: string;
-};
-
-type Testimonial = {
-  quote: string;
-  name: string;
-  role: string;
-  portrait?: CmsTestimonial["portrait"];
-  mediaFit?: TestimonialMediaFit;
-};
-
-type CircularTestimonial = Testimonial & {
-  src: string;
 };
 
 type InlineIconProps = {
@@ -130,14 +114,6 @@ type ServiceBentoTuning = {
 
 type ServiceBentoNumberKey = Exclude<keyof ServiceBentoTuning, "spans" | "order" | "hoverFocus">;
 
-type TestimonialMediaFit = {
-  scale: number;
-  x: number;
-  y: number;
-};
-
-type TestimonialMediaFitKey = keyof TestimonialMediaFit;
-
 type PanelPosition = {
   x: number;
   y: number;
@@ -147,11 +123,8 @@ const VISUAL_TUNING_STORAGE_KEY = "carole-visual-tuning-v2";
 const VISUAL_TUNING_PANEL_POSITION_KEY = "carole-visual-tuning-panel-position";
 const SERVICE_BENTO_TUNING_STORAGE_KEY = "carole-service-bento-tuning-v2";
 const SERVICE_BENTO_TUNING_PANEL_POSITION_KEY = "carole-service-bento-tuning-panel-position";
-const TESTIMONIAL_TUNING_STORAGE_KEY = "carole-testimonial-media-tuning";
-const TESTIMONIAL_TUNING_PANEL_POSITION_KEY = "carole-testimonial-media-tuning-panel-position";
 const SHOW_VISUAL_TUNING_PANEL = false;
 const SHOW_SERVICE_BENTO_TUNING_PANEL = false;
-const SHOW_TESTIMONIAL_TUNING_PANEL = false;
 const HERO_BADGE_WOW_HOLD_MS = 3200;
 const HERO_BADGE_WOW_VOLUME = 0.61;
 const HERO_BADGE_WOW_COOLDOWN_MS = 4200;
@@ -201,7 +174,7 @@ const DEFAULT_SERVICE_BENTO_TUNING: ServiceBentoTuning = {
   hoverSpan: 8,
   compactSpan: 4,
   hoverLift: 4,
-  transitionMs: 420,
+  transitionMs: 280,
   minHeight: 272,
   gap: 16,
 };
@@ -217,15 +190,7 @@ const SERVICE_BENTO_ROWS = [
   [2, 3, 4],
 ] as const;
 const SERVICE_BENTO_DESKTOP_BREAKPOINT = 1024;
-const SERVICE_CARD_DESKTOP_PADDING_X = 56;
-const SERVICE_DESCRIPTION_FONT = '400 14px "Inter"';
-const SERVICE_DESCRIPTION_LINE_HEIGHT = 24;
-const serviceDescriptionPretextCache = new Map<string, PreparedTextWithSegments>();
-const DEFAULT_TESTIMONIAL_MEDIA_FIT: TestimonialMediaFit = {
-  scale: 1,
-  x: 50,
-  y: 50,
-};
+const SERVICE_HOVER_DELAY_MS = 150;
 const DEFAULT_SERVICE_BENTO_TUNING_PANEL_POSITION: PanelPosition = {
   x: 16,
   y: 160,
@@ -234,11 +199,6 @@ const DEFAULT_VISUAL_TUNING_PANEL_POSITION: PanelPosition = {
   x: 16,
   y: 96,
 };
-const DEFAULT_TESTIMONIAL_TUNING_PANEL_POSITION: PanelPosition = {
-  x: 16,
-  y: 160,
-};
-
 const visualTuningControls: Array<{
   key: VisualTuningKey;
   label: string;
@@ -286,26 +246,6 @@ const traitAccents = [
   { icon: "bg-[#ffdcbd]", glyph: "text-[#8a5100]" },
   { icon: "bg-[#ffdbcf]", glyph: "text-[#a83900]" },
 ];
-const testimonialBachiratouFallback = testimonialBachiratouImage;
-const testimonialUzomaImage =
-  "https://images.unsplash.com/photo-1590650153855-d9e808231d41?auto=format&fit=crop&w=1200&q=80";
-const testimonialCynthiaImage =
-  "https://images.unsplash.com/photo-1590649880765-91b1956b8276?auto=format&fit=crop&w=1200&q=80";
-const testimonialJulianImage =
-  "https://images.unsplash.com/photo-1642257859842-c95f9fa8121d?auto=format&fit=crop&w=1200&q=80";
-const testimonialImages = [testimonialBachiratouFallback, testimonialCynthiaImage, testimonialJulianImage];
-
-const testimonialPortraitByName: Record<string, string> = {
-  "Bachiratou ISSIAKO TOURE": testimonialBachiratouFallback,
-  "Uzoma Obidike": testimonialUzomaImage,
-  "Cynthia S.": testimonialCynthiaImage,
-  "Julian F.": testimonialJulianImage,
-};
-
-const testimonialMediaFitByName: Record<string, TestimonialMediaFit> = {
-  "Bachiratou ISSIAKO TOURE": { scale: 1.21, x: 50, y: 45 },
-};
-
 function isMediaVideoInProgress(video: HTMLVideoElement | null) {
   return Boolean(
     video &&
@@ -324,338 +264,6 @@ function InlineIcon({ src, className }: InlineIconProps) {
       className={`block [&_path]:fill-current [&_svg]:h-full [&_svg]:w-full ${className}`}
       dangerouslySetInnerHTML={{ __html: src }}
     />
-  );
-}
-
-function calculateTestimonialGap(width: number) {
-  const minWidth = 320;
-  const maxWidth = 620;
-  const minGap = 42;
-  const maxGap = 82;
-
-  if (width <= minWidth) {
-    return minGap;
-  }
-
-  if (width >= maxWidth) {
-    return maxGap;
-  }
-
-  return minGap + (maxGap - minGap) * ((width - minWidth) / (maxWidth - minWidth));
-}
-
-function CircularTestimonials({
-  testimonials,
-  previousLabel,
-  nextLabel,
-  isDev,
-}: {
-  testimonials: CircularTestimonial[];
-  previousLabel: string;
-  nextLabel: string;
-  isDev: boolean;
-}) {
-  const reduceMotion = useReducedMotion() ?? false;
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [hoveredControl, setHoveredControl] = useState<"previous" | "next" | null>(null);
-  const [containerWidth, setContainerWidth] = useState(520);
-  const [isAutoplayPaused, setIsAutoplayPaused] = useState(false);
-  const imageContainerRef = useRef<HTMLDivElement>(null);
-  const autoplayIntervalRef = useRef<ReturnType<typeof window.setInterval> | null>(null);
-  const [testimonialMediaTuning, setTestimonialMediaTuning] = useState<Record<string, TestimonialMediaFit>>({});
-  const testimonialsLength = testimonials.length;
-  const activeTestimonial = testimonials[activeIndex];
-  const activeMediaFit =
-    testimonialMediaTuning[activeTestimonial.name] ??
-    activeTestimonial.mediaFit ??
-    DEFAULT_TESTIMONIAL_MEDIA_FIT;
-
-  const stopAutoplay = useCallback(() => {
-    if (autoplayIntervalRef.current) {
-      window.clearInterval(autoplayIntervalRef.current);
-      autoplayIntervalRef.current = null;
-    }
-  }, []);
-
-  const handleNext = useCallback(() => {
-    stopAutoplay();
-    setActiveIndex((current) => (current + 1) % testimonialsLength);
-  }, [stopAutoplay, testimonialsLength]);
-
-  const handlePrevious = useCallback(() => {
-    stopAutoplay();
-    setActiveIndex((current) => (current - 1 + testimonialsLength) % testimonialsLength);
-  }, [stopAutoplay, testimonialsLength]);
-
-  useEffect(() => {
-    const updateContainerWidth = () => {
-      if (imageContainerRef.current) {
-        setContainerWidth(imageContainerRef.current.offsetWidth);
-      }
-    };
-
-    updateContainerWidth();
-    window.addEventListener("resize", updateContainerWidth);
-
-    return () => window.removeEventListener("resize", updateContainerWidth);
-  }, []);
-
-  useEffect(() => {
-    if (isAutoplayPaused) {
-      stopAutoplay();
-      return stopAutoplay;
-    }
-
-    autoplayIntervalRef.current = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % testimonialsLength);
-    }, 5200);
-
-    return stopAutoplay;
-  }, [isAutoplayPaused, stopAutoplay, testimonialsLength]);
-
-  useEffect(() => {
-    if (!isDev || typeof window === "undefined") {
-      return;
-    }
-
-    try {
-      const stored = window.localStorage.getItem(TESTIMONIAL_TUNING_STORAGE_KEY);
-      if (!stored) {
-        return;
-      }
-
-      setTestimonialMediaTuning(JSON.parse(stored) as Record<string, TestimonialMediaFit>);
-    } catch {
-      setTestimonialMediaTuning({});
-    }
-  }, [isDev]);
-
-  useEffect(() => {
-    if (!isDev || typeof window === "undefined") {
-      return;
-    }
-
-    window.localStorage.setItem(TESTIMONIAL_TUNING_STORAGE_KEY, JSON.stringify(testimonialMediaTuning));
-  }, [isDev, testimonialMediaTuning]);
-
-  useEffect(() => {
-    const handleKeydown = (event: KeyboardEvent) => {
-      const target = event.target;
-      if (
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement
-      ) {
-        return;
-      }
-
-      if (event.key === "ArrowLeft") {
-        handlePrevious();
-      }
-
-      if (event.key === "ArrowRight") {
-        handleNext();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeydown);
-    return () => window.removeEventListener("keydown", handleKeydown);
-  }, [handleNext, handlePrevious]);
-
-  const getImageStyle = (index: number): CSSProperties => {
-    const gap = calculateTestimonialGap(containerWidth);
-    const lift = gap * 0.72;
-    const isActive = index === activeIndex;
-    const isLeft = (activeIndex - 1 + testimonialsLength) % testimonialsLength === index;
-    const isRight = (activeIndex + 1) % testimonialsLength === index;
-
-    if (isActive) {
-      return {
-        zIndex: 3,
-        opacity: 1,
-        pointerEvents: "auto",
-        transform: "translateX(0) translateY(0) scale(1) rotateY(0deg)",
-      };
-    }
-
-    if (isLeft) {
-      return {
-        zIndex: 2,
-        opacity: 0.9,
-        pointerEvents: "auto",
-        transform: `translateX(-${gap}px) translateY(-${lift}px) scale(0.84) rotateY(15deg)`,
-      };
-    }
-
-    if (isRight) {
-      return {
-        zIndex: 2,
-        opacity: 0.9,
-        pointerEvents: "auto",
-        transform: `translateX(${gap}px) translateY(-${lift}px) scale(0.84) rotateY(-15deg)`,
-      };
-    }
-
-    return {
-      zIndex: 1,
-      opacity: 0,
-      pointerEvents: "none",
-      transform: "translateY(18px) scale(0.74)",
-    };
-  };
-
-  const getMediaStyle = (testimonial: CircularTestimonial): CSSProperties => {
-    const fit = testimonialMediaTuning[testimonial.name] ?? testimonial.mediaFit ?? DEFAULT_TESTIMONIAL_MEDIA_FIT;
-    return {
-      objectPosition: `${fit.x}% ${fit.y}%`,
-      transform: `scale(${fit.scale})`,
-      transformOrigin: `${fit.x}% ${fit.y}%`,
-    };
-  };
-
-  const handleMediaTuningChange = (key: TestimonialMediaFitKey, value: number) => {
-    setTestimonialMediaTuning((current) => ({
-      ...current,
-      [activeTestimonial.name]: {
-        ...activeMediaFit,
-        [key]: value,
-      },
-    }));
-  };
-
-  const resetActiveMediaTuning = () => {
-    setTestimonialMediaTuning((current) => {
-      const next = { ...current };
-      delete next[activeTestimonial.name];
-      return next;
-    });
-  };
-
-  return (
-    <div
-      data-haptic-silent="true"
-      className="mx-auto grid max-w-[1050px] items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16"
-    >
-      <div
-        ref={imageContainerRef}
-        className="relative mx-auto h-[22rem] w-full max-w-[520px] [perspective:1000px] sm:h-[24rem]"
-      >
-        <div className="absolute inset-x-8 bottom-2 top-14 rounded-lg bg-[#ffdcbd]/36 blur-2xl dark:bg-[#854d63]/24" />
-        {testimonials.map((testimonial, index) => (
-          <button
-            type="button"
-            key={testimonial.name}
-            onClick={() => {
-              stopAutoplay();
-              setActiveIndex(index);
-            }}
-            aria-label={testimonial.name}
-            className="absolute inset-x-8 bottom-0 top-6 overflow-hidden rounded-lg border border-[#fcf9f8] bg-[#fff3ee] shadow-[0_22px_50px_rgba(91,65,55,0.14)] transition-[opacity,transform] duration-[780ms] ease-[cubic-bezier(.4,1.7,.3,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#854d63] dark:border-white/10 dark:bg-[#2b1b20] sm:inset-x-10"
-            style={getImageStyle(index)}
-          >
-            <MediaImage
-              src={testimonial.src}
-              alt={testimonial.name}
-              className="h-full w-full object-cover"
-              style={getMediaStyle(testimonial)}
-            />
-            <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(28,27,27,0)_46%,rgba(28,27,27,0.48)_100%)]" />
-            <span className="absolute bottom-4 left-4 right-4 text-left">
-              <span className="block font-serif text-xl leading-6 text-white">{testimonial.name}</span>
-              <span className="mt-1 block text-[11px] font-semibold uppercase tracking-[2px] text-white/78">
-                {testimonial.role}
-              </span>
-            </span>
-          </button>
-        ))}
-      </div>
-
-      <div className="grid min-h-[27rem] grid-rows-[1fr_auto] overflow-hidden rounded-lg border border-border-accent/28 bg-surface-page p-6 pb-7 shadow-[0_18px_48px_rgba(91,65,55,0.06)] dark:border-white/10 dark:bg-surface-panel sm:min-h-[25rem] sm:p-8 sm:pb-7 lg:min-h-[26rem]">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeIndex}
-            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, y: -20 }}
-            transition={reduceMotion ? { duration: 0 } : { duration: 0.3, ease: "easeInOut" }}
-          >
-            <p className="font-serif text-[28px] leading-8 text-text-primary dark:text-text-primary sm:text-[32px] sm:leading-9">
-              {activeTestimonial.name}
-            </p>
-            <p className="mt-2 text-[12px] font-semibold uppercase tracking-[2.4px] text-text-accent dark:text-text-accent">
-              {activeTestimonial.role}
-            </p>
-            <p className="mt-6 min-h-[9.75rem] text-[17px] italic leading-8 text-text-secondary dark:text-[#ded7d2] sm:text-[18px] sm:leading-8 lg:min-h-[10.5rem]">
-              {activeTestimonial.quote}
-            </p>
-          </motion.div>
-        </AnimatePresence>
-
-        <div className="mt-6 flex items-center gap-4 pb-1">
-          <button
-            type="button"
-            onClick={handlePrevious}
-            onMouseEnter={() => setHoveredControl("previous")}
-            onMouseLeave={() => setHoveredControl(null)}
-            className={`flex size-12 items-center justify-center rounded-full transition duration-300 ${
-              hoveredControl === "previous"
-                ? "bg-[#854d63] text-white"
-                : "bg-[#1c1b1b] text-[#fcf9f8] dark:bg-[#f8f1ec] dark:text-[#1c1415]"
-            }`}
-            aria-label={previousLabel}
-          >
-            <ChevronLeftIcon className="size-5" />
-          </button>
-          <button
-            type="button"
-            onClick={handleNext}
-            onMouseEnter={() => setHoveredControl("next")}
-            onMouseLeave={() => setHoveredControl(null)}
-            className={`flex size-12 items-center justify-center rounded-full transition duration-300 ${
-              hoveredControl === "next"
-                ? "bg-[#854d63] text-white"
-                : "bg-[#1c1b1b] text-[#fcf9f8] dark:bg-[#f8f1ec] dark:text-[#1c1415]"
-            }`}
-            aria-label={nextLabel}
-          >
-            <ChevronRightIcon className="size-5" />
-          </button>
-          <div className="ml-2 flex items-center gap-1">
-            {testimonials.map((testimonial, index) => (
-              <button
-                type="button"
-                key={testimonial.name}
-                onClick={() => {
-                  stopAutoplay();
-                  setActiveIndex(index);
-                }}
-                aria-current={index === activeIndex ? "true" : undefined}
-                aria-label={`${testimonial.name} (${index + 1}/${testimonialsLength})`}
-                className="flex min-h-12 min-w-12 items-center justify-center rounded-full"
-              >
-                <span
-                  className={`block rounded-full transition-[width,background-color] duration-300 ${
-                    index === activeIndex ? "h-2 w-8 bg-[#854d63]" : "size-2 bg-[#e4bfb2] dark:bg-white/20"
-                  }`}
-                  aria-hidden="true"
-                />
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-      {isDev && SHOW_TESTIMONIAL_TUNING_PANEL ? (
-        <TestimonialMediaTuningPanel
-          testimonialName={activeTestimonial.name}
-          tuning={activeMediaFit}
-          isAutoplayPaused={isAutoplayPaused}
-          onOpen={() => setIsAutoplayPaused(true)}
-          onToggleAutoplay={() => setIsAutoplayPaused((current) => !current)}
-          onChange={handleMediaTuningChange}
-          onReset={resetActiveMediaTuning}
-        />
-      ) : null}
-    </div>
   );
 }
 
@@ -812,96 +420,44 @@ function randomizeServiceBentoTuning(current: ServiceBentoTuning, serviceCount: 
   );
 }
 
-const findServiceBentoRow = (serviceIndex: number) =>
-  SERVICE_BENTO_ROWS.find((row) => (row as readonly number[]).includes(serviceIndex));
+function serviceBentoRowSpans(row: readonly number[], baseSpans: number[], focusedIndex: number | null) {
+  const hoverSpans = focusedIndex === null ? undefined : SERVICE_BENTO_HOVER_SPANS[focusedIndex];
+  return row.map((index) => hoverSpans?.[index] ?? baseSpans[index] ?? 6);
+}
 
-function shouldApplyServiceBentoHoverToRow(
-  row: readonly number[],
-  focusedServiceIndex: number | null,
-  baseSpans: number[]
-) {
-  if (focusedServiceIndex === null) {
-    return false;
-  }
-
-  const hoverSpans = SERVICE_BENTO_HOVER_SPANS[focusedServiceIndex];
-
-  if (!hoverSpans) {
-    return false;
-  }
-
-  return row.some((serviceIndex) => {
-    const baseSpan = baseSpans[serviceIndex] ?? 6;
-    return (hoverSpans[serviceIndex] ?? baseSpan) !== baseSpan;
+function narrowestServiceBentoFractions(row: readonly number[], baseSpans: number[], visibleIndices: number[]) {
+  // Track widths interpolate between these states. Reserve room for native text
+  // wrapping at each card's narrowest width so no hover can grow the row.
+  const fractionsByState = [null, ...visibleIndices].map((focusedIndex) => {
+    const spans = serviceBentoRowSpans(row, baseSpans, focusedIndex);
+    const total = spans.reduce((sum, span) => sum + span, 0);
+    return spans.map((span) => span / total);
   });
+  return row.map((_, columnIndex) => Math.min(...fractionsByState.map((state) => state[columnIndex])));
 }
 
-function getServiceBentoContentWidth({
-  containerWidth,
-  gap,
-  row,
-  serviceIndex,
-  spans,
-}: {
-  containerWidth: number;
-  gap: number;
-  row: readonly number[];
-  serviceIndex: number;
-  spans: number[];
-}) {
-  const visibleRow = row.filter((index) => typeof spans[index] === "number");
-  const rowSpanTotal = visibleRow.reduce((total, index) => total + (spans[index] ?? 1), 0);
-  const serviceSpan = spans[serviceIndex] ?? 1;
-  const availableWidth = containerWidth - gap * Math.max(visibleRow.length - 1, 0);
+const serviceBentoCardBox = "relative min-w-0 rounded-lg border border-border-accent/25 p-6 dark:border-[#d8a4c7]/16 sm:p-7";
 
-  if (availableWidth <= 0 || rowSpanTotal <= 0) {
-    return 0;
-  }
-
-  return Math.max(0, (availableWidth * serviceSpan) / rowSpanTotal - SERVICE_CARD_DESKTOP_PADDING_X);
+function ServiceBentoCardContent({ service, index }: { service: Service; index: number }) {
+  const icon = (serviceIcons as readonly string[])[index] ?? brandFlagIcon;
+  const accent = (homeServiceAccents as readonly (typeof homeServiceAccents)[number][])[index] ?? homeServiceAccents[0];
+  return (
+    <>
+      <div className={`absolute right-0 top-0 size-28 -translate-y-24 translate-x-24 rounded-bl-full ${accent.corner} opacity-0 transition duration-500 ease-out group-hover:-translate-y-9 group-hover:translate-x-9 group-hover:opacity-100`} />
+      <span className={`relative flex size-11 items-center justify-center rounded-full ${accent.icon}`}>
+        <InlineIcon src={icon} className={`size-5 ${accent.glyph}`} />
+      </span>
+      <h3 className="relative mt-6 font-serif text-[24px] leading-7 text-text-primary dark:text-text-primary">
+        {service.title}
+        <br />
+        <span className={`italic ${accent.title}`}>{service.accent}</span>
+      </h3>
+      <p className="relative mt-4 wrap-anywhere text-sm leading-6 text-text-secondary dark:text-[#ded7d2]">
+        {service.description}
+      </p>
+    </>
+  );
 }
-
-function layoutServiceDescriptionLines(text: string, maxWidth: number) {
-  const normalizedWidth = Math.floor(maxWidth);
-
-  if (!text || normalizedWidth < 160) {
-    return [text];
-  }
-
-  try {
-    const cacheKey = `${SERVICE_DESCRIPTION_FONT}|${text}`;
-    let prepared = serviceDescriptionPretextCache.get(cacheKey);
-
-    if (!prepared) {
-      prepared = prepareWithSegments(text, SERVICE_DESCRIPTION_FONT, {
-        letterSpacing: 0,
-        whiteSpace: "normal",
-        wordBreak: "normal",
-      });
-      serviceDescriptionPretextCache.set(cacheKey, prepared);
-    }
-
-    const lines = layoutWithLines(prepared, normalizedWidth, SERVICE_DESCRIPTION_LINE_HEIGHT).lines
-      .map((line) => line.text.trim())
-      .filter(Boolean);
-
-    return lines.length > 0 ? lines : [text];
-  } catch {
-    return [text];
-  }
-}
-
-const testimonialMediaTuningControls: Array<{
-  key: TestimonialMediaFitKey;
-  label: string;
-  min: number;
-  max: number;
-  step: number;
-}> = [
-  { key: "scale", label: "Zoom", min: 1, max: 1.6, step: 0.01 },
-  { key: "x", label: "X", min: 0, max: 100, step: 1 },
-  { key: "y", label: "Y", min: 0, max: 100, step: 1 },
-];
 
 const serviceBentoTuningControls: Array<{
   key: ServiceBentoNumberKey;
@@ -1194,217 +750,6 @@ function ServiceBentoTuningPanel({
   );
 }
 
-function TestimonialMediaTuningPanel({
-  testimonialName,
-  tuning,
-  isAutoplayPaused,
-  onOpen,
-  onToggleAutoplay,
-  onChange,
-  onReset,
-}: {
-  testimonialName: string;
-  tuning: TestimonialMediaFit;
-  isAutoplayPaused: boolean;
-  onOpen: () => void;
-  onToggleAutoplay: () => void;
-  onChange: (key: TestimonialMediaFitKey, value: number) => void;
-  onReset: () => void;
-}) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [panelPosition, setPanelPosition] = useState(DEFAULT_TESTIMONIAL_TUNING_PANEL_POSITION);
-  const [dragOffset, setDragOffset] = useState<PanelPosition | null>(null);
-  const dragOffsetRef = useRef<PanelPosition | null>(null);
-  const exportedValues = JSON.stringify({ [testimonialName]: tuning }, null, 2);
-
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    try {
-      const stored = window.localStorage.getItem(TESTIMONIAL_TUNING_PANEL_POSITION_KEY);
-      if (!stored) {
-        return;
-      }
-
-      const parsed = JSON.parse(stored) as Partial<PanelPosition>;
-      if (typeof parsed.x === "number" && typeof parsed.y === "number") {
-        setPanelPosition({
-          x: Math.max(8, Math.min(parsed.x, window.innerWidth - 340)),
-          y: Math.max(8, Math.min(parsed.y, window.innerHeight - 340)),
-        });
-      }
-    } catch {
-      setPanelPosition(DEFAULT_TESTIMONIAL_TUNING_PANEL_POSITION);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    window.localStorage.setItem(TESTIMONIAL_TUNING_PANEL_POSITION_KEY, JSON.stringify(panelPosition));
-  }, [panelPosition]);
-
-  const handleDragStart = (event: ReactPointerEvent<HTMLDivElement>) => {
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const nextDragOffset = {
-      x: event.clientX - panelPosition.x,
-      y: event.clientY - panelPosition.y,
-    };
-    dragOffsetRef.current = nextDragOffset;
-    setDragOffset(nextDragOffset);
-  };
-
-  const handleDragMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    movePanelToClientPosition(event.clientX, event.clientY);
-  };
-
-  const movePanelToClientPosition = (clientX: number, clientY: number) => {
-    const currentDragOffset = dragOffsetRef.current ?? dragOffset;
-    if (!currentDragOffset || typeof window === "undefined") {
-      return;
-    }
-
-    setPanelPosition({
-      x: Math.max(8, Math.min(clientX - currentDragOffset.x, window.innerWidth - 340)),
-      y: Math.max(8, Math.min(clientY - currentDragOffset.y, window.innerHeight - 340)),
-    });
-  };
-
-  const handleDragEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    dragOffsetRef.current = null;
-    setDragOffset(null);
-  };
-
-  const handleMouseDragStart = (event: ReactMouseEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    const nextDragOffset = {
-      x: event.clientX - panelPosition.x,
-      y: event.clientY - panelPosition.y,
-    };
-    dragOffsetRef.current = nextDragOffset;
-    setDragOffset(nextDragOffset);
-  };
-
-  useEffect(() => {
-    if (!dragOffset) {
-      return;
-    }
-
-    const handleWindowMouseMove = (event: MouseEvent) => {
-      movePanelToClientPosition(event.clientX, event.clientY);
-    };
-
-    const handleWindowMouseUp = () => {
-      dragOffsetRef.current = null;
-      setDragOffset(null);
-    };
-
-    window.addEventListener("mousemove", handleWindowMouseMove);
-    window.addEventListener("mouseup", handleWindowMouseUp);
-
-    return () => {
-      window.removeEventListener("mousemove", handleWindowMouseMove);
-      window.removeEventListener("mouseup", handleWindowMouseUp);
-    };
-  }, [dragOffset]);
-
-  return (
-    <div
-      className={`fixed z-[80] font-sans text-text-primary print:hidden ${isOpen ? "" : "bottom-4 left-4"}`}
-      style={isOpen ? { left: panelPosition.x, top: panelPosition.y } : undefined}
-    >
-      {isOpen ? (
-        <div
-          data-testid="testimonial-media-tuning-panel"
-          className="w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-border-accent/40 bg-white/95 p-4 shadow-[0_24px_80px_rgba(28,27,27,0.16)] backdrop-blur"
-        >
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <div
-              data-testid="testimonial-media-tuning-drag-handle"
-              className="min-w-0 flex-1 cursor-move select-none touch-none"
-              onPointerDown={handleDragStart}
-              onPointerMove={handleDragMove}
-              onPointerUp={handleDragEnd}
-              onPointerCancel={handleDragEnd}
-              onMouseDown={handleMouseDragStart}
-            >
-              <p className="text-xs font-semibold uppercase tracking-[2px] text-text-accent">Portrait tuning</p>
-              <p className="mt-1 truncate text-xs text-text-secondary">{testimonialName}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className="rounded-full border border-border-subtle px-3 py-1 text-xs font-semibold uppercase tracking-[1px]"
-            >
-              Close
-            </button>
-          </div>
-          <div className="space-y-3">
-            {testimonialMediaTuningControls.map((control) => (
-              <label key={control.key} className="block">
-                <span className="mb-1 flex items-center justify-between text-xs font-medium">
-                  <span>{control.label}</span>
-                  <span className="tabular-nums text-text-accent">{tuning[control.key]}</span>
-                </span>
-                <input
-                  type="range"
-                  min={control.min}
-                  max={control.max}
-                  step={control.step}
-                  value={tuning[control.key]}
-                  onChange={(event) => onChange(control.key, Number(event.target.value))}
-                  className="w-full accent-[#854d63]"
-                />
-              </label>
-            ))}
-          </div>
-          <div className="mt-4 flex gap-2">
-            <button
-              type="button"
-              onClick={() => void navigator.clipboard?.writeText(exportedValues)}
-              className="flex-1 rounded-full bg-[#1c1b1b] px-3 py-2 text-xs font-semibold uppercase tracking-[1px] text-white"
-            >
-              Copy values
-            </button>
-            <button
-              type="button"
-              onClick={onReset}
-              className="rounded-full border border-border-subtle px-3 py-2 text-xs font-semibold uppercase tracking-[1px]"
-            >
-              Reset
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={onToggleAutoplay}
-            className="mt-2 w-full rounded-full border border-border-subtle px-3 py-2 text-xs font-semibold uppercase tracking-[1px]"
-          >
-            {isAutoplayPaused ? "Paused" : "Running"}
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => {
-            onOpen();
-            setIsOpen(true);
-          }}
-          className="rounded-full bg-[#1c1b1b] px-4 py-3 text-xs font-semibold uppercase tracking-[1px] text-white shadow-[0_16px_44px_rgba(28,27,27,0.24)]"
-        >
-          Portrait tune
-        </button>
-      )}
-    </div>
-  );
-}
-
 function VisualTuningPanel({
   tuning,
   aboutPreviewMode,
@@ -1641,17 +986,12 @@ export default function Home() {
   const reduceMotion = useReducedMotion() ?? false;
   const { data: cmsHome, usingCms: usingCmsHome } = useCmsSingleton<CmsHomePage | null>("homePage", null);
   const { data: cmsServices, usingCms: usingCmsServices } = useCmsCollection<CmsService>("service", []);
-  const { data: cmsTestimonials, usingCms: usingCmsTestimonials } =
-    useCmsCollection<CmsTestimonial>("testimonial", []);
-  const useCmsTestimonials =
-    usingCmsTestimonials && import.meta.env.VITE_ENABLE_CMS_TESTIMONIALS !== "false";
   const usingCms = usingCmsHome;
 
   const heroData = cmsHome?.hero;
   const manifestoData = cmsHome?.manifesto;
   const aboutData = cmsHome?.about;
   const servicesSectionData = cmsHome?.servicesSection;
-  const testimonialsSectionData = cmsHome?.testimonialsSection;
   const contactSectionData = cmsHome?.contactSection;
   const heroPortraitAlt = usingCms
     ? localized(heroData?.portrait?.alt, locale)
@@ -1682,18 +1022,6 @@ export default function Home() {
     usingCms
       ? localized(servicesSectionData?.subtitle, locale)
       : t("services.subtitle");
-  const testimonialsEyebrow =
-    usingCms
-      ? localized(testimonialsSectionData?.eyebrow, locale)
-      : t("testimonials.eyebrow");
-  const testimonialsTitleStart =
-    usingCms
-      ? localized(testimonialsSectionData?.titleStart, locale)
-      : t("testimonials.titleStart");
-  const testimonialsTitleAccent =
-    usingCms
-      ? localized(testimonialsSectionData?.titleAccent, locale)
-      : t("testimonials.titleAccent");
   const contactEyebrow =
     usingCms
       ? localized(contactSectionData?.eyebrow, locale)
@@ -1724,29 +1052,13 @@ export default function Home() {
 
   const traits = t("about.traits", { returnObjects: true }) as Trait[];
 
-  const testimonials = useMemo(() => {
-    if (useCmsTestimonials) {
-      return cmsTestimonials.map((t) => toTestimonialViewModel(t, locale));
+  const { hash, key } = useLocation();
+  useEffect(() => {
+    if (hash === "#realisations") {
+      document.getElementById("realisations")?.focus({ preventScroll: true });
     }
-    return t("testimonials.items", { returnObjects: true }) as Testimonial[];
-  }, [cmsTestimonials, useCmsTestimonials, locale, t]);
+  }, [hash, key]);
 
-  const circularTestimonials = useMemo(
-    () =>
-      testimonials.map((testimonial, index) => {
-        const imgSrc = useCmsTestimonials
-          ? cmsImageUrl(testimonial.portrait) ??
-            testimonialPortraitByName[testimonial.name] ??
-            testimonialImages[index]
-          : testimonialImages[index] ?? testimonialImages[0];
-        return {
-          ...testimonial,
-          mediaFit: testimonialMediaFitByName[testimonial.name] ?? DEFAULT_TESTIMONIAL_MEDIA_FIT,
-          src: imgSrc ?? testimonialImages[0],
-        };
-      }),
-    [testimonials, useCmsTestimonials]
-  );
   const [visualTuning, setVisualTuning] = useState(DEFAULT_VISUAL_TUNING);
   const [serviceBentoTuning, setServiceBentoTuning] = useState(() =>
     readStoredServiceBentoTuning(5)
@@ -1759,7 +1071,8 @@ export default function Home() {
   const [wowChargeActive, setWowChargeActive] = useState(false);
   const [wowConfetti, setWowConfetti] = useState<WowConfettiPiece[]>([]);
   const [focusedServiceIndex, setFocusedServiceIndex] = useState<number | null>(null);
-  const [settledServiceFocusIndex, setSettledServiceFocusIndex] = useState<number | null>(null);
+  const serviceHoverIntentRef = useRef<number | null>(null);
+  const lastServiceScrollRef = useRef(-Infinity);
   const [shouldAnimateSectionEntrances, setShouldAnimateSectionEntrances] = useState(false);
   const aboutVisualRef = useRef<HTMLDivElement>(null);
   const aboutVideoRef = useRef<HTMLVideoElement>(null);
@@ -1774,9 +1087,6 @@ export default function Home() {
   const aboutIsInViewRef = useRef(false);
   const aboutHasLeftViewRef = useRef(false);
   const aboutIsHoveringRef = useRef(false);
-  const serviceBentoRef = useRef<HTMLDivElement>(null);
-  const [serviceBentoWidth, setServiceBentoWidth] = useState(0);
-  const [serviceFontsReady, setServiceFontsReady] = useState(false);
   const isDev = import.meta.env.DEV;
   const enableAboutVideo = aboutPreviewMode !== "image";
   const allowAboutVideoAutoplay = aboutPreviewMode === "video" || !reduceMotion;
@@ -1948,46 +1258,6 @@ export default function Home() {
   }, [services.length]);
 
   useEffect(() => {
-    if (typeof document === "undefined" || !("fonts" in document)) {
-      setServiceFontsReady(true);
-      return;
-    }
-
-    let isMounted = true;
-
-    document.fonts.ready.then(() => {
-      if (!isMounted) {
-        return;
-      }
-
-      serviceDescriptionPretextCache.clear();
-      setServiceFontsReady(true);
-    });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof ResizeObserver === "undefined" || !serviceBentoRef.current) {
-      return;
-    }
-
-    const element = serviceBentoRef.current;
-    const updateWidth = () => setServiceBentoWidth(Math.round(element.getBoundingClientRect().width));
-    const observer = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      setServiceBentoWidth(Math.round(entry.contentRect.width));
-    });
-
-    updateWidth();
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
     if (typeof window === "undefined" || window.location.hash !== "#services") {
       return;
     }
@@ -2133,20 +1403,46 @@ export default function Home() {
     window.localStorage.setItem(SERVICE_BENTO_TUNING_STORAGE_KEY, JSON.stringify(serviceBentoTuning));
   }, [isDev, serviceBentoTuning]);
 
-  useEffect(() => {
-    if (typeof window === "undefined" || reduceMotion) {
-      setSettledServiceFocusIndex(focusedServiceIndex);
-      return;
+  const cancelServiceHover = useCallback(() => {
+    const timeout = serviceHoverIntentRef.current;
+    if (timeout !== null) {
+      window.clearTimeout(timeout);
+      serviceHoverIntentRef.current = null;
     }
+    setFocusedServiceIndex(null);
+  }, []);
 
-    setSettledServiceFocusIndex(null);
-    const timeout = window.setTimeout(
-      () => setSettledServiceFocusIndex(focusedServiceIndex),
-      serviceBentoTuning.transitionMs
-    );
+  useEffect(() => {
+    const handleScroll = () => {
+      lastServiceScrollRef.current = performance.now();
+      cancelServiceHover();
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", cancelServiceHover);
 
-    return () => window.clearTimeout(timeout);
-  }, [focusedServiceIndex, reduceMotion, serviceBentoTuning.transitionMs]);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", cancelServiceHover);
+      const timeout = serviceHoverIntentRef.current;
+      if (timeout !== null) window.clearTimeout(timeout);
+    };
+  }, [cancelServiceHover]);
+
+  const scheduleServiceHover = (event: ReactPointerEvent<HTMLAnchorElement>, index: number) => {
+    if (
+      reduceMotion ||
+      event.pointerType !== "mouse" ||
+      window.innerWidth < SERVICE_BENTO_DESKTOP_BREAKPOINT ||
+      focusedServiceIndex === index ||
+      serviceHoverIntentRef.current !== null ||
+      performance.now() - lastServiceScrollRef.current < SERVICE_HOVER_DELAY_MS
+    ) return;
+
+    serviceHoverIntentRef.current = window.setTimeout(() => {
+      serviceHoverIntentRef.current = null;
+      setFocusedServiceIndex(index);
+    }, SERVICE_HOVER_DELAY_MS);
+  };
 
   const handleVisualTuningChange = (key: VisualTuningKey, value: number) => {
     setVisualTuning((current) => ({ ...current, [key]: value }));
@@ -2366,74 +1662,10 @@ export default function Home() {
     setServiceBentoTuning(normalizeServiceBentoTuning(DEFAULT_SERVICE_BENTO_TUNING, services.length));
   };
 
-  const activeServiceBentoSpans = useMemo(
-    () =>
-      services.map((_, index) => {
-        const row = findServiceBentoRow(index);
-        const rowShouldApplyHover = row
-          ? shouldApplyServiceBentoHoverToRow(row, focusedServiceIndex, serviceBentoTuning.spans)
-          : false;
-        const hoverSpan =
-          rowShouldApplyHover && focusedServiceIndex !== null
-            ? SERVICE_BENTO_HOVER_SPANS[focusedServiceIndex]?.[index]
-            : undefined;
-        return hoverSpan ?? serviceBentoTuning.spans[index] ?? 6;
-      }),
-    [focusedServiceIndex, serviceBentoTuning.spans, services]
-  );
-
-  const serviceDescriptionLines = useMemo(() => {
-    if (!serviceFontsReady || serviceBentoWidth < SERVICE_BENTO_DESKTOP_BREAKPOINT) {
-      return services.map((service) => [service.description]);
-    }
-
-    return services.map((service, index) => {
-      const row = findServiceBentoRow(index);
-
-      if (!row) {
-        return [service.description];
-      }
-
-      const visibleRow = row.filter((serviceIndex) => serviceIndex < services.length);
-      const rowShouldApplyHover = shouldApplyServiceBentoHoverToRow(
-        visibleRow,
-        focusedServiceIndex,
-        serviceBentoTuning.spans
-      );
-      const activeWidth = getServiceBentoContentWidth({
-        containerWidth: serviceBentoWidth,
-        gap: serviceBentoTuning.gap,
-        row: visibleRow,
-        serviceIndex: index,
-        spans: activeServiceBentoSpans,
-      });
-      const restWidth = getServiceBentoContentWidth({
-        containerWidth: serviceBentoWidth,
-        gap: serviceBentoTuning.gap,
-        row: visibleRow,
-        serviceIndex: index,
-        spans: serviceBentoTuning.spans,
-      });
-      const isSettledLayout =
-        !rowShouldApplyHover ||
-        focusedServiceIndex === null ||
-        settledServiceFocusIndex === focusedServiceIndex;
-      const textWidth = isSettledLayout
-        ? activeWidth
-        : Math.min(activeWidth || restWidth, restWidth || activeWidth);
-
-      return layoutServiceDescriptionLines(service.description, textWidth);
-    });
-  }, [
-    activeServiceBentoSpans,
-    focusedServiceIndex,
-    settledServiceFocusIndex,
-    serviceBentoTuning.gap,
-    serviceBentoTuning.spans,
-    serviceBentoWidth,
-    serviceFontsReady,
-    services,
-  ]);
+  const serviceBentoRows = SERVICE_BENTO_ROWS
+    .map((row) => row.filter((index) => services[index]))
+    .filter((row) => row.length > 0);
+  const visibleServiceIndices = serviceBentoRows.flat();
 
   return (
     <div className="overflow-hidden bg-surface-page text-text-primary dark:bg-surface-page dark:text-text-primary">
@@ -2511,7 +1743,7 @@ export default function Home() {
               )}
             </h1>
             <p className="mt-6 max-w-[528px] text-[16px] leading-7 text-text-secondary dark:text-text-secondary md:text-[18px] md:leading-8">
-              {usingCms ? localized(heroData?.description, locale) : t("hero.description")}
+              {t("hero.description")}
             </p>
             <div className="mt-8 grid w-full max-w-[25rem] grid-cols-1 gap-3 min-[460px]:flex min-[460px]:max-w-none min-[460px]:flex-wrap">
               <Link
@@ -2524,7 +1756,7 @@ export default function Home() {
                 to="/services"
                 className="inline-flex h-12 min-w-0 items-center justify-center whitespace-nowrap rounded-full border border-[#1c1b1b]/20 px-6 text-center text-[12px] font-semibold uppercase leading-4 tracking-[1px] text-text-primary transition hover:border-[#854d63] hover:bg-[#ffd9e4]/44 hover:text-text-accent dark:border-white/20 dark:text-text-primary dark:hover:border-[#f0adc4] dark:hover:bg-[#854d63]/30 dark:hover:text-[#f0adc4] min-[460px]:min-w-[144px] md:h-[52px] md:min-w-[172px] md:px-8 md:tracking-[1px]"
               >
-                {usingCms ? localized(heroData?.secondaryCta, locale) : t("hero.secondaryCta")}
+                {t("hero.secondaryCta")}
               </Link>
             </div>
           </motion.div>
@@ -2854,71 +2086,62 @@ export default function Home() {
             <p className="mt-4 text-base leading-7 text-text-secondary dark:text-[#ded7d2] sm:text-[18px]">{servicesSubtitle}</p>
           </div>
           <div
-            ref={serviceBentoRef}
             className="flex flex-col"
             style={{
-              "--service-bento-hover-dur": reduceMotion ? "0ms" : `${serviceBentoTuning.transitionMs}ms`,
-              "--service-bento-hover-ease": "cubic-bezier(0.22, 1, 0.36, 1)",
+              "--service-bento-hover-dur": reduceMotion ? "0ms" : `${SHOW_SERVICE_BENTO_TUNING_PANEL ? serviceBentoTuning.transitionMs : DEFAULT_SERVICE_BENTO_TUNING.transitionMs}ms`,
+              "--service-bento-hover-ease": "cubic-bezier(0.25, 0.7, 0.35, 1)",
               gap: `${serviceBentoTuning.gap}px`,
             } as CSSProperties}
           >
-            {SERVICE_BENTO_ROWS.map((row, rowIndex) => {
-              const rowServices = row.filter((serviceIndex) => services[serviceIndex]);
+            {serviceBentoRows.map((row) => {
+              const spans = serviceBentoRowSpans(row, serviceBentoTuning.spans, focusedServiceIndex);
+              const narrowestFractions = narrowestServiceBentoFractions(row, serviceBentoTuning.spans, visibleServiceIndices);
+              const totalGap = serviceBentoTuning.gap * (row.length - 1);
+
               return (
-                <div
-                  key={`service-bento-row-${rowIndex}`}
-                  className="service-bento-row grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-none"
-                  style={{
-                    "--service-bento-columns": rowServices
-                      .map((serviceIndex) => `${activeServiceBentoSpans[serviceIndex] ?? 6}fr`)
-                      .join(" "),
-                    gap: `${serviceBentoTuning.gap}px`,
-                  } as CSSProperties}
-                >
-                  {rowServices.map((index) => {
-                    const service = services[index];
-                    const icon = (serviceIcons as readonly string[])[index] ?? brandFlagIcon;
-                    const accent = (homeServiceAccents as readonly (typeof homeServiceAccents)[number][])[index] ?? homeServiceAccents[0];
-                    const isFocusedService = focusedServiceIndex === index;
-                    const descriptionLines = serviceDescriptionLines[index] ?? [service.description];
-                    return (
-                      <Link
-                        data-sound="card" to={`/services/${service.slug}`}
-                        key={`${service.title}-${service.accent}`}
-                        onMouseEnter={() => setFocusedServiceIndex(index)}
-                        onMouseLeave={() => setFocusedServiceIndex(null)}
-                        onFocus={() => setFocusedServiceIndex(index)}
-                        onBlur={() => setFocusedServiceIndex(null)}
-                        className="group relative block h-full overflow-hidden rounded-lg border border-border-accent/25 bg-white p-6 text-left no-underline shadow-[0_1px_2px_rgba(28,27,27,0.04)] transition-[transform,box-shadow,border-color] hover:shadow-[0_18px_42px_rgba(28,27,27,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#854d63] dark:border-[#d8a4c7]/16 dark:bg-surface-panel dark:hover:border-[#d8a4c7]/28 dark:hover:shadow-[0_18px_42px_rgba(0,0,0,0.24)] sm:p-7"
-                        style={{
-                          minHeight: `${serviceBentoTuning.minHeight}px`,
-                          transitionDuration: "var(--service-bento-hover-dur)",
-                          transitionTimingFunction: "var(--service-bento-hover-ease)",
-                          transform:
-                            !reduceMotion && focusedServiceIndex !== null && isFocusedService
+                <div key={row[0]} className="grid grid-cols-1">
+                  <div
+                    className="service-bento-row col-start-1 row-start-1 grid min-w-0 grid-cols-1 sm:grid-cols-2 lg:grid-cols-none"
+                    style={{
+                      "--service-bento-columns": spans.map((span) => `minmax(0, ${span}fr)`).join(" "),
+                      gap: `${serviceBentoTuning.gap}px`,
+                    } as CSSProperties}
+                  >
+                    {row.map((index) => {
+                      const service = services[index];
+                      return (
+                        <Link
+                          data-sound="card" to={`/services/${service.slug}`}
+                          key={service.slug}
+                          onPointerMove={(event) => scheduleServiceHover(event, index)}
+                          onPointerLeave={cancelServiceHover}
+                          onPointerCancel={cancelServiceHover}
+                          className={`${serviceBentoCardBox} group block h-full overflow-hidden bg-white text-left no-underline shadow-[0_1px_2px_rgba(28,27,27,0.04)] transition-[transform,box-shadow,border-color] hover:shadow-[0_18px_42px_rgba(28,27,27,0.08)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#854d63] dark:bg-surface-panel dark:hover:border-[#d8a4c7]/28 dark:hover:shadow-[0_18px_42px_rgba(0,0,0,0.24)]`}
+                          style={{
+                            minHeight: `${serviceBentoTuning.minHeight}px`,
+                            transitionDuration: "var(--service-bento-hover-dur)",
+                            transitionTimingFunction: "var(--service-bento-hover-ease)",
+                            transform: !reduceMotion && focusedServiceIndex === index
                               ? `translateY(-${serviceBentoTuning.hoverLift}px)`
                               : undefined,
-                        }}
+                          }}
+                        >
+                          <ServiceBentoCardContent service={service} index={index} />
+                        </Link>
+                      );
+                    })}
+                  </div>
+                  {row.map((index, columnIndex) => {
+                    const fraction = narrowestFractions[columnIndex];
+                    return (
+                      <div
+                        key={services[index].slug}
+                        aria-hidden="true"
+                        className={`${serviceBentoCardBox} service-bento-height-probe pointer-events-none invisible col-start-1 row-start-1 self-start justify-self-start`}
+                        style={{ width: `calc(${fraction * 100}% - ${fraction * totalGap}px)` }}
                       >
-                        <div className={`absolute right-0 top-0 size-28 -translate-y-24 translate-x-24 rounded-bl-full ${accent.corner} opacity-0 transition duration-500 ease-out group-hover:-translate-y-9 group-hover:translate-x-9 group-hover:opacity-100`} />
-                        <span className={`relative flex size-11 items-center justify-center rounded-full ${accent.icon}`}>
-                          <InlineIcon src={icon} className={`size-5 ${accent.glyph}`} />
-                        </span>
-                        <h3 className="relative mt-6 font-serif text-[24px] leading-7 text-text-primary dark:text-text-primary">
-                          {service.title}
-                          <br />
-                          <span className={`italic ${accent.title}`}>{service.accent}</span>
-                        </h3>
-                        <p className="relative mt-4 max-w-2xl text-sm leading-6 text-text-secondary dark:text-[#ded7d2]">
-                          {descriptionLines.length > 1
-                            ? descriptionLines.map((line, lineIndex) => (
-                                <span key={`${line}-${lineIndex}`} className="block whitespace-nowrap">
-                                  {line}
-                                </span>
-                              ))
-                            : service.description}
-                        </p>
-                      </Link>
+                        <ServiceBentoCardContent service={services[index]} index={index} />
+                      </div>
                     );
                   })}
                 </div>
@@ -2941,25 +2164,11 @@ export default function Home() {
         </div>
       </motion.section>
 
-      <motion.section
-        id="testimonials"
-        {...sectionRevealProps(0.2)}
-        className="bg-white px-5 py-16 dark:bg-surface-page sm:px-8 lg:px-8 lg:py-24"
-      >
-        <div className="mx-auto mb-10 max-w-[40rem] text-center">
-          <SectionEyebrow>{testimonialsEyebrow}</SectionEyebrow>
-          <h2 className="mt-3 font-serif text-[clamp(1.9rem,3.2vw,2.75rem)] leading-tight dark:text-text-primary">
-            {testimonialsTitleStart}{" "}
-            <span className="italic text-text-accent dark:text-text-accent">{testimonialsTitleAccent}</span>
-          </h2>
-        </div>
-        <CircularTestimonials
-          testimonials={circularTestimonials}
-          previousLabel={t("testimonials.previous")}
-          nextLabel={t("testimonials.next")}
-          isDev={isDev}
-        />
-      </motion.section>
+      <HomeSelectedWork />
+
+      <HomeTestimonials />
+
+      <HomeLatestArticles />
 
       <motion.section
         id="contact"

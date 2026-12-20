@@ -1,14 +1,171 @@
+import type { WorkCopy, WorkProject } from "../../portfolioWork";
+
 const en = {
   a11y: {
     skipToContent: "Skip to main content",
   },
 
+  homeEditorial: {
+    viewCv: "View my résumé",
+    seeWork: "Explore my work",
+    recommendations: "Recommendations",
+    selectRecommendation: "Show this recommendation · {{name}}",
+    teaserExamples: [
+      {
+        role: "Campaign manager",
+        quote: "Carole helped us organise our campaign content. We knew what to publish, where to share it, and when.",
+      },
+      {
+        role: "Communications director",
+        quote: "The French and English copy kept the same voice. Both versions read naturally.",
+      },
+
+      { role: "Editorial lead", quote: "Carole helped us find the right words for our messages and organise the content for our next season." },
+      { role: "Programme coordinator", quote: "Communication was clear from the first conversation. We had a shared direction and materials that were easy to pass on." },
+    ],
+    teaserRecommendation: "Blurred preview",
+    pauseRecommendations: "Pause carousel",
+    resumeRecommendations: "Resume carousel",
+    latestArticles: "Latest blog posts",
+    allArticles: "View all articles",
+  },
+
+  work: {
+    intro: "Digital communications and graphic design projects, with the context and my contribution to each one.",
+    seeAll: "View all work",
+    viewProject: "View project",
+    back: "All work",
+    context: "Context",
+    contribution: "My role",
+    actions: "What I did",
+    reference: "Related publication",
+    projects: {
+      "forum-metiers-communication": {
+        title: "Forum des métiers de la communication",
+        discipline: "Event coordination",
+        summary: "I coordinated the Forum with Les Pros de la Comm du Bénin, from school visits to live coverage of the panels.",
+        context: "In December 2026, Les Pros de la Comm du Bénin brought professionals and young people exploring careers in communications together in Cotonou. The Forum opened on 11 December at CCI Bénin.",
+        contribution: "As volunteer project manager, I coordinated event planning and communications. I connected the teams with the association’s leadership to discuss proposals and decisions.",
+        phases: [
+          {
+            title: "Before the Forum · Meeting students",
+            paragraphs: [
+              "I identified schools and arranged visits with teaching staff. We introduced students to careers in digital communications and invited them to meet professionals at the Forum.",
+              "I also coordinated publicity with the team. When deadlines were tight, I designed some of the posters to support our graphic designer.",
+            ],
+          },
+          {
+            title: "During the Forum · Bringing the panels to a remote audience",
+            paragraphs: [
+              "The content creator and I planned how to cover each session. He shot and prepared the photos and videos while I followed the discussions, picking out key ideas and quotes.",
+              "From the first day to the last, I wrote and published summaries as the panels unfolded, pairing them with images from each session. People who could not travel to Cotonou could follow the conversations live.",
+            ],
+          },
+        ],
+        sourceLabel: "See the Forum’s opening post",
+      },
+      "fellowship-open-dev-local": {
+        title: "Open Dev Local Fellowship",
+        discipline: "Digital communications · AfriCitizen",
+        summary: "At AfriCitizen, I introduced the Fellowship on LinkedIn and Facebook by sharing stories about facilitators working in communities across Benin.",
+        context: "AfriCitizen works in Benin in partnership with the Open Government Partnership (OGP). As part of this work, the Open Dev Local Fellowship campaign gave facilitators a platform to share the needs residents raised with them.",
+        contribution: "I managed the Fellowship’s social media communications, focusing on LinkedIn and Facebook. I also published a few posts on Instagram. My report covers 16 LinkedIn posts and 14 Facebook posts from 20 May to 7 September 2026.",
+        phases: [
+          {
+            title: "Explaining the programme on LinkedIn",
+            paragraphs: [
+              "I used two carousels to explain how facilitators were deployed across municipalities and what local data means.",
+              "The launch post on 20 May received the most impressions (1,562). The 25 May carousel on facilitator deployment drew the most engagements (280), including 259 clicks.",
+            ],
+          },
+          {
+            title: "Sharing stories from the field on Facebook",
+            paragraphs: [
+              "I shared accounts from facilitators, covered surveys in Djougou and highlighted the needs residents raised in Ganvié. The story from Péhunco was the campaign’s most viewed Facebook post, with 4,226 views and 10 shares.",
+              "June accounted for 58.4% of Facebook views. The challenge results on 30 June drew 3,205 views and 142 clicks. In July, the post on facilitator selection received more comments than any other campaign post on Facebook (14).",
+            ],
+          },
+          {
+            title: "What I learned from the campaign",
+            paragraphs: [
+              "The two LinkedIn carousels generated 437 of the 744 clicks. That’s nearly six in ten clicks from just two of the 16 posts. I’d use this format again to explain a new phase of the programme.",
+              "Facebook drew 53 comments compared with 20 on LinkedIn, despite having two fewer posts. To encourage discussion, I’d share more community stories and address practical questions about joining the programme.",
+            ],
+          },
+        ],
+        sourceLabel: "Explore AfriCitizen",
+      },
+      "women-it": {
+        title: "Women’It",
+        discipline: "Video presentation",
+        summary: "Presenting the video announcing that registration had opened for the second phase of Women’It.",
+        context: "In March 2021, the nonprofit Je Veux Briller announced registration for the second phase of Women’It, its digital marketing training programme.",
+        contribution: "I presented the announcement video. Later, as a communications assistant at the nonprofit, I helped deliver the programme.",
+        actions: [
+          "Present the announcement video for Je Veux Briller.",
+          "Help create educational content for social media.",
+          "Support event logistics and follow up with participants during the programme.",
+        ],
+        sourceLabel: "See the announcement from Je Veux Briller",
+      },
+      "investir-au-benin": {
+        title: "Investir au Bénin",
+        discipline: "Digital communications",
+        summary: "Contributing to the editorial strategy, writing articles and managing the project’s digital channels.",
+        context: "Investir au Bénin shares information on investment opportunities in Benin through online content and events.",
+        contribution: "As a digital communications officer, I contributed to developing and rolling out the communications strategy.",
+        actions: [
+          "Write articles about investment opportunities in Benin.",
+          "Manage and update the project’s digital channels.",
+          "Help coordinate events and outreach activities.",
+        ],
+        sourceLabel: "See my Instagram post",
+      },
+      "slingshot": {
+        title: "Slingshot",
+        discipline: "Graphic design",
+        summary: "A logo published in my Behance portfolio.",
+        context: "Slingshot is one of the visual identity projects presented in my graphic design portfolio.",
+        contribution: "I published the logo under the title “Slingshot logo”. The Behance page shows the work as I presented it.",
+        sourceLabel: "See the Behance publication",
+      },
+      "wegal-space": {
+        title: "Wegal Space / Wegal Connect",
+        discipline: "Editorial coordination",
+        summary: "Planning content and coordinating communications for programmes.",
+        context: "Wegal’s programmes used several channels, including a blog, social media and visual materials.",
+        contribution: "As a digital communications officer, I contributed to the editorial calendar and coordinated communications for the programmes.",
+        actions: [
+          "Plan and create content for social media and the blog.",
+          "Help structure the editorial calendar.",
+          "Follow up on visual production and contribute to internal and external communications.",
+        ],
+        sourceLabel: "Read my Women in Tech Benin profile",
+      },
+      "pawpy": {
+        title: "Pawpy",
+        discipline: "Visual identity exercise",
+        summary: "A logo exercise combining a leash, a hand and a circle.",
+        context: "I shared Pawpy as part of #1day1Design, a graphic design challenge.",
+        contribution: "I explored a symbol for Pawpy and shared the design reasoning in a carousel.",
+        actions: [
+          "Build a symbol combining a leash, a hand and a circle.",
+          "Show the logo and an example of its application in the carousel.",
+        ],
+        sourceLabel: "See the Instagram carousel",
+      },
+    } satisfies Record<WorkProject["slug"], WorkCopy>,
+  },
+
   nav: {
+    profile: "About & work",
+    work: "Selected work",
     home: "Home",
     services: "Services",
     manifesto: "Manifesto",
     about: "About",
     carnet: "Notebook",
+    carnetMenuTitle: "Recommendations",
     blog: "Blog",
     toolsAndInspirations: "Resources & communities",
     readingsAndReferences: "Readings & references",
@@ -26,8 +183,6 @@ const en = {
     menu: "Open menu",
     openHeader: "Show full menu",
     cv: "Curriculum Vitae - CV",
-    designBrief: "Design Brief",
-    haptics: "Haptic feedback",
     preview: "Preview",
     openService: "Open service",
     ourServices: "Our Services",
@@ -58,7 +213,7 @@ const en = {
     titleAccent: "clear & engaging.",
     titleEnd: "",
     description:
-      "I coordinate your content, campaigns, and visibility efforts so your brand speaks with one clear voice.",
+      "I coordinate your content, campaigns, and visibility efforts in both French and English so your brand speaks with one clear voice.",
     primaryCta: "Let's talk",
     secondaryCta: "My services",
     badgeTop: "Carole Tonoukouen",
@@ -318,6 +473,8 @@ const en = {
   },
 
   footer: {
+    muteSound: "Mute sound",
+    enableSound: "Enable sound",
     role: "Digital communications officer",
     tagline:
       "I help brands clarify their message and structure content that truly matters.",
@@ -542,51 +699,127 @@ const en = {
   cv: {
     eyebrow: "Curriculum vitae",
     role: "Communications officer",
-    summary:
-      "As a young communications professional, I have gained hands-on experience in content management, activity coordination, and support for communication strategy deployment. Organized and proactive, I am looking to grow within a structure where I can strengthen my skills while actively contributing to projects.",
+    summary: "I coordinate digital communications from editorial planning through publication. My background includes web writing, platform management and adapting content in French and English.",
     contacts: [
       { label: "Email", value: "caroletonoukouen@gmail.com", href: "mailto:caroletonoukouen@gmail.com" },
       { label: "Phone", value: "+229 01 95 93 44 54", href: "tel:+2290195934454" },
       { label: "Location", value: "Cotonou, Benin" },
-      { label: "Behance", value: "Behance.net", href: "https://www.behance.net/caroletonoukouen" },
+      { label: "Behance", value: "@caroletonoukouen", href: "https://www.behance.net/caroletonoukouen" },
     ],
-    sidebar: [
+    download: "Download my CV",
+    distinction: "Recognition",
+    viewCertificate: "View certificate",
+    closeCertificate: "Close",
+    fitCertificate: "Fit to window",
+    fullCertificate: "Open full size",
+    awards: [
       {
-        title: "Education",
-        items: [
-          "Bachelor's degree in American literature and civilization · University of Parakou · 2020",
-          "Growth marketing · Digital Valley · 2026",
-          "Social media strategy · Impacter · 2022",
-          "SEO web writing · LFI · 2022",
-          "Graphic design · EtriLabs · 2019",
-        ],
+        certificate: "/certificates/femmes-tech-septentrion-2023-2x.jpg",
+        year: "2023",
+        title: "Women in Tech Certificate of Distinction",
+        region: "Top 10 · Northern Benin",
+        issuer: "Awarded jointly by Women Techmakers Parakou and Women in Tech Bénin",
+        support: "With support from Enabel and the European Union",
+      },
+    ],
+    volunteering: "Volunteering",
+    volunteerWork: [
+      {
+        name: "Les Pros de la Comm",
+        href: "https://lesprosdelacomm.bj/",
+        detail: "I work with the team to introduce the public to careers in communications.",
+      },
+      { name: "Women in Tech Benin", detail: "Posters and banners for community events." },
+      { name: "African Women Act", detail: "Visuals promoting women’s empowerment across Africa." },
+      { name: "Sainte-Trinité de Guêma parish", detail: "Print and digital materials for parish events." },
+    ],
+    results: [
+      {
+        organization: "AfriCitizen",
+        workSlug: "fellowship-open-dev-local",
+        campaign: "Open Dev Local Fellowship · 20 May – 7 September 2026",
+        description: "As part of AfriCitizen’s partnership with the Open Government Partnership (OGP) in Benin, I managed the Fellowship’s social media communications, focusing on LinkedIn and Facebook.",
+        metrics: [
+          ["18,735", "views on 14 Facebook posts"],
+          ["9,921", "impressions on 16 LinkedIn posts"],
+          ["1,300+", "clicks across both networks"]
+        ]
       },
       {
-        title: "Skills",
-        items: [
-          "Content writing, storytelling, and institutional communication",
-          "Graphic design with Canva and Adobe Suite",
-          "Community management",
-          "Event coordination",
-          "FR/EN translation and adaptation",
-          "Meta Business Suite, Trello, and WordPress",
-          "Performance analysis and reporting",
-        ],
+        organization: "Investir au Bénin",
+        metrics: [
+          ["2,500+", "followers in under eight months, up from 130"],
+          ["+45%", "organic traffic"]
+        ]
       },
       {
-        title: "Selected achievements",
-        items: [
-          "Contributed to the visual positioning strategy of Réseau Revia Afrique",
-          "Volunteer graphic designer for Women in Tech Benin",
-        ],
+        organization: "Wegal Space / Wegal Connect",
+        metrics: [
+          ["85%", "open rate for Wegal Space’s monthly newsletter"]
+        ]
       },
       {
-        title: "Languages",
-        items: ["French: fluent, native language", "English: B2, upper-intermediate"],
+        organization: "Light Innovation",
+        metrics: [
+          ["50+", "pages written in WordPress"],
+          ["+30%", "organic traffic from SEO articles"]
+        ]
+      },
+      {
+        organization: "ONG Je Veux Briller",
+        metrics: [
+          ["5,000+", "people saw educational content in two weeks"],
+          ["40", "registrations in one month"]
+        ]
+      }
+    ],
+    languages: "Languages",
+    languageLevels: ["French · native", "English · B2, upper-intermediate"],
+    education: "Education and certifications",
+    qualifications: [
+      ["2026", "Growth marketing", "Digital Africa & Digital Valley"],
+      ["2022", "Social media strategy", "ImpactHer"],
+      ["2022", "SEO writing", "LFI"],
+      ["2020", "Bachelor’s degree in American literature and civilization", "University of Parakou"],
+      ["", "Graphic design certificate", "EtriLabs"],
+    ],
+    skills: "Skills",
+    skillIntro: "A selection of the skills and tools I use regularly.",
+    expertise: [
+      {
+        field: "Writing and translation",
+        tags: ["SEO writing", "Institutional communications", "French–English translation", "Content adaptation", "Storytelling", "ChatGPT", "Claude"],
+      },
+      {
+        field: "Design and publishing",
+        tags: ["Graphic design", "Community management", "Canva", "Adobe Creative Suite", "WordPress", "Figma", "FigJam", "Figma Buzz", "CapCut", "Midjourney"],
+      },
+      {
+        field: "Coordination and analysis",
+        tags: ["Event planning", "Project tracking", "Campaign analysis", "Meta Business Suite", "Trello", "Things", "Notion", "Microsoft 365"],
       },
     ],
     experienceTitle: "Experience",
     experiences: [
+      {
+        organization: "Les Pros de la Comm du Bénin",
+        title: "Volunteer Project Manager · Forum des métiers de la communication",
+        period: "Cotonou · December 2026",
+        bullets: [
+          "I coordinated event planning and communications across teams in consultation with the association’s leadership.",
+          "I identified schools, arranged visits and introduced students to careers in digital communications to encourage them to attend the forum.",
+          "I planned live coverage with the content creator responsible for photography and video. Each day, I published panel summaries and quotes so people could follow the discussions remotely.",
+          "I designed additional posters to help the graphic designer meet deadlines.",
+        ],
+      },
+      {
+        organization: "AfriCitizen",
+        title: "Digital communications officer",
+        period: "October 2024 – present",
+        bullets: [
+          "I create content on civic participation and governance, manage social channels and cover the organisation’s events."
+        ]
+      },
       {
         title: "Digital communications officer",
         organization: "Investir au Bénin",
@@ -611,7 +844,15 @@ const en = {
         ],
       },
       {
-        title: "SEO web writer",
+        organization: "Réseau Revia Afrique",
+        title: "Graphic designer",
+        period: "January – August 2025",
+        bullets: [
+          "I helped define the network’s visual identity and applied it across its communications materials."
+        ]
+      },
+      {
+        title: "Web services communications officer",
         organization: "Light Innovation",
         period: "August 2023 - April 2024",
         bullets: [
@@ -630,6 +871,14 @@ const en = {
           "Followed up with participants and supported field activities",
           "Drafted activity reports",
         ],
+      },
+      {
+        organization: "Urban FM · Parakou",
+        title: "Radio presenting intern",
+        period: "August – December 2018",
+        bullets: [
+          "I helped prepare programmes and conducted interviews for broadcast."
+        ]
       },
     ],
   },
@@ -712,6 +961,19 @@ const en = {
     },
   },
 
+  aboutEditorial: {
+    journeyTitle: "My background",
+    journey: [
+      { title: "Je Veux Briller", description: "I helped create educational content and organise the Women’It programme." },
+      { title: "Light Innovation", description: "I wrote search-optimised articles and updated website content." },
+      { title: "Investir au Bénin and Wegal Space", description: "I contributed to the communications strategy for Investir au Bénin. At Wegal, I planned content and coordinated communications activities." },
+    ],
+    languagesTitle: "Working in French and English",
+    languagesBody: "I write, translate and adapt content for the audience, the channel and the brand’s voice.",
+    workTitle: "A selection of my work",
+    workBody: "See my video presentation for Women’It, my contribution to Investir au Bénin and the Slingshot logo published on Behance.",
+  },
+
   aboutPage: {
     hero: {
       title: "About",
@@ -770,6 +1032,7 @@ const en = {
     items: [
       { title: "LE DÉPÔT", type: "Resource", categories: ["Monitoring & inspiration", "Social media"], desc: "A living library for African communication, built to discover, submit, and reference campaigns from French-speaking Africa.", link: "https://ledepot.co/" },
       { title: "Social Media Room", type: "Community", categories: ["Social media"], desc: "A pan-African community and support structure for growing social media skills, joining training programs, and exchanging with professionals.", link: "https://socialmediaroom.africa/" },
+      { title: "Les Pros de la Comm", type: "Community", categories: ["Social media"], desc: "This network in Benin connects students and communications professionals through mentoring and the Forum des métiers de la communication.", link: "https://lesprosdelacomm.bj/" },
       { title: "LAVEIYE", type: "Resource", categories: ["Monitoring & inspiration", "Social media"], desc: "A monitoring platform gathering African marketing campaigns to analyze, benchmark, and build stronger creative concepts.", link: "https://laveiye.com/" },
       { title: "WOMEN IN TECH BENIN", type: "Community", categories: ["Women & digital"], desc: "A platform connecting, training, and inspiring girls and women in Benin's digital sector through role models, mentors, career sheets, and events.", link: "https://womenintech.bj/" },
       { title: "Calendrier du CM 229", type: "Resource", categories: ["Monitoring & inspiration", "Social media"], desc: "A local editorial tool updated every year with key dates, campaign inspiration, and practical advice from digital professionals in Benin.", link: "https://calendrierducm.bj/" },

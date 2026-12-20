@@ -1,3 +1,4 @@
+export const loadWorkPages = () => import("./pages/Work");
 export const loadAboutPage = () => import("./pages/About");
 export const loadBlogPage = () => import("./pages/Blog");
 export const loadBlogArticlePage = () => import("./pages/BlogArticle");

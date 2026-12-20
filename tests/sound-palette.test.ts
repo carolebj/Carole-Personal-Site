@@ -16,11 +16,16 @@ test("synthesized fallback retains bounded headroom", () => {
   assert.ok(soundPalette.off.notes[1].f < soundPalette.off.notes[0].f);
 });
 
-test("only delayed desktop menu reveals opt in to hover audio", () => {
+test("desktop menus cue deliberate hover reveals and dismissals without duplicating click sounds", () => {
   const navbar = readFileSync(new URL("../src/app/components/Navbar.tsx", import.meta.url), "utf8");
-  const preview = navbar.slice(navbar.indexOf("const previewDesktopMenu"), navbar.indexOf("}, 180);") + 8);
-  assert.match(preview, /setTimeout[\s\S]*aria-expanded"\) === "false"\) playDropdown\(true\)/);
-  assert.equal(navbar.match(/onMouseEnter=\{\(\) => previewDesktopMenu/g)?.length, 2);
+  const preview = navbar.slice(navbar.indexOf("const previewDesktopMenu"), navbar.indexOf("const activateDesktopNavLink"));
+  assert.match(preview, /setTimeout\(\(\) => updateDesktopMenu\(menu, true\)/);
+  assert.match(preview, /updateDesktopMenu\(null, true\)/);
+  assert.match(preview, /desktopMenuRef.current === menu/);
+  assert.deepEqual(
+    [...navbar.matchAll(/event.pointerType === "mouse"\) previewDesktopMenu\("([^"]+)"\)/g)].map(([, menu]) => menu),
+    ["profile", "services", "carnet"],
+  );
   const source = readFileSync(new URL("../src/app/interactions/HapticContext.tsx", import.meta.url), "utf8");
   assert.ok(!source.includes('addEventListener("pointerover"'));
   assert.ok(!source.includes('play("click")'));
