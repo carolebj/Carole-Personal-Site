@@ -4,6 +4,7 @@ import ErrorPage from "./components/ErrorPage";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
 import Home from "./pages/Home";
 import Services from "./pages/Services";
+import { WORK_PATH } from "./portfolioWork";
 import {
   loadAboutPage,
   loadBlogArticlePage,
@@ -15,6 +16,7 @@ import {
   loadReadingsReferencesPage,
   loadServiceDetailPage,
   loadToolsInspirationsPage,
+  loadWorkPages,
 } from "./publicRouteModules";
 
 function RouteHydrateFallback() {
@@ -48,6 +50,16 @@ export const router = createBrowserRouter([
       {
         path: "about",
         lazy: async () => ({ Component: (await loadAboutPage()).default }),
+        ErrorBoundary: RouteErrorBoundary,
+      },
+      {
+        path: WORK_PATH,
+        lazy: async () => ({ Component: (await loadWorkPages()).WorkIndex }),
+        ErrorBoundary: RouteErrorBoundary,
+      },
+      {
+        path: `${WORK_PATH}/:slug`,
+        lazy: async () => ({ Component: (await loadWorkPages()).WorkDetail }),
         ErrorBoundary: RouteErrorBoundary,
       },
       {

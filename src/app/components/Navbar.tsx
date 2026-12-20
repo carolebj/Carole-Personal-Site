@@ -1,26 +1,22 @@
 import { MediaImage } from "./MediaImage";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigation } from "react-router";
 import {
   Bars3Icon,
   CalculatorIcon,
-  ChevronRightIcon,
   ComputerDesktopIcon,
-  DocumentTextIcon,
   MoonIcon,
-  PencilSquareIcon,
-  SpeakerWaveIcon,
-  SpeakerXMarkIcon,
   SunIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { ArrowRightIcon, ChevronDownIcon } from "@heroicons/react/20/solid";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
+import { WORK_PATH } from "../portfolioWork";
 import caroleLogoSymbol from "../../assets/logos/carole-CT-logo.svg";
 import blogAbstractEditorial from "../../assets/blog/blog-abstract-editorial.svg";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
-import { useDropdownSound, useHaptics } from "../interactions/HapticContext";
+import { useDropdownSound } from "../interactions/HapticContext";
 import { useTheme, type ThemePreference } from "../theme/ThemeContext";
 import { toBlogPostViewModel, toServiceViewModel } from "../../cms/adapters";
 import { cmsImageUrl, useCmsCollection } from "../../cms/cmsContent";
@@ -49,8 +45,8 @@ type MenuHighlight = {
 
 const EMPTY_BLOG_POSTS: CmsBlogPost[] = [];
 
-type DropdownPhase = "closed" | "open" | "closing";
-type MobileAccordion = "services" | "carnet" | null;
+type DesktopMenu = "profile" | "services" | "carnet";
+type MobileAccordion = DesktopMenu | null;
 type ServiceMenuKey = "editorial" | "audit" | "communication" | "content" | "identity" | "other";
 
 const getServiceMenuKey = (slug: string, index: number): ServiceMenuKey => {
@@ -90,36 +86,6 @@ const themeOptions: Array<{
     Icon: MoonIcon,
   },
 ];
-
-const getDropdownCloseDuration = () => {
-  const closeDuration = getComputedStyle(document.documentElement)
-    .getPropertyValue("--dropdown-close-dur")
-    .trim();
-
-  return Number.parseFloat(closeDuration) || 150;
-};
-
-function useDropdownTransition(isOpen: boolean) {
-  const [phase, setPhase] = useState<DropdownPhase>(isOpen ? "open" : "closed");
-
-  useEffect(() => {
-    let timeoutId: number | undefined;
-
-    if (isOpen) {
-      setPhase("open");
-      return undefined;
-    }
-
-    setPhase((current) => (current === "closed" ? "closed" : "closing"));
-    timeoutId = window.setTimeout(() => setPhase("closed"), getDropdownCloseDuration());
-
-    return () => {
-      window.clearTimeout(timeoutId);
-    };
-  }, [isOpen]);
-
-  return phase;
-}
 
 function ThemeSwitcher({
   compact = false,
@@ -300,15 +266,20 @@ function ThemeSwitcher({
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openMobileAccordion, setOpenMobileAccordion] = useState<MobileAccordion>(null);
-  const [isServicesOpen, setIsServicesOpen] = useState(false);
-  const [isCarnetOpen, setIsCarnetOpen] = useState(false);
+  const [desktopMenu, setDesktopMenu] = useState<DesktopMenu | null>(null);
+  const desktopMenuRef = useRef<DesktopMenu | null>(null);
+  const isProfileOpen = desktopMenu === "profile";
+  const isServicesOpen = desktopMenu === "services";
+  const isCarnetOpen = desktopMenu === "carnet";
   const playDropdown = useDropdownSound();
-  const [isLogoMenuOpen, setIsLogoMenuOpen] = useState(false);
   const [hoveredNavId, setHoveredNavId] = useState<string | null>(null);
   const [isCompact, setIsCompact] = useState(false);
   const [isForcedOpen, setIsForcedOpen] = useState(false);
-  const logoRef = useRef<HTMLAnchorElement>(null);
-  const logoMenuRef = useRef<HTMLDivElement>(null);
+  const primaryNavRef = useRef<HTMLUListElement>(null);
+  const profileTriggerRef = useRef<HTMLButtonElement>(null);
+  const profileMenuRef = useRef<HTMLLIElement>(null);
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileAccordionTriggers = useRef<Partial<Record<DesktopMenu, HTMLButtonElement | null>>>({});
   const carnetTriggerRef = useRef<HTMLButtonElement>(null);
   const servicesTriggerRef = useRef<HTMLButtonElement>(null);
   const servicesMenuRef = useRef<HTMLLIElement>(null);
@@ -317,8 +288,8 @@ export default function Navbar() {
   const lastScrollYRef = useRef(0);
   const { t, i18n } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
-  const { enabled: hapticsEnabled, toggleEnabled: toggleHaptics } = useHaptics();
   const location = useLocation();
+  const { location: pendingLocation } = useNavigation();
   const { data: cmsServices, usingCms: usingCmsServices } = useCmsCollection<CmsService>("service", []);
   const { data: cmsBlogPosts, usingCms: usingCmsBlogPosts } = useCmsCollection<CmsBlogPost>("blogPost", EMPTY_BLOG_POSTS);
   const locale = i18n.language;
@@ -381,47 +352,44 @@ export default function Navbar() {
       }))
       .filter((group) => group.services.length > 0);
   }, [services, t]);
-  const logoDropdownPhase = useDropdownTransition(isLogoMenuOpen);
 
-  const cancelDesktopDropdownClose = () => {
+  const cancelDesktopDropdownTimer = useCallback(() => {
     if (desktopDropdownTimerRef.current === null) return;
-
     window.clearTimeout(desktopDropdownTimerRef.current);
     desktopDropdownTimerRef.current = null;
-  };
+  }, []);
 
-  // A deliberate hover still previews a menu. A quick click/tap must be
-  // able to open it before the browser synthesises mouse-enter on touch.
-  const previewDesktopMenu = (menu: "services" | "carnet") => {
-    cancelDesktopDropdownClose();
+  const updateDesktopMenu = useCallback((menu: DesktopMenu | null, withSound = false) => {
+    cancelDesktopDropdownTimer();
+    if (desktopMenuRef.current === menu) return;
+    desktopMenuRef.current = menu;
+    setDesktopMenu(menu);
+    if (withSound) playDropdown(menu !== null);
+  }, [cancelDesktopDropdownTimer, playDropdown]);
+
+  const previewDesktopMenu = (menu: DesktopMenu) => {
+    cancelDesktopDropdownTimer();
     setHoveredNavId(menu);
-    desktopDropdownTimerRef.current = window.setTimeout(() => {
-      const trigger = menu === "services" ? servicesTriggerRef.current : carnetTriggerRef.current;
-      // Cue the actual reveal, not pointer travel or re-entry into an open menu.
-      if (trigger?.getAttribute("aria-expanded") === "false") playDropdown(true);
-      setIsServicesOpen(menu === "services");
-      setIsCarnetOpen(menu === "carnet");
-      desktopDropdownTimerRef.current = null;
-    }, 180);
+    if (desktopMenuRef.current === menu) return;
+    desktopDropdownTimerRef.current = window.setTimeout(() => updateDesktopMenu(menu, true), 150);
   };
 
   const scheduleDesktopDropdownClose = () => {
-    cancelDesktopDropdownClose();
+    cancelDesktopDropdownTimer();
     desktopDropdownTimerRef.current = window.setTimeout(() => {
-      setIsServicesOpen(false);
-      setIsCarnetOpen(false);
-      setHoveredNavId((current) =>
-        current === "services" || current === "carnet" ? null : current,
-      );
-      desktopDropdownTimerRef.current = null;
+      updateDesktopMenu(null, true);
+      setHoveredNavId(null);
     }, 120);
   };
 
   const activateDesktopNavLink = (id: string) => {
-    cancelDesktopDropdownClose();
-    setIsServicesOpen(false);
-    setIsCarnetOpen(false);
+    updateDesktopMenu(null, true);
     setHoveredNavId(id);
+  };
+
+  // Native clicks already play their cue in the haptic provider.
+  const toggleDesktopMenu = (menu: DesktopMenu) => {
+    updateDesktopMenu(desktopMenuRef.current === menu ? null : menu);
   };
 
   const clearDesktopNavLink = (id: string) => {
@@ -435,19 +403,30 @@ export default function Navbar() {
     ease: [0.23, 1, 0.32, 1] as const,
   };
 
-  const navLinks = [
-    { id: "home", name: t("nav.home"), href: "#home" },
-    { id: "about", name: t("nav.about"), href: "/about", isPageLink: true },
-    { id: "services", name: t("nav.services"), href: "/services", hasMenu: true, isPageLink: true },
-    {
-      id: "carnet",
-      name: t("nav.carnet"),
-      href: "/carnet/outils-inspirations",
-      hasCarnetMenu: true,
-      isPageLink: true,
-    },
-    { id: "blog", name: t("nav.blog"), href: "/blog", isPageLink: true },
+  const profileLinks = [
+    { href: "/about", name: t("nav.about") },
+    { href: WORK_PATH, name: t("nav.work") },
+    { href: "/cv", name: t("nav.cv") },
   ];
+  const navLinks = [
+    { id: "home", name: t("nav.home"), href: "/" },
+    { id: "profile", name: t("nav.profile"), href: "/about", hasProfileMenu: true },
+    { id: "services", name: t("nav.services"), href: "/services", hasMenu: true },
+    { id: "carnet", name: t("nav.carnet"), href: "/carnet/outils-inspirations", hasCarnetMenu: true },
+    { id: "blog", name: t("nav.blog"), href: "/blog" },
+  ];
+  const getNavId = ({ pathname, hash }: Pick<typeof location, "pathname" | "hash">) => {
+    if (pathname === "/") return hash === "#realisations" ? "profile" : "home";
+    if (pathname === "/cv" || pathname === WORK_PATH || pathname.startsWith(`${WORK_PATH}/`)) return "profile";
+    return navLinks.find((link) => {
+      const base = link.id === "carnet" ? "/carnet" : link.href;
+      return pathname === base || pathname.startsWith(`${base}/`);
+    })?.id;
+  };
+  const activeNavId = getNavId(location);
+  const pendingNavId = pendingLocation && getNavId(pendingLocation);
+  const highlightedNavId = pendingNavId ?? hoveredNavId ?? desktopMenu ?? activeNavId;
+  const serviceMenuWidth = serviceMenuGroups.length > 2 ? 1000 : menuHighlight ? 820 : 620;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -462,8 +441,8 @@ export default function Navbar() {
         setIsForcedOpen(false);
         setIsMobileMenuOpen(false);
         setOpenMobileAccordion(null);
-        setIsServicesOpen(false);
-        setIsCarnetOpen(false);
+        updateDesktopMenu(null, true);
+        setHoveredNavId(null);
       }
 
       lastScrollYRef.current = currentY;
@@ -471,92 +450,60 @@ export default function Navbar() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [isForcedOpen]);
+  }, [updateDesktopMenu]);
 
-  useEffect(() => () => {
-    if (desktopDropdownTimerRef.current !== null) {
-      window.clearTimeout(desktopDropdownTimerRef.current);
-    }
-  }, []);
+  useEffect(() => cancelDesktopDropdownTimer, [cancelDesktopDropdownTimer]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
-
-      if (servicesMenuRef.current && !servicesMenuRef.current.contains(target)) {
-        setIsServicesOpen(false);
-      }
-
-      if (carnetMenuRef.current && !carnetMenuRef.current.contains(target)) {
-        setIsCarnetOpen(false);
-      }
-
-      if (
-        logoRef.current &&
-        logoMenuRef.current &&
-        !logoRef.current.contains(target) &&
-        !logoMenuRef.current.contains(target)
-      ) {
-        setIsLogoMenuOpen(false);
+      const menuElements = [profileMenuRef.current, servicesMenuRef.current, carnetMenuRef.current];
+      if (!menuElements.some((menu) => menu?.contains(target))) {
+        updateDesktopMenu(null, true);
+        if (!primaryNavRef.current?.contains(target)) setHoveredNavId(null);
       }
     };
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [updateDesktopMenu]);
 
   useEffect(() => {
-    if (!isServicesOpen && !isCarnetOpen) return undefined;
+    if (!desktopMenu && !isMobileMenuOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      cancelDesktopDropdownClose();
-      setIsServicesOpen(false);
-      setIsCarnetOpen(false);
+      if (isMobileMenuOpen) {
+        const trigger = openMobileAccordion && mobileAccordionTriggers.current[openMobileAccordion];
+        if (trigger) {
+          setOpenMobileAccordion(null);
+          trigger.focus();
+        } else {
+          setIsMobileMenuOpen(false);
+          setOpenMobileAccordion(null);
+          mobileTriggerRef.current?.focus();
+        }
+        playDropdown(false);
+        return;
+      }
+      updateDesktopMenu(null, true);
       setHoveredNavId(null);
-      (isServicesOpen ? servicesTriggerRef : carnetTriggerRef).current?.focus();
+      const trigger = desktopMenu === "profile" ? profileTriggerRef : desktopMenu === "services" ? servicesTriggerRef : carnetTriggerRef;
+      trigger.current?.focus();
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isServicesOpen, isCarnetOpen]);
+  }, [desktopMenu, isMobileMenuOpen, openMobileAccordion, playDropdown, updateDesktopMenu]);
 
   useEffect(() => {
-    setIsServicesOpen(false);
-    setIsCarnetOpen(false);
+    cancelDesktopDropdownTimer();
+    desktopMenuRef.current = null;
+    setDesktopMenu(null);
+    setHoveredNavId(null);
     setIsMobileMenuOpen(false);
     setOpenMobileAccordion(null);
-  }, [location.pathname]);
-
-
-  const scrollToSection = (
-    event: React.MouseEvent<HTMLAnchorElement>,
-    href: string
-  ) => {
-    if (!href.startsWith("#")) {
-      setIsMobileMenuOpen(false);
-      setIsCompact(false);
-      return;
-    }
-
-    event.preventDefault();
-    if (location.pathname !== "/") {
-      window.location.href = `/${href}`;
-      return;
-    }
-
-    const target = href === "#home" ? document.querySelector("main section") : document.querySelector(href);
-    target?.scrollIntoView({ behavior: shouldReduceMotion ? "auto" : "smooth", block: "start" });
-    setIsMobileMenuOpen(false);
-    setIsServicesOpen(false);
-    setHoveredNavId(null);
-  };
-
-  const handleLogoContextMenu = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    if (!isLogoMenuOpen) playDropdown(true);
-    setIsLogoMenuOpen(true);
-  };
+  }, [location.pathname, cancelDesktopDropdownTimer]);
 
   return (
     <>
@@ -582,6 +529,8 @@ export default function Navbar() {
 
     <motion.nav
       data-sound-selections="true"
+      data-portfolio-navbar="true"
+      ref={(element) => { element?.toggleAttribute("inert", isCompact && !isForcedOpen); }}
       initial={false}
       animate={isCompact && !isForcedOpen ? { y: -112, opacity: 0 } : { y: 0, opacity: 1 }}
       transition={{ duration: 0.24, ease: "easeOut" }}
@@ -589,11 +538,9 @@ export default function Navbar() {
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-5 sm:px-8 md:h-[88px] lg:px-8">
         <Link
-          ref={logoRef}
           to="/"
           onClick={() => window.scrollTo({ top: 0, behavior: shouldReduceMotion ? "auto" : "smooth" })}
-          onContextMenu={handleLogoContextMenu}
-          className="flex min-h-12 min-w-12 items-center gap-2 text-[#1c1b1b] dark:text-[#f8f1ec]"
+          className="flex min-h-12 min-w-12 items-center gap-2 rounded-xl px-1.5 text-[#1c1b1b] dark:text-[#f8f1ec]"
           aria-label="Carole Tonoukouen"
         >
           <MediaImage
@@ -609,64 +556,12 @@ export default function Navbar() {
             Tonoukouen
           </span>
         </Link>
-        {logoDropdownPhase !== "closed" ? (
-          <div
-            ref={logoMenuRef}
-            data-sound-dropdown="logo"
-            data-origin="top-left"
-            className={`t-dropdown fixed left-[max(1.25rem,calc((100vw-1200px)/2+1.25rem))] top-[76px] z-[70] w-72 overflow-hidden rounded-lg border border-[#e5e2e1]/80 bg-white p-2 shadow-[0_24px_70px_rgba(28,27,27,0.16)] dark:border-white/10 dark:bg-[#171312] ${logoDropdownPhase === "open" ? "is-open" : "is-closing"}`}
-          >
-            <Link
-              to="/cv"
-              onClick={() => setIsLogoMenuOpen(false)}
-              className="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium text-[#5b4137] transition hover:bg-[#ffd9e4]/35 hover:text-[#854d63] dark:text-[#dbc9c0] dark:hover:bg-white/8 dark:hover:text-[#f0adc4]"
-            >
-              <DocumentTextIcon className="size-5" />
-              <span className="flex-1">{t("nav.cv")}</span>
-              <ChevronRightIcon className="size-4 opacity-50" />
-            </Link>
-            <Link
-              to="/services/brief-design"
-              onClick={() => setIsLogoMenuOpen(false)}
-              className="mt-1 flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium text-[#5b4137] transition hover:bg-[#ffd9e4]/35 hover:text-[#854d63] dark:text-[#dbc9c0] dark:hover:bg-white/8 dark:hover:text-[#f0adc4]"
-            >
-              <PencilSquareIcon className="size-5" />
-              <span className="flex-1">{t("nav.designBrief")}</span>
-              <ChevronRightIcon className="size-4 opacity-50" />
-            </Link>
-            <button
-              type="button"
-              onClick={toggleHaptics}
-              data-haptic-silent="true"
-              role="switch"
-              aria-checked={hapticsEnabled}
-              className="mt-1 flex w-full items-center gap-3 rounded-md px-3 py-3 text-left text-sm font-medium text-[#5b4137] transition hover:bg-[#ffd9e4]/35 hover:text-[#854d63] dark:text-[#dbc9c0] dark:hover:bg-white/8 dark:hover:text-[#f0adc4]"
-            >
-              <span
-                className="t-icon-swap size-5"
-                data-state={hapticsEnabled ? "a" : "b"}
-                aria-hidden="true"
-              >
-                <SpeakerWaveIcon className="t-icon size-5" data-icon="a" />
-                <SpeakerXMarkIcon className="t-icon size-5" data-icon="b" />
-              </span>
-              <span className="flex-1">{t("nav.haptics")}</span>
-              <span className={`relative h-6 w-10 rounded-full transition ${hapticsEnabled ? "bg-[#854d63] dark:bg-[#f0adc4]" : "bg-[#e5e2e1] dark:bg-white/20"}`}>
-                <span className={`absolute top-1 size-4 rounded-full bg-white transition ${hapticsEnabled ? "left-5 dark:bg-[#1c1415]" : "left-1"}`} />
-              </span>
-            </button>
-          </div>
-        ) : null}
 
         <LayoutGroup id="portfolio-primary-nav-dropdowns">
-        <ul className="relative hidden items-center gap-0 lg:flex">
+        <ul ref={primaryNavRef} className="relative hidden items-center gap-0 lg:flex">
           {navLinks.map((link) => {
-            const isActive = link.href.startsWith("#")
-              ? location.pathname.startsWith("/" + link.href.slice(1))
-              : link.href === "/"
-                ? location.pathname === "/"
-                : location.pathname.startsWith(link.href);
-            const isHighlighted = hoveredNavId === link.id || isActive || (link.hasMenu && isServicesOpen) || (link.hasCarnetMenu && isCarnetOpen);
+            const isActive = activeNavId === link.id;
+            const isHighlighted = highlightedNavId === link.id;
             const linkClass = `portfolio-nav-link group relative z-10 inline-flex h-12 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold capitalize leading-4 tracking-[1.4px] transition-colors duration-300 xl:px-4 xl:tracking-[1.8px] ${
               isHighlighted
                 ? "text-[#854d63] dark:text-[#f0adc4]"
@@ -681,6 +576,71 @@ export default function Navbar() {
               />
             ) : null;
 
+            if (link.hasProfileMenu) {
+              return (
+                <li
+                  key={link.id}
+                  ref={profileMenuRef}
+                  data-sound-dropdown="profile"
+                  className="relative"
+                  onPointerEnter={(event) => { if (event.pointerType === "mouse") previewDesktopMenu("profile"); }}
+                  onPointerLeave={(event) => { if (event.pointerType === "mouse") scheduleDesktopDropdownClose(); }}
+                  onBlurCapture={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+                      if (desktopMenuRef.current === "profile") updateDesktopMenu(null, true);
+                      clearDesktopNavLink(link.id);
+                    }
+                  }}
+                >
+                  <button
+                    type="button"
+                    ref={profileTriggerRef}
+                    aria-controls="profile-nav-panel"
+                    aria-expanded={isProfileOpen}
+                    className={linkClass}
+                    onClick={() => toggleDesktopMenu("profile")}
+                  >
+                    {hoverBackground}
+                    <span className="relative z-10">{link.name}</span>
+                    <ChevronDownIcon aria-hidden="true" className={`relative z-10 size-4 transition-transform duration-300 motion-reduce:transition-none ${isProfileOpen ? "rotate-180" : ""}`} />
+                  </button>
+                  <AnimatePresence>
+                    {isProfileOpen && (
+                      <div className="absolute left-1/2 top-full z-[75] w-max -translate-x-1/2 pt-4">
+                        <motion.ul
+                          id="profile-nav-panel"
+                          layout
+                          layoutId="portfolio-primary-dropdown"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ layout: primaryDropdownLayoutTransition, opacity: primaryDropdownOpacityTransition }}
+                          onPointerEnter={cancelDesktopDropdownTimer}
+                          className="min-w-56 rounded-2xl border border-border-subtle bg-surface-panel p-2 text-text-primary shadow-xl"
+                        >
+                          {profileLinks.map((item) => (
+                            <li key={item.href}>
+                              <Link
+                                to={item.href}
+                                aria-current={location.pathname + location.hash === item.href ? "location" : undefined}
+                                onClick={() => {
+                                  updateDesktopMenu(null);
+                                  clearDesktopNavLink(link.id);
+                                }}
+                                className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-surface-page-muted hover:text-text-accent"
+                              >
+                                {item.name}
+                              </Link>
+                            </li>
+                          ))}
+                        </motion.ul>
+                      </div>
+                    )}
+                  </AnimatePresence>
+                </li>
+              );
+            }
+
             if (link.hasMenu) {
               return (
                 <li
@@ -688,12 +648,12 @@ export default function Navbar() {
                   ref={servicesMenuRef}
                   data-sound-dropdown="services"
                   className="relative"
-                  onMouseEnter={() => previewDesktopMenu("services")}
-                  onMouseLeave={scheduleDesktopDropdownClose}
+                  onPointerEnter={(event) => { if (event.pointerType === "mouse") previewDesktopMenu("services"); }}
+                  onPointerLeave={(event) => { if (event.pointerType === "mouse") scheduleDesktopDropdownClose(); }}
                   onBlurCapture={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget as Node)) {
-                      setHoveredNavId(null);
-                      setIsServicesOpen(false);
+                      if (desktopMenuRef.current === "services") updateDesktopMenu(null, true);
+                      clearDesktopNavLink(link.id);
                     }
                   }}
                 >
@@ -703,12 +663,7 @@ export default function Navbar() {
                     id="services-menu-trigger"
                     aria-expanded={isServicesOpen}
                     aria-controls="services-mega-menu"
-                    onClick={() => {
-                      cancelDesktopDropdownClose();
-                      setIsCarnetOpen(false);
-                      setIsServicesOpen((current) => !current);
-                      setHoveredNavId(link.id);
-                    }}
+                    onClick={() => toggleDesktopMenu("services")}
                     className={linkClass}
                   >
                     {hoverBackground}
@@ -735,21 +690,21 @@ export default function Navbar() {
                             layout: primaryDropdownLayoutTransition,
                             opacity: primaryDropdownOpacityTransition,
                           }}
-                          style={{ transformOrigin: "top center" }}
-                          onMouseEnter={cancelDesktopDropdownClose}
-                          className="w-[min(1080px,calc(100vw-3rem))] overflow-hidden rounded-[22px] border border-border-subtle bg-surface-panel p-4 text-text-primary shadow-[0_28px_90px_rgba(28,27,27,0.16)] dark:shadow-[0_28px_90px_rgba(0,0,0,0.34)]"
+                          style={{ transformOrigin: "top center", width: `min(${serviceMenuWidth}px, calc(100vw - 4rem))` }}
+                          onPointerEnter={cancelDesktopDropdownTimer}
+                          className="overflow-hidden rounded-[22px] border border-border-subtle bg-surface-panel p-4 text-text-primary shadow-[0_28px_90px_rgba(28,27,27,0.16)] dark:shadow-[0_28px_90px_rgba(0,0,0,0.34)]"
                       >
                         <motion.div
                           layout="position"
                           transition={{ layout: primaryDropdownLayoutTransition }}
-                          className="grid min-h-[280px] grid-cols-[minmax(0,1fr)_272px] gap-5"
+                          className={`grid gap-5 ${menuHighlight ? "grid-cols-[minmax(0,1fr)_224px]" : "grid-cols-1"}`}
                         >
                           <div className="flex min-w-0 flex-col py-1">
-                            <div className="flex items-center justify-between gap-5 border-b border-border-subtle pb-4">
+                            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border-subtle pb-3">
                               <h3 className="text-[12px] font-semibold uppercase tracking-[2.4px] text-text-accent">
                                 {t("nav.ourServices")}
                               </h3>
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <button
                                   type="button"
                                   disabled
@@ -765,14 +720,14 @@ export default function Navbar() {
                                 </button>
                                 <Link
                                   to="/services"
-                                  onClick={() => setIsServicesOpen(false)}
+                                  onClick={() => updateDesktopMenu(null)}
                                   className="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full border border-border-subtle px-3.5 text-[11px] font-semibold text-text-primary transition hover:border-border-accent hover:text-text-accent"
                                 >
                                   {t("nav.allServices")}
                                 </Link>
                               </div>
                             </div>
-                            <div className="grid flex-1 grid-cols-3 gap-6 pt-5">
+                            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] content-start gap-x-5 gap-y-4 pt-4">
                               {serviceMenuGroups.map((group) => (
                                 <section key={group.key} aria-labelledby={`service-group-${group.key}`}>
                                   <h4
@@ -786,7 +741,7 @@ export default function Navbar() {
                                       <li key={service.slug}>
                                         <Link
                                           to={`/services/${service.slug}`}
-                                          onClick={() => setIsServicesOpen(false)}
+                                          onClick={() => updateDesktopMenu(null)}
                                           className="group block rounded-xl px-2 py-2.5 transition hover:bg-surface-page-muted"
                                         >
                                           <span className="block min-w-0">
@@ -806,14 +761,14 @@ export default function Navbar() {
                             </div>
                           </div>
                           {menuHighlight ? (
-                            <aside className="flex min-h-[280px] flex-col border-l border-border-subtle pl-5" aria-label={t("nav.highlight")}>
+                            <aside className="flex flex-col border-l border-border-subtle pl-4" aria-label={t("nav.highlight")}>
                               <div className="flex items-center justify-between gap-3">
                                 <span className="text-[11px] font-semibold uppercase tracking-[1.8px] text-text-muted">
                                   {t("nav.highlight")}
                                 </span>
                                 <span className="text-[10px] text-text-accent">{menuHighlight.category}</span>
                               </div>
-                              <div className="mt-3 flex h-[112px] items-center justify-center overflow-hidden rounded-xl bg-surface-accent-muted p-3">
+                              <div className="mt-2.5 flex h-[92px] items-center justify-center overflow-hidden rounded-xl bg-surface-accent-muted p-3">
                                 <MediaImage
                                   src={menuHighlightImage}
                                   alt=""
@@ -821,7 +776,7 @@ export default function Navbar() {
                                   className="h-full w-full rounded-lg object-cover"
                                 />
                               </div>
-                              <h4 className="mt-3 line-clamp-2 text-[17px] font-semibold leading-[1.25] text-text-primary">
+                              <h4 className="mt-3 line-clamp-3 text-[17px] font-semibold leading-[1.25] text-text-primary">
                                 {menuHighlight.title}
                               </h4>
                               <p className="mt-2 line-clamp-2 text-[11px] leading-4 text-text-secondary">
@@ -829,7 +784,7 @@ export default function Navbar() {
                               </p>
                               <Link
                                 to={`/blog/${menuHighlight.slug}`}
-                                onClick={() => setIsServicesOpen(false)}
+                                onClick={() => updateDesktopMenu(null)}
                                 className="group mt-auto inline-flex items-center gap-2 pt-3 text-[11px] font-semibold text-text-accent transition hover:text-text-primary"
                               >
                                 {t(menuHighlightIsCaseStudy ? "nav.readCaseStudy" : "nav.readArticle")}
@@ -853,12 +808,12 @@ export default function Navbar() {
                   ref={carnetMenuRef}
                   data-sound-dropdown="carnet"
                   className="relative"
-                  onMouseEnter={() => previewDesktopMenu("carnet")}
-                  onMouseLeave={scheduleDesktopDropdownClose}
+                  onPointerEnter={(event) => { if (event.pointerType === "mouse") previewDesktopMenu("carnet"); }}
+                  onPointerLeave={(event) => { if (event.pointerType === "mouse") scheduleDesktopDropdownClose(); }}
                   onBlurCapture={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget as Node)) {
-                      setHoveredNavId(null);
-                      setIsCarnetOpen(false);
+                      if (desktopMenuRef.current === "carnet") updateDesktopMenu(null, true);
+                      clearDesktopNavLink(link.id);
                     }
                   }}
                 >
@@ -867,12 +822,7 @@ export default function Navbar() {
                     ref={carnetTriggerRef}
                     aria-controls="carnet-mega-menu"
                     aria-expanded={isCarnetOpen}
-                    onClick={() => {
-                      cancelDesktopDropdownClose();
-                      setIsServicesOpen(false);
-                      setHoveredNavId(link.id);
-                      setIsCarnetOpen((current) => !current);
-                    }}
+                    onClick={() => toggleDesktopMenu("carnet")}
                     className={linkClass}
                   >
                     {hoverBackground}
@@ -898,7 +848,7 @@ export default function Navbar() {
                             opacity: primaryDropdownOpacityTransition,
                           }}
                           style={{ transformOrigin: "top center" }}
-                          onMouseEnter={cancelDesktopDropdownClose}
+                          onPointerEnter={cancelDesktopDropdownTimer}
                           className="w-[392px] overflow-hidden rounded-[22px] border border-border-subtle bg-surface-panel p-4 text-text-primary shadow-[0_28px_90px_rgba(28,27,27,0.16)] dark:shadow-[0_28px_90px_rgba(0,0,0,0.34)]"
                         >
                           <motion.div
@@ -906,13 +856,13 @@ export default function Navbar() {
                             transition={{ layout: primaryDropdownLayoutTransition }}
                           >
                             <h3 className="border-b border-border-subtle pb-4 text-[12px] font-semibold uppercase tracking-[2.4px] text-text-accent">
-                              {t("nav.carnet")}
+                              {t("nav.carnetMenuTitle")}
                             </h3>
                             <ul className="mt-3 flex flex-col gap-1">
                             <li>
                               <Link
                                 to="/carnet/outils-inspirations"
-                                onClick={() => setIsCarnetOpen(false)}
+                                onClick={() => updateDesktopMenu(null)}
                                 className="group block rounded-xl px-2 py-3 text-left transition-colors duration-300 hover:bg-surface-page-muted"
                               >
                                 <span className="block min-w-0 leading-5">
@@ -928,7 +878,7 @@ export default function Navbar() {
                             <li>
                               <Link
                                 to="/carnet/lectures-references"
-                                onClick={() => setIsCarnetOpen(false)}
+                                onClick={() => updateDesktopMenu(null)}
                                 className="group block rounded-xl px-2 py-3 text-left transition-colors duration-300 hover:bg-surface-page-muted"
                               >
                                 <span className="block min-w-0 leading-5">
@@ -951,40 +901,16 @@ export default function Navbar() {
               );
             }
 
-            if (link.isPageLink) {
-              return (
-                <li
-                  key={link.href}
-                  className="relative"
-                  onMouseEnter={() => activateDesktopNavLink(link.id)}
-                  onMouseLeave={() => clearDesktopNavLink(link.id)}
-                >
-                  <Link
-                    to={link.href}
-                    className={linkClass}
-                  >
-                    {hoverBackground}
-                    <span className="relative z-10">{link.name}</span>
-                  </Link>
-                </li>
-              );
-            }
-
             return (
               <li
-                key={link.href}
-                className="relative"
+                key={link.id}
                 onMouseEnter={() => activateDesktopNavLink(link.id)}
                 onMouseLeave={() => clearDesktopNavLink(link.id)}
               >
-              <a
-                href={link.href}
-                onClick={(event) => scrollToSection(event, link.href)}
-                className={linkClass}
-              >
+                <Link to={link.href} aria-current={isActive ? "page" : undefined} className={linkClass}>
                   {hoverBackground}
                   <span className="relative z-10">{link.name}</span>
-              </a>
+                </Link>
               </li>
             );
           })}
@@ -1004,6 +930,7 @@ export default function Navbar() {
 
         <button
           type="button"
+          ref={mobileTriggerRef}
           aria-label={t("nav.menu")}
           data-sound-trigger="true"
           aria-expanded={isMobileMenuOpen}
@@ -1043,6 +970,41 @@ export default function Navbar() {
           >
             <div className="flex flex-col gap-3">
               {navLinks.map((link) => {
+                if (link.hasProfileMenu) {
+                  const isAccordionOpen = openMobileAccordion === "profile";
+                  return (
+                    <div key={link.id} data-sound-dropdown="mobile-profile" className="rounded-lg bg-[#fcf9f8] dark:bg-white/5">
+                      <button
+                        type="button"
+                        ref={(element) => { mobileAccordionTriggers.current.profile = element; }}
+                        onClick={() => setOpenMobileAccordion(isAccordionOpen ? null : "profile")}
+                        aria-expanded={isAccordionOpen}
+                        aria-controls="mobile-profile-panel"
+                        className="flex min-h-12 w-full items-center justify-between gap-4 rounded-lg px-5 py-4 text-left text-[12px] focus-visible:outline-offset-[-4px] font-semibold uppercase tracking-[1.6px] text-text-accent"
+                      >
+                        {link.name}
+                        <ChevronDownIcon aria-hidden="true" className={`size-4 shrink-0 ${isAccordionOpen ? "rotate-180" : ""}`} />
+                      </button>
+                      <div id="mobile-profile-panel" hidden={!isAccordionOpen} className="px-5 pb-3">
+                        {profileLinks.map((item) => (
+                          <Link
+                            key={item.href}
+                            to={item.href}
+                            aria-current={location.pathname + location.hash === item.href ? "location" : undefined}
+                            onClick={() => {
+                              setIsMobileMenuOpen(false);
+                              setOpenMobileAccordion(null);
+                            }}
+                            className="flex min-h-11 items-center rounded-lg px-2 py-2 text-sm font-medium text-text-primary"
+                          >
+                            {item.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                }
+
                 if (link.hasMenu) {
                   const isAccordionOpen = openMobileAccordion === "services";
 
@@ -1050,8 +1012,9 @@ export default function Navbar() {
                     <div key={link.id} className="overflow-hidden rounded-lg bg-[#fcf9f8] dark:bg-white/5">
                       <button
                         type="button"
+                        ref={(element) => { mobileAccordionTriggers.current.services = element; }}
                         onClick={() => setOpenMobileAccordion((current) => (current === "services" ? null : "services"))}
-                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[12px] font-semibold uppercase tracking-[1.6px] text-[#854d63] transition hover:text-[#6a364b] dark:text-[#f0adc4] dark:hover:text-[#f8f1ec]"
+                        className="flex w-full items-center justify-between gap-4 rounded-lg px-5 py-4 text-left text-[12px] focus-visible:outline-offset-[-4px] font-semibold uppercase tracking-[1.6px] text-[#854d63] transition hover:text-[#6a364b] dark:text-[#f0adc4] dark:hover:text-[#f8f1ec]"
                         aria-expanded={isAccordionOpen}
                         aria-controls="mobile-services-panel"
                       >
@@ -1139,8 +1102,9 @@ export default function Navbar() {
                     <div key={link.id} className="overflow-hidden rounded-lg bg-[#fcf9f8] dark:bg-white/5">
                       <button
                         type="button"
+                        ref={(element) => { mobileAccordionTriggers.current.carnet = element; }}
                         onClick={() => setOpenMobileAccordion((current) => (current === "carnet" ? null : "carnet"))}
-                        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[12px] font-semibold uppercase tracking-[1.6px] text-[#854d63] transition hover:text-[#6a364b] dark:text-[#f0adc4] dark:hover:text-[#f8f1ec]"
+                        className="flex w-full items-center justify-between gap-4 rounded-lg px-5 py-4 text-left text-[12px] focus-visible:outline-offset-[-4px] font-semibold uppercase tracking-[1.6px] text-[#854d63] transition hover:text-[#6a364b] dark:text-[#f0adc4] dark:hover:text-[#f8f1ec]"
                         aria-expanded={isAccordionOpen}
                         aria-controls="mobile-carnet-panel"
                       >
@@ -1188,28 +1152,15 @@ export default function Navbar() {
                   );
                 }
 
-                if (link.isPageLink) {
-                  return (
-                    <Link
-                      key={link.id}
-                      to={link.href}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="rounded-lg bg-[#fcf9f8] px-4 py-4 text-[16px] font-medium capitalize leading-5 tracking-[0.6px] text-[#5b4137] dark:bg-white/5 dark:text-[#dbc9c0]"
-                    >
-                      {link.name}
-                    </Link>
-                  );
-                }
-
                 return (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={(event) => scrollToSection(event, link.href)}
+                  <Link
+                    key={link.id}
+                    to={link.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
                     className="rounded-lg bg-[#fcf9f8] px-4 py-4 text-[16px] font-medium capitalize leading-5 tracking-[0.6px] text-[#5b4137] dark:bg-white/5 dark:text-[#dbc9c0]"
                   >
                     {link.name}
-                  </a>
+                  </Link>
                 );
               })}
               <ThemeSwitcher compact />

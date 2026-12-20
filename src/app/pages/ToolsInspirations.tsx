@@ -11,6 +11,7 @@ import { PAGE_MAIN_SPACIOUS } from "../components/layout/publicPage";
 import calendrierCm229Image from "../../assets/resources/calendrier-cm229.webp";
 import laveiyeImage from "../../assets/resources/laveiye.webp";
 import leDepotImage from "../../assets/resources/le-depot.webp";
+import lesProsImage from "../../assets/resources/les-pros-de-la-comm.webp";
 import socialMediaRoomImage from "../../assets/resources/social-media-room.webp";
 import womenInTechBeninImage from "../../assets/resources/women-in-tech-benin.webp";
 import womenTechmakersImage from "../../assets/resources/women-techmakers-abomey-calavi.webp";
@@ -147,12 +148,13 @@ const resourceImages: Record<string, string> = {
   LAVEIYE: laveiyeImage,
   "Calendrier du CM 229": calendrierCm229Image,
   "Social Media Room": socialMediaRoomImage,
+  "Les Pros de la Comm": lesProsImage,
   "WOMEN IN TECH BENIN": womenInTechBeninImage,
   "Women Techmakers Abomey-Calavi": womenTechmakersImage,
 };
 
 const SOCIAL_MEDIA_CATEGORY = "Social media";
-const SOCIAL_MEDIA_FEATURED_TITLES = ["Social Media Room", "Calendrier du CM 229"];
+const SOCIAL_MEDIA_FEATURED_TITLES = ["Social Media Room", "Les Pros de la Comm", "Calendrier du CM 229"];
 
 function socialMediaSortIndex(item: ResourceItem) {
   const index = SOCIAL_MEDIA_FEATURED_TITLES.indexOf(item.title);
@@ -268,9 +270,18 @@ export default function ToolsInspirations() {
         ...cmsResourceItems.map((r) => toItem(r, false)),
         ...cmsCommunityItems.map((r) => toItem(r, true)),
       ];
+      const fallback = t("carnetPage", { returnObjects: true }) as CarnetPageContent;
+      const pros = fallback.items.find(item => item.title === "Les Pros de la Comm");
+      if (pros) {
+        const existing = items.findIndex(item => item.title === pros.title || item.link.replace(/\/$/, "") === "https://lesprosdelacomm.bj");
+        const community = existing < 0 ? pros : {
+          ...items.splice(existing, 1)[0], title: pros.title, type: pros.type, categories: pros.categories,
+        };
+        const room = items.findIndex(item => item.title === "Social Media Room");
+        items.splice(room + 1, 0, community);
+      }
       const categories = [langPrefix === "en" ? "All" : "Tout", ...Array.from(new Set(items.flatMap((i) => i.categories).filter(Boolean)))];
       const typeFilters = [langPrefix === "en" ? "All" : "Tous", ...Array.from(new Set(items.map((i) => i.type).filter(Boolean)))];
-      const fallback = t("carnetPage", { returnObjects: true }) as CarnetPageContent;
       return {
         eyebrow: fallback.eyebrow,
         title: fallback.title,

@@ -1,14 +1,171 @@
+import type { WorkCopy, WorkProject } from "../../portfolioWork";
+
 const fr = {
   a11y: {
     skipToContent: "Aller au contenu principal",
   },
 
+  homeEditorial: {
+    viewCv: "Consulter mon CV",
+    seeWork: "Voir les réalisations",
+    recommendations: "Recommandations",
+    selectRecommendation: "Afficher cette recommandation · {{name}}",
+    teaserExamples: [
+      {
+        role: "Responsable de campagne",
+        quote: "Carole a mis de l’ordre dans nos contenus de campagne. On savait quoi publier, sur quel canal et à quel moment.",
+      },
+      {
+        role: "Directrice de la communication",
+        quote: "Les textes en français et en anglais avaient le même ton. Chaque version se lisait naturellement.",
+      },
+
+      { role: "Responsable éditoriale", quote: "Carole a trouvé les mots justes pour nos messages et nous a aidés à structurer les contenus de la prochaine saison." },
+      { role: "Coordinateur de programme", quote: "Les échanges étaient clairs du début à la fin. Nous avions une ligne commune et des supports faciles à partager." },
+    ],
+    teaserRecommendation: "Aperçu flouté",
+    pauseRecommendations: "Mettre le carrousel en pause",
+    resumeRecommendations: "Relancer le carrousel",
+    latestArticles: "Derniers articles du blog",
+    allArticles: "Voir tous les articles",
+  },
+
+  work: {
+    intro: "Des projets de communication digitale et de création graphique, avec le contexte et ma contribution à chacun.",
+    seeAll: "Voir tous les travaux",
+    viewProject: "Voir le projet",
+    back: "Tous les travaux",
+    context: "Le contexte",
+    contribution: "Mon rôle",
+    actions: "Ce que j’ai fait",
+    reference: "Publication liée",
+    projects: {
+      "forum-metiers-communication": {
+        title: "Forum des métiers de la communication",
+        discipline: "Coordination événementielle",
+        summary: "Des visites dans les écoles à la couverture en direct des panels, j’ai coordonné le Forum avec Les Pros de la Comm du Bénin.",
+        context: "En décembre 2026, Les Pros de la Comm du Bénin ont réuni à Cotonou des professionnels et des jeunes curieux de découvrir les métiers de la communication. Le Forum a ouvert ses portes le 11 décembre à la CCI Bénin.",
+        contribution: "Cheffe de projet bénévole, j’ai coordonné l’organisation de l’événement et sa communication. Je faisais le lien entre les équipes et les responsables de l’association, avec qui je discutais des propositions et des décisions à prendre.",
+        phases: [
+          {
+            title: "Avant le Forum · À la rencontre des élèves",
+            paragraphs: [
+              "J’ai repéré les établissements à visiter et pris rendez-vous avec les équipes pédagogiques. Sur place, nous avons présenté les métiers de la communication digitale et invité les élèves à venir échanger avec les professionnels au Forum.",
+              "En parallèle, j’ai organisé la communication de l’événement avec l’équipe. Quand les délais se resserraient, je prenais en charge la création de certaines affiches pour épauler le graphiste.",
+            ],
+          },
+          {
+            title: "Pendant le Forum · Faire vivre les panels à distance",
+            paragraphs: [
+              "Avec le créateur de contenu, nous avons défini comment couvrir chaque séance. Il captait les images et préparait les photos et les vidéos. De mon côté, je suivais les échanges pour en retenir les idées fortes et les citations.",
+              "Du premier au dernier jour, j’ai rédigé et publié ces résumés au fil des panels, en les associant aux images de la séance. Les personnes qui ne pouvaient pas se rendre à Cotonou pouvaient ainsi suivre les discussions en direct.",
+            ],
+          },
+        ],
+        sourceLabel: "Voir la publication d’ouverture du Forum",
+      },
+      "fellowship-open-dev-local": {
+        title: "Fellowship Open Dev Local",
+        discipline: "Communication digitale · AfriCitizen",
+        summary: "Chez AfriCitizen, j’ai fait connaître le Fellowship sur LinkedIn et Facebook en racontant le travail des facilitateurs dans les communes du Bénin.",
+        context: "AfriCitizen travaille au Bénin en partenariat avec l’Open Government Partnership (OGP). Dans ce cadre, la campagne du Fellowship Open Dev Local a donné la parole aux facilitateurs et relayé les besoins exprimés par les habitants.",
+        contribution: "J’ai assuré la communication du Fellowship sur les réseaux sociaux, principalement sur LinkedIn et Facebook. J’ai aussi publié quelques contenus sur Instagram. Mon bilan couvre les 16 publications LinkedIn et les 14 publications Facebook du 20 mai au 7 septembre 2026.",
+        phases: [
+          {
+            title: "Expliquer le programme sur LinkedIn",
+            paragraphs: [
+              "Dans deux carrousels, j’ai expliqué comment les facilitateurs se déployaient dans les communes et ce qu’on entend par « donnée locale ».",
+              "La présentation du Fellowship, le 20 mai, a obtenu le plus d’impressions (1 562). C’est le carrousel du 25 mai sur le déploiement des facilitateurs qui a suscité le plus d’engagements (280), dont 259 clics.",
+            ],
+          },
+          {
+            title: "Raconter le travail de terrain sur Facebook",
+            paragraphs: [
+              "J’ai relayé les témoignages des facilitateurs, les enquêtes à Djougou et les besoins exprimés par les habitants de Ganvié. Le récit de Péhunco a été le plus vu de la campagne sur Facebook, avec 4 226 vues et 10 partages.",
+              "Juin a concentré 58,4 % des vues Facebook. Le 30 juin, la publication des résultats du challenge a enregistré 3 205 vues et 142 clics. En juillet, c’est la sélection des facilitateurs qui a suscité le plus de commentaires de la campagne (14).",
+            ],
+          },
+          {
+            title: "Ce que je retiens de la campagne",
+            paragraphs: [
+              "Sur LinkedIn, les deux carrousels ont généré 437 des 744 clics, soit près de six clics sur dix pour seulement deux publications sur seize. C’est le format que je privilégierais pour expliquer une nouvelle étape du programme.",
+              "Facebook a recueilli 53 commentaires contre 20 sur LinkedIn, avec deux publications de moins. Pour ouvrir la discussion, je donnerais davantage de place aux récits des communes et aux questions concrètes sur la façon de rejoindre le programme.",
+            ],
+          },
+        ],
+        sourceLabel: "Découvrir AfriCitizen",
+      },
+      "women-it": {
+        title: "Women’It",
+        discipline: "Présentation vidéo",
+        summary: "Présentation de la vidéo d’ouverture des inscriptions à la phase 2 du programme Women’It.",
+        context: "En mars 2021, l’ONG Je Veux Briller a annoncé les inscriptions à la deuxième phase de Women’It, son programme de formation au marketing digital.",
+        contribution: "J’ai présenté la vidéo d’annonce. Par la suite, en tant qu’assistante communication de l’ONG, j’ai contribué au déroulement du programme.",
+        actions: [
+          "Présenter la vidéo d’annonce pour Je Veux Briller.",
+          "Appuyer la création de contenus éducatifs destinés aux réseaux sociaux.",
+          "Aider à la logistique et au suivi des participantes pendant le programme.",
+        ],
+        sourceLabel: "Voir l’annonce de Je Veux Briller",
+      },
+      "investir-au-benin": {
+        title: "Investir au Bénin",
+        discipline: "Communication digitale",
+        summary: "Contribution à la stratégie éditoriale, rédaction d’articles et animation des plateformes du projet.",
+        context: "Investir au Bénin informe sur les opportunités d’investissement dans le pays à travers des contenus en ligne et des événements.",
+        contribution: "Comme chargée de communication digitale, j’ai participé à la définition et au déploiement de la stratégie de communication.",
+        actions: [
+          "Rédiger des articles sur les opportunités d’investissement au Bénin.",
+          "Gérer et animer les plateformes du projet.",
+          "Aider à coordonner des événements et des actions de visibilité.",
+        ],
+        sourceLabel: "Voir ma publication sur Instagram",
+      },
+      "slingshot": {
+        title: "Slingshot",
+        discipline: "Création graphique",
+        summary: "Un logotype publié dans mon portfolio Behance.",
+        context: "Slingshot fait partie des travaux d’identité visuelle présentés dans mon portfolio graphique.",
+        contribution: "J’ai publié le logotype sous le titre « Slingshot logo ». La fiche Behance montre la création telle que je l’ai présentée.",
+        sourceLabel: "Voir la publication sur Behance",
+      },
+      "wegal-space": {
+        title: "Wegal Space / Wegal Connect",
+        discipline: "Coordination éditoriale",
+        summary: "Planification des contenus et coordination de la communication autour des programmes.",
+        context: "Les programmes de Wegal mobilisaient plusieurs supports, dont le blog, les réseaux sociaux et des supports visuels.",
+        contribution: "Comme chargée de communication digitale, j’ai contribué au calendrier éditorial et coordonné les actions de communication liées aux programmes.",
+        actions: [
+          "Planifier et produire du contenu pour les réseaux sociaux et le blog.",
+          "Participer à la structuration du calendrier éditorial.",
+          "Suivre la production des supports visuels et contribuer à la communication interne et externe.",
+        ],
+        sourceLabel: "Lire mon parcours sur Women in Tech Bénin",
+      },
+      "pawpy": {
+        title: "Pawpy",
+        discipline: "Exercice d’identité visuelle",
+        summary: "Un exercice de logotype qui associe une laisse, une main et un cercle.",
+        context: "J’ai partagé Pawpy dans le cadre de #1day1Design, un défi de création graphique.",
+        contribution: "J’ai exploré un signe pour Pawpy et présenté le raisonnement graphique dans un carrousel.",
+        actions: [
+          "Construire un signe en associant la laisse, la main et le cercle.",
+          "Présenter le logotype et une mise en situation dans le carrousel.",
+        ],
+        sourceLabel: "Voir le carrousel sur Instagram",
+      },
+    } satisfies Record<WorkProject["slug"], WorkCopy>,
+  },
+
   nav: {
+    profile: "Parcours",
+    work: "Travaux sélectionnés",
     home: "Accueil",
     services: "Services",
     manifesto: "Manifesto",
     about: "À propos",
     carnet: "Carnet",
+    carnetMenuTitle: "Carnet de recommandations",
     blog: "Blog",
     toolsAndInspirations: "Ressources & communautés",
     readingsAndReferences: "Lectures & références",
@@ -26,8 +183,6 @@ const fr = {
     menu: "Ouvrir le menu",
     openHeader: "Afficher le menu complet",
     cv: "Curriculum Vitæ - CV",
-    designBrief: "Design Brief",
-    haptics: "Retour haptique",
     preview: "Aperçu",
     openService: "Ouvrir le service",
     ourServices: "Nos services",
@@ -58,7 +213,7 @@ const fr = {
     titleAccent: "claire & engageante.",
     titleEnd: "",
     description:
-      "Je coordonne vos contenus, vos campagnes et vos actions de visibilité pour que votre marque parle d'une seule voix.",
+      "Je coordonne vos contenus, vos campagnes et vos actions de visibilité, en français comme en anglais, pour que votre marque parle d’une seule voix.",
     primaryCta: "Discutons-en",
     secondaryCta: "Mes services",
     badgeTop: "Carole Tonoukouen",
@@ -275,6 +430,8 @@ const fr = {
   },
 
   footer: {
+    muteSound: "Couper le son",
+    enableSound: "Activer le son",
     role: "Chargée de communication digitale",
     tagline:
       "J'aide les marques à clarifier leur message et à structurer des contenus qui comptent.",
@@ -478,51 +635,127 @@ const fr = {
   cv: {
     eyebrow: "Curriculum vitæ",
     role: "Chargée de communication",
-    summary:
-      "Jeune professionnelle en communication, j'ai acquis une expérience concrète en gestion de contenus, coordination d'activités et appui à la mise en œuvre de stratégies de communication. Organisée et proactive, je souhaite évoluer au sein d'une structure où je pourrai renforcer mes compétences tout en contribuant activement aux projets.",
+    summary: "Je coordonne des actions de communication digitale, de la planification éditoriale à la diffusion. Mon expérience couvre la rédaction web, la gestion des plateformes et l’adaptation de contenus en français et en anglais.",
     contacts: [
       { label: "Email", value: "caroletonoukouen@gmail.com", href: "mailto:caroletonoukouen@gmail.com" },
       { label: "Téléphone", value: "+229 01 95 93 44 54", href: "tel:+2290195934454" },
       { label: "Localisation", value: "Cotonou, Bénin" },
-      { label: "Behance", value: "Behance.net", href: "https://www.behance.net/caroletonoukouen" },
+      { label: "Behance", value: "@caroletonoukouen", href: "https://www.behance.net/caroletonoukouen" },
     ],
-    sidebar: [
+    download: "Télécharger mon CV",
+    distinction: "Distinctions",
+    viewCertificate: "Voir le certificat",
+    closeCertificate: "Fermer",
+    fitCertificate: "Voir en entier",
+    fullCertificate: "Ouvrir en grand",
+    awards: [
       {
-        title: "Formation",
-        items: [
-          "Licence en littérature et civilisation américaines · Université de Parakou · 2020",
-          "Growth marketing · Digital Valley · 2026",
-          "Stratégie des médias sociaux · Impacter · 2022",
-          "Rédaction web SEO · LFI · 2022",
-          "Design graphique · EtriLabs · 2019",
-        ],
+        certificate: "/certificates/femmes-tech-septentrion-2023-2x.jpg",
+        year: "2023",
+        title: "Certificat de distinction des Femmes Tech du Septentrion",
+        region: "Top 10 · Nord du Bénin",
+        issuer: "Décerné conjointement par Women Techmakers Parakou et Women in Tech Bénin",
+        support: "Avec le soutien d’Enabel et de l’Union européenne",
+      },
+    ],
+    volunteering: "Bénévolat",
+    volunteerWork: [
+      {
+        name: "Les Pros de la Comm",
+        href: "https://lesprosdelacomm.bj/",
+        detail: "Avec l’équipe, je fais découvrir les métiers de la communication au public.",
+      },
+      { name: "Women in Tech Bénin", detail: "Affiches et bannières pour les événements de la communauté." },
+      { name: "African Women Act", detail: "Création de visuels sur l’autonomisation des femmes africaines." },
+      { name: "Paroisse Sainte-Trinité de Guêma", detail: "Supports imprimés et numériques pour les événements de la paroisse." },
+    ],
+    results: [
+      {
+        organization: "AfriCitizen",
+        workSlug: "fellowship-open-dev-local",
+        campaign: "Fellowship Open Dev Local · 20 mai – 7 septembre 2026",
+        description: "Dans le cadre du partenariat entre AfriCitizen et l’Open Government Partnership (OGP) au Bénin, j’ai assuré la communication du Fellowship sur les réseaux sociaux, en particulier LinkedIn et Facebook.",
+        metrics: [
+          ["18 735", "vues sur 14 publications Facebook"],
+          ["9 921", "impressions sur 16 publications LinkedIn"],
+          ["1 300+", "clics sur les deux réseaux"]
+        ]
       },
       {
-        title: "Compétences",
-        items: [
-          "Rédaction de contenu, storytelling et communication institutionnelle",
-          "Graphisme avec Canva et Adobe Suite",
-          "Community management",
-          "Coordination d'événements",
-          "Traduction et adaptation FR/EN",
-          "Meta Business Suite, Trello et WordPress",
-          "Analyse des performances et reporting",
-        ],
+        organization: "Investir au Bénin",
+        metrics: [
+          ["2 500+", "abonnés en moins de huit mois, contre 130 au départ"],
+          ["+45 %", "de trafic organique"]
+        ]
       },
       {
-        title: "Réalisations marquantes",
-        items: [
-          "Participation à la stratégie de positionnement visuel du Réseau Revia Afrique",
-          "Graphiste bénévole à Women in Tech Bénin",
-        ],
+        organization: "Wegal Space / Wegal Connect",
+        metrics: [
+          ["85 %", "de taux d’ouverture de la newsletter mensuelle de Wegal Space"]
+        ]
       },
       {
-        title: "Langues parlées",
-        items: ["Français : courant, langue native", "Anglais : B2, intermédiaire avancé"],
+        organization: "Light Innovation",
+        metrics: [
+          ["50+", "pages rédigées sur WordPress"],
+          ["+30 %", "de trafic organique grâce aux articles SEO"]
+        ]
+      },
+      {
+        organization: "ONG Je Veux Briller",
+        metrics: [
+          ["5 000+", "personnes ont vu les contenus éducatifs en deux semaines"],
+          ["40", "inscriptions en un mois"]
+        ]
+      }
+    ],
+    languages: "Langues",
+    languageLevels: ["Français · langue maternelle", "Anglais · B2, intermédiaire avancé"],
+    education: "Formations et certifications",
+    qualifications: [
+      ["2026", "Growth marketing", "Digital Africa & Digital Valley"],
+      ["2022", "Stratégie des médias sociaux", "ImpactHer"],
+      ["2022", "Rédaction web SEO", "LFI"],
+      ["2020", "Licence en littérature et civilisation américaines", "Université de Parakou"],
+      ["", "Certification en design graphique", "EtriLabs"],
+    ],
+    skills: "Compétences",
+    skillIntro: "Une sélection de mes savoir-faire et des outils que j’utilise régulièrement.",
+    expertise: [
+      {
+        field: "Rédaction et traduction",
+        tags: ["Rédaction SEO", "Communication institutionnelle", "Traduction FR/EN", "Adaptation éditoriale", "Storytelling", "ChatGPT", "Claude"],
+      },
+      {
+        field: "Création et diffusion",
+        tags: ["Création graphique", "Animation de communautés", "Canva", "Suite Adobe", "WordPress", "Figma", "FigJam", "Figma Buzz", "CapCut", "Midjourney"],
+      },
+      {
+        field: "Coordination et analyse",
+        tags: ["Organisation d’événements", "Suivi de projet", "Analyse de campagnes", "Meta Business Suite", "Trello", "Things", "Notion", "Microsoft 365"],
       },
     ],
     experienceTitle: "Expériences",
     experiences: [
+      {
+        organization: "Les Pros de la Comm du Bénin",
+        title: "Cheffe de projet bénévole · Forum des métiers de la communication",
+        period: "Cotonou · Décembre 2026",
+        bullets: [
+          "J’ai coordonné la préparation du forum et sa communication avec les équipes, en concertation avec les responsables de l’association.",
+          "J’ai identifié les écoles à rencontrer, pris les rendez-vous et présenté les métiers de la communication digitale aux élèves pour les inviter au forum.",
+          "Avec le créateur de contenu chargé des photos et vidéos, j’ai organisé la couverture en direct. Chaque jour, j’ai publié des résumés et des citations des panels pour permettre au public de suivre les échanges à distance.",
+          "J’ai réalisé certaines affiches en renfort du graphiste pour respecter les délais.",
+        ],
+      },
+      {
+        organization: "AfriCitizen",
+        title: "Chargée de communication digitale",
+        period: "Depuis octobre 2024",
+        bullets: [
+          "Je crée des contenus sur la participation citoyenne et la gouvernance, j’anime les réseaux sociaux et je couvre les événements de l’association."
+        ]
+      },
       {
         title: "Chargée de communication digitale",
         organization: "Investir au Bénin",
@@ -547,7 +780,15 @@ const fr = {
         ],
       },
       {
-        title: "Rédactrice web SEO",
+        organization: "Réseau Revia Afrique",
+        title: "Designer graphique",
+        period: "Janvier – août 2025",
+        bullets: [
+          "J’ai contribué au positionnement visuel du réseau et décliné son identité sur ses supports de communication."
+        ]
+      },
+      {
+        title: "Chargée de communication des services web",
         organization: "Light Innovation",
         period: "Août 2023 - Avril 2024",
         bullets: [
@@ -566,6 +807,14 @@ const fr = {
           "Suivi des participantes et animation terrain",
           "Rédaction de comptes rendus d'activités",
         ],
+      },
+      {
+        organization: "Urban FM · Parakou",
+        title: "Stagiaire en animation radio",
+        period: "Août – décembre 2018",
+        bullets: [
+          "J’ai préparé des émissions avec l’équipe et mené des interviews pour l’antenne."
+        ]
       },
     ],
   },
@@ -647,6 +896,19 @@ const fr = {
     },
   },
 
+  aboutEditorial: {
+    journeyTitle: "Mon parcours",
+    journey: [
+      { title: "Je Veux Briller", description: "J’ai contribué aux contenus éducatifs et à l’organisation du programme Women’It." },
+      { title: "Light Innovation", description: "J’ai rédigé des articles optimisés pour le référencement et mis à jour les contenus du site." },
+      { title: "Investir au Bénin et Wegal Space", description: "J’ai participé à la stratégie d’Investir au Bénin. Chez Wegal, j’ai planifié des contenus et coordonné des actions de communication." },
+    ],
+    languagesTitle: "Travailler en français et en anglais",
+    languagesBody: "Je rédige, traduis et adapte des contenus en tenant compte du public, du canal et du ton de la marque.",
+    workTitle: "Quelques travaux",
+    workBody: "Découvrez ma présentation pour Women’It, ma contribution à Investir au Bénin et le logo Slingshot publié sur Behance.",
+  },
+
   aboutPage: {
     hero: {
       title: "À propos",
@@ -705,6 +967,7 @@ const fr = {
     items: [
       { title: "LE DÉPÔT", type: "Ressource", categories: ["Veille & inspiration", "Social media"], desc: "Une bibliothèque vivante de la communication africaine pour découvrir, déposer et référencer des campagnes d'Afrique francophone.", link: "https://ledepot.co/" },
       { title: "Social Media Room", type: "Communauté", categories: ["Social media"], desc: "Une communauté panafricaine et un cabinet d'accompagnement pour développer ses compétences en social media, accéder à des formations et échanger entre professionnels.", link: "https://socialmediaroom.africa/" },
+      { title: "Les Pros de la Comm", type: "Communauté", categories: ["Social media"], desc: "Au Bénin, ce réseau réunit étudiants et professionnels de la communication autour du mentorat et du Forum des métiers de la communication.", link: "https://lesprosdelacomm.bj/" },
       { title: "LAVEIYE", type: "Ressource", categories: ["Veille & inspiration", "Social media"], desc: "Une plateforme de veille qui rassemble des campagnes marketing africaines pour analyser, benchmarker et nourrir des concepts plus solides.", link: "https://laveiye.com/" },
       { title: "WOMEN IN TECH BENIN", type: "Communauté", categories: ["Femmes & numérique"], desc: "Une plateforme pour connecter, former et inspirer les filles et femmes dans le numérique au Bénin, avec répertoire, mentors, fiches métiers et événements.", link: "https://womenintech.bj/" },
       { title: "Calendrier du CM 229", type: "Ressource", categories: ["Veille & inspiration", "Social media"], desc: "Un outil éditorial local mis à jour chaque année, avec dates importantes, inspirations de campagnes et conseils de professionnels du digital au Bénin.", link: "https://calendrierducm.bj/" },
