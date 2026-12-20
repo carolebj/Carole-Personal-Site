@@ -4,7 +4,7 @@
 
 This file is the project-level memory for the Carole Personal Site repo. Keep it short, current, and useful for future agents working on the site.
 
-Last reviewed: 2026-07-23 WAT
+Last reviewed: 2026-12-20
 
 ## Current Branch Workflow
 
@@ -153,18 +153,18 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
 - Design source: Figma file `bHEzxP453lgz2LGEqWnOZl`, node `1:3`.
 - The visual direction is warm editorial minimalism: cream surface, plum/rose accents, peach/terracotta support colors, large Newsreader headlines, compact Inter navigation and labels.
 - Current page structure:
-  - editorial hero
+  - bilingual editorial hero linking to Services. Three selected work cards follow Services and lead to the portfolio index at `/realisations` or individual project pages at `/realisations/:slug`. The index and home preview share one catalog with bilingual copy in the locale files.
   - manifesto
-  - about/presentation
+  - about/presentation, with the journey, bilingual work and selected work grouped in a tinted full-width band before the project contact CTA
   - services bento grid
   - service detail routes at `/services/:slug`
   - design brief wizard at `/services/brief-design` for graphisme / logo / visual identity intake
   - testimonials
   - contact/get-in-touch form section
-  - CV route at `/cv` with Carole's education, skills, achievements, languages, and communications experience
+  - `/cv` ties metrics to individual roles and campaigns, with separate recognition, volunteer work and qualifications. Keep Facebook views separate from LinkedIn impressions. After CV edits, regenerate the static FR/EN downloads with `node scripts/export-cv.mjs 5186` against local Vite (replace port as needed) and check A4 pagination. Exclude private references.
   - simplified footer with social/contact links and language switcher
-  - blog placeholder route at `/blog`
-  - Carnet routes at `/carnet/ressources` (ToolsInspirations) and `/carnet/lectures` (ReadingsReferences)
+  - blog at `/blog` and latest published blog posts on the Home/navigation lot
+  - Carnet is a separate resource space at `/carnet/outils-inspirations` and `/carnet/lectures-references`
 - Current design decisions:
   - a site-wide copywriting and UX-writing pass is planned across public pages
     and blog articles, starting with the About page. Challenge information
@@ -245,19 +245,17 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
   - use local Liberation Serif Italic for manifesto accent text
   - keep hero and manifesto backgrounds visually continuous, with the about section on white
   - show service card color corners on hover only
-  - keep motion subtle: light section entry fades, service hover lifts, and hero visual levitation only
+  - the desktop Home service cards use delayed mouse intent, cancel expansion on scroll and let browser text wrap follow the animated grid. Desktop rows reserve the height needed at each card’s narrowest hover width to keep the next sections fixed. Touch and reduced-motion layouts keep their natural height.
+  - Parcours groups À propos, the portfolio index and the CV. Desktop disclosure menus share one hover indicator and use the existing opening and closing cues after Web Audio activation.
   - the desktop header collapses on downward scroll into a centered logo pill, returns on upward scroll or when the pill is clicked
-  - testimonials use a three-card carousel with the centered card as the active
-    state. The carousel is an intentionally silent haptic zone: keep
-    `data-haptic-silent` on its root so hover/click sounds do not fire on cards,
-    arrows or pagination dots
+  - Home recommendations use a silent carousel with timed rotation and a manual pause control on a black section, with a raised charcoal card, light angled cards spread to the viewport edges, and rounded arrow controls. Side cards lift on hover and slide to the center when selected. Rotation pauses while the strip is out of view, hovered or focused, and starts off with reduced motion. Four grain-blurred fictional profiles without visible badges are development-only.
   - blog article links use continuity/view transitions from list cards to article pages
   - Carnet pages use a minimal document-like layout with search and interactive resource cards
   - Carnet resource cards keep imagery dominant at rest, anchor their title block 24px from the bottom, and reveal the “À propos” panel with a controlled slide/blur on hover or focus; touch layouts keep the description visible, and the entire card opens the external resource
   - Known book covers are losslessly optimized local JPEG assets; the public reading page prefers them over Google Books URLs and the 3D book texture uses CSS rather than a remote asset
   - Reading references use editorial object metaphors by type: newsletters render as ring-bound ruled notebooks, while cited content renders as taped sticky notes with a folded corner
   - the footer reveal should behave like a temporary pull-beyond-footer moment with a gentle colorful wave shader
-  - subtle audio haptics are enabled by default and can be toggled from the logo right-click menu
+  - subtle audio haptics are enabled by default and can be toggled via the sound button next to the language selector in the footer
   - the design brief wizard is a direct meeting/intake tool: adaptive French questions, local browser persistence, review-before-submit, Supabase submission (`design_brief_submissions`), private `brief-assets` storage, and an authenticated dashboard view under "Briefs design"
   - CLOGIS was split into its own project on 2026-06-28: `/Users/mrsteven/Documents/GitHub/CLOGIS`. The brief originally came through Carole's design brief flow, but project follow-up, memory, sources, and deliverables should now live in the CLOGIS project.
 
@@ -325,7 +323,7 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
 - Language selection: detected from browser, persisted in `localStorage` under `portfolio-lang`.
 - Theme: `src/app/theme/ThemeContext.tsx`, follows `prefers-color-scheme`, persists under `portfolio-theme`.
 - Haptics: `src/app/interactions/HapticContext.tsx`, persists under `portfolio-haptics`.
-- Audio haptic peak gains are `0.024` for hover and `0.046` for click (raised from `0.014` / `0.028` on 2026-07-11, about +4.7 dB); keep them subtle and preserve the explicit toggle in the logo context menu.
+- Audio haptic peak gains are `0.024` for hover and `0.046` for click (raised from `0.014` / `0.028` on 2026-07-11, about +4.7 dB); keep them subtle and preserve the explicit toggle in the footer.
 - Public pages are route-lazy-loaded in `src/app/routes.tsx`.
 - `dev` and `main` share the same Supabase CMS. Testimonials can be held back on production with the build-time flag `VITE_ENABLE_CMS_TESTIMONIALS=false`; previews and local development default to CMS testimonials when the flag is absent or `true`.
 - Lightweight public route chunks are preloaded during the browser's first idle period, hashed `/assets/*` files use immutable one-year caching on Vercel, and public CMS reads enter a 30-second cooldown after a network failure instead of retrying on every page mount.

@@ -158,18 +158,22 @@ export function toCvViewModel(entries: CmsCvEntry[], locale: string) {
   const sidebar = [
     {
       title: locale.startsWith("en") ? "Education" : "Formation",
+      category: "education",
       items: categoryItems("education"),
     },
     {
       title: locale.startsWith("en") ? "Skills" : "Compétences",
+      category: "skill",
       items: categoryItems("skill"),
     },
     {
       title: locale.startsWith("en") ? "Selected achievements" : "Réalisations marquantes",
+      category: "achievement",
       items: categoryItems("achievement"),
     },
     {
       title: locale.startsWith("en") ? "Languages" : "Langues parlées",
+      category: "language",
       items: categoryItems("language"),
     },
   ].filter((s) => s.items.length > 0);
