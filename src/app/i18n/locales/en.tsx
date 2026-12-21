@@ -247,6 +247,16 @@ const en = {
   },
 
   services: {
+    visibility: {
+      title: "Communications",
+      accent: "and visibility",
+      description: "I coordinate campaigns across social media and events to bring your projects to a wider audience.",
+    },
+    identity: {
+      title: "Visual",
+      accent: "identity",
+      description: "I design your logo, colour palette and brand guidelines, then apply them across print and digital materials.",
+    },
     titleAccent: "My",
     titleRest: "Services",
     subtitle:

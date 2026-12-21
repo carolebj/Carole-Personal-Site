@@ -1,3 +1,4 @@
+import { usePublicOffers } from "../usePublicOffers";
 import {
   ArrowUpIcon,
   EnvelopeIcon,
@@ -11,9 +12,8 @@ import { Link } from "react-router";
 import { langLabels, useLang } from "../i18n/LanguageContext";
 import { useHaptics } from "../interactions/HapticContext";
 import { useTheme } from "../theme/ThemeContext";
-import { useCmsCollection, useCmsSingleton } from "../../cms/cmsContent";
-import type { CmsService, CmsSiteSettings } from "../../cms/types";
-import { toServiceViewModel } from "../../cms/adapters";
+import { useCmsSingleton } from "../../cms/cmsContent";
+import type { CmsSiteSettings } from "../../cms/types";
 
 const languages = ["fr", "en"] as const;
 const FOOTER_REVEAL_DELAY_MS = 650;
@@ -24,12 +24,6 @@ const FOOTER_REVEAL_INTENT_RESET_MS = 420;
 const SHADER_LONG_PRESS_MS = 320;
 const CAROLE_BEHANCE_URL = "https://www.behance.net/caroletonoukouen";
 const CAROLE_LINKEDIN_URL = "https://www.linkedin.com/in/caroletonoukouen/";
-
-type ServiceItem = {
-  slug: string;
-  title: string;
-  accent: string;
-};
 
 type SocialLink = {
   label: string;
@@ -437,13 +431,12 @@ function FooterShaderCanvas({
 }
 
 export default function Footer() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { lang, setLang } = useLang();
   const { enabled: hapticsEnabled, toggleEnabled: toggleHaptics } = useHaptics();
   const { resolvedTheme } = useTheme();
   const shouldReduceMotion = useReducedMotion();
   const { data: siteData } = useCmsSingleton<CmsSiteSettings | null>("siteSettings", null);
-  const { data: cmsServices, usingCms: usingCmsServices } = useCmsCollection<CmsService>("service", []);
   const year = new Date().getFullYear();
   const footerRef = useRef<HTMLElement>(null);
   const shaderSectionRef = useRef<HTMLElement>(null);
@@ -521,23 +514,10 @@ export default function Footer() {
     return flatLinks.concat([contactLink]);
   }, [siteData, t]);
 
-  const serviceLinks = useMemo(() => {
-    if (usingCmsServices) {
-      return cmsServices.map((service) => {
-        const view = toServiceViewModel(service, i18n.language);
-        return {
-          label: `${view.title} ${view.accent}`.trim(),
-          href: `/services/${view.slug}`,
-        };
-      });
-    }
-
-    const items = t("services.items", { returnObjects: true }) as ServiceItem[];
-    return items.map((item) => ({
-      label: `${item.title} ${item.accent}`.trim(),
-      href: `/services/${item.slug}`,
-    }));
-  }, [cmsServices, usingCmsServices, i18n.language, t]);
+  const serviceLinks = usePublicOffers().map(item => ({
+    label: `${item.title} ${item.accent}`.trim(),
+    href: `/services/${item.slug}`,
+  }));
 
   useEffect(() => {
     const getFooterRestY = () => {

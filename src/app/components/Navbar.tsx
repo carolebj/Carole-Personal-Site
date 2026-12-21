@@ -1,3 +1,4 @@
+import { usePublicOffers } from "../usePublicOffers";
 import { MediaImage } from "./MediaImage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigation } from "react-router";
@@ -21,20 +22,9 @@ import blogAbstractEditorial from "../../assets/blog/blog-abstract-editorial.svg
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { useDropdownSound } from "../interactions/HapticContext";
 import { useTheme, type ThemePreference } from "../theme/ThemeContext";
-import { toBlogPostViewModel, toServiceViewModel } from "../../cms/adapters";
+import { toBlogPostViewModel } from "../../cms/adapters";
 import { cmsImageUrl, useCmsCollection } from "../../cms/cmsContent";
-import { isPublishedPost, type CmsBlogPost, type CmsImage, type CmsService } from "../../cms/types";
-
-type ServicePreview = {
-  slug: string;
-  title: string;
-  accent: string;
-  description: string;
-  menuDescription: string;
-  metricValue: string;
-  metricLabel: string;
-  bullets: string[];
-};
+import { isPublishedPost, type CmsBlogPost, type CmsImage } from "../../cms/types";
 
 type MenuHighlight = {
   slug: string;
@@ -293,15 +283,9 @@ export default function Navbar() {
   const shouldReduceMotion = useReducedMotion();
   const location = useLocation();
   const { location: pendingLocation } = useNavigation();
-  const { data: cmsServices, usingCms: usingCmsServices } = useCmsCollection<CmsService>("service", []);
   const { data: cmsBlogPosts, usingCms: usingCmsBlogPosts } = useCmsCollection<CmsBlogPost>("blogPost", EMPTY_BLOG_POSTS);
   const locale = i18n.language;
-  const services = useMemo(() => {
-    if (usingCmsServices) {
-      return cmsServices.map((s) => toServiceViewModel(s, locale));
-    }
-    return t("services.items", { returnObjects: true }) as ServicePreview[];
-  }, [cmsServices, usingCmsServices, locale, t]);
+  const services = usePublicOffers();
   const legacyBlogPosts = useMemo(
     () => t("blog.posts", { returnObjects: true }) as MenuHighlight[],
     [t],

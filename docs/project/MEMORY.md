@@ -4,7 +4,7 @@
 
 This file is the project-level memory for the Carole Personal Site repo. Keep it short, current, and useful for future agents working on the site.
 
-Last reviewed: 2026-12-20
+Last reviewed: 2026-12-21
 
 ## Current Branch Workflow
 
@@ -248,9 +248,10 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
   - use the Figma-derived hero/about portraits and exported decorative arc
   - use local Liberation Serif Italic for manifesto accent text
   - keep hero and manifesto backgrounds visually continuous, with the about section on white
+  - Home, Navbar and Footer use `usePublicOffers` to present Editorial strategy, Communications and visibility, Content creation and Visual identity in that order. Keep the catalogue and estimator independent of this selection.
   - show service card color corners on hover only
   - the desktop Home service cards use delayed mouse intent, cancel expansion on scroll and let browser text wrap follow the animated grid. Desktop rows reserve the height needed at each card’s narrowest hover width to keep the next sections fixed. Touch and reduced-motion layouts keep their natural height.
-  - Parcours groups À propos, the portfolio index and the CV. Desktop disclosure menus share one hover indicator and use the existing opening and closing cues after Web Audio activation.
+  - Parcours groups a portrait link to À propos with illustrated links to the portfolio index and CV. Desktop disclosure menus share one hover indicator and use the existing opening and closing cues after Web Audio activation.
   - the desktop header collapses on downward scroll into a centered logo pill, returns on upward scroll or when the pill is clicked
   - Home recommendations use a silent carousel with timed rotation and a manual pause control on a black section, with a raised charcoal card, light angled cards spread to the viewport edges, and rounded arrow controls. Side cards lift on hover and slide to the center when selected. Rotation pauses while the strip is out of view, hovered or focused, and starts off with reduced motion. When at least one recommendation is available, up to four grain-blurred placeholders complete the public carousel to five cards. Published recommendations take priority.
   - blog article links use continuity/view transitions from list cards to article pages
