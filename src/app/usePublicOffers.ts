@@ -36,7 +36,7 @@ export function usePublicCatalogue() {
       }];
     });
   }, [data, usingCms, i18n.language, t]);
-  return { services, usingCms, loading, error, retry: () => setAttempt(n => n + 1) };
+  return { services, usingCms, loading, error: error !== null, retry: () => setAttempt(n => n + 1) };
 }
 
 export function usePublicOffers() {
