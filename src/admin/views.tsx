@@ -1,3 +1,4 @@
+import { WorkIconPicker } from "./WorkIconPicker";
 import { BlogTakeaways } from "./BlogTakeaways";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -46,6 +47,9 @@ export function docTitle(type: ContentType, doc: AnyDoc) {
 }
 
 function docSubtitle(type: ContentType, doc: AnyDoc) {
+  if (type.name === "workProject") {
+    return [doc.headline ? "À la une" : "Liste générale", doc.featured && "Accueil", readableValue(doc.discipline, "")].filter(Boolean).join(" · ");
+  }
   return type.subtitleField ? readableValue(getByPath(doc, type.subtitleField), "") : "";
 }
 
@@ -612,10 +616,17 @@ export function DocumentEditor({
                     }}
                   />
                 )}
-                <FieldRenderer field={field} value={draft[field.name]} issues={issues} publishLocales={type.publishLocales} onChange={(value) => {
+                {type.name === "workProject" && field.name === "icon" ? (
+                  <WorkIconPicker key={draft.id} value={draft.icon}
+                    context={[draft.title, draft.discipline].map(value => readableValue(value, "")).join(" ")}
+                    onChange={icon => {
+                      setDraft(current => ({ ...current, icon }));
+                      setSaveState("idle");
+                    }} />
+                ) : <FieldRenderer field={field} value={draft[field.name]} issues={issues} publishLocales={type.publishLocales} onChange={(value) => {
                   setDraft((current) => ({ ...current, [field.name]: value }));
                   setSaveState("idle");
-                }} />
+                }} />}
               </Fragment>
             ))}
           </div>

@@ -5,7 +5,8 @@ import { useTranslation } from "react-i18next";
 import { WorkCards } from "../components/WorkCards";
 import { PAGE_MAIN } from "../components/layout/publicPage";
 import { NotFoundView, useNotFoundSeo } from "../components/NotFoundPage";
-import { WORK_PATH, portfolioWork, type WorkCopy } from "../portfolioWork";
+import { useWork } from "../useWork";
+import { WORK_PATH } from "../portfolioWork";
 import { resolveBySlug } from "../routing/resolveBySlug";
 import { useSeoOverride } from "../seo/SeoOverrideContext";
 
@@ -15,19 +16,21 @@ const workPage = `${PAGE_MAIN} [--focus-ring:var(--text-accent)]`;
 
 export function WorkIndex() {
   const { t } = useTranslation();
+  const { projects, loading } = useWork();
   const title = t("nav.work");
   const description = t("work.intro");
+  const [first, ...rest] = title.split(" ");
   const meta = useMemo(() => ({ title: `${title} | Carole Tonoukouen`, description }), [title, description]);
   useSeoOverride(meta);
 
   return (
     <div className={workPage}>
       <div className="mx-auto max-w-[1120px]">
-        <header className="mb-8 border-b border-border-subtle pb-7 sm:mb-10 sm:pb-9">
-          <h1 className={titleClass}>{title}</h1>
+        <header className="mb-8 sm:mb-12">
+          <h1 className={titleClass}>{first} <em className="text-text-accent">{rest.join(" ")}</em></h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-text-secondary">{description}</p>
         </header>
-        <WorkCards projects={portfolioWork} />
+        {!loading && <WorkCards projects={projects} gallery />}
       </div>
     </div>
   );
@@ -36,8 +39,9 @@ export function WorkIndex() {
 export function WorkDetail() {
   const { slug } = useParams();
   const { t } = useTranslation();
-  const project = resolveBySlug(portfolioWork, slug);
-  const copy = project ? t(`work.projects.${project.slug}`, { returnObjects: true }) as WorkCopy : null;
+  const { projects, loading } = useWork();
+  const project = resolveBySlug(projects, slug);
+  const copy = project?.copy;
   const notFoundSeo = useNotFoundSeo();
   const title = copy?.title;
   const summary = copy?.summary;
@@ -47,6 +51,7 @@ export function WorkDetail() {
   );
   useSeoOverride(meta);
 
+  if (loading) return <div className={workPage} aria-busy="true" />;
   if (!project || !copy) return <NotFoundView />;
 
   const results = t("cv.results", { returnObjects: true }) as {
@@ -96,7 +101,7 @@ export function WorkDetail() {
                 ))}
               </section>
             ))}
-            {copy.actions && (
+            {!!copy.actions?.length && (
               <section>
                 <h2 className={headingClass}>{t("work.actions")}</h2>
                 <ul className="mt-3 list-disc space-y-2 pl-5 leading-7 text-text-secondary marker:text-text-accent">
@@ -105,13 +110,13 @@ export function WorkDetail() {
               </section>
             )}
           </div>
-          <aside className="self-start rounded-2xl border border-border-subtle bg-surface-panel p-5">
+          {/^https?:\/\//i.test(project.source) && <aside className="self-start rounded-2xl border border-border-subtle bg-surface-panel p-5">
             <h2 className="font-serif text-xl text-text-primary">{t("work.reference")}</h2>
             <a href={project.source} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-text-accent underline-offset-4 hover:underline">
-              {copy.sourceLabel}
+              {copy.sourceLabel || t("work.reference")}
               <ArrowUpRightIcon className="size-4 shrink-0" aria-hidden="true" />
             </a>
-          </aside>
+          </aside>}
         </div>
       </article>
     </div>
