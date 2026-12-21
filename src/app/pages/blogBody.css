@@ -1,0 +1,53 @@
+.blog-body{position:relative;min-width:0;overflow-wrap:anywhere}
+.blog-body h2{scroll-margin-top:7rem;margin-top:2.6rem}
+.blog-body blockquote{line-height:1.45;border-left:3px solid var(--text-accent);padding-left:1.25rem}
+.blog-link,.blog-menu a{color:var(--text-accent);text-decoration:underline;text-underline-offset:4px}
+.blog-menu{border-block:1px solid var(--border-subtle);padding:12px 0}
+.blog-menu summary{cursor:pointer}
+.blog-menu a{display:block;padding:6px 0}
+.blog-track{display:none}
+@media(min-width:1260px) and (min-height:600px){
+ article:has(.blog-live) .blog-menu{display:none}
+ .blog-live .blog-track{display:block;position:sticky;top:20vh;height:0;margin:0 0 0 -84px;width:50px;z-index:3}
+ .blog-track a{height:34px;display:flex;align-items:center;position:relative}
+ .blog-track a::before{content:"";width:18px;border-top:2px solid var(--text-secondary);opacity:.48}
+ .blog-track a:is(:hover,:focus-visible,[aria-current=location])::before{width:36px;border-color:var(--text-accent);opacity:1;border-width:3px}
+ .blog-track span{position:absolute;left:44px;width:255px;background:#502536;color:white;padding:10px 14px;border-radius:6px;font-size:14px;line-height:1.45;clip-path:inset(100%);pointer-events:none}
+ .blog-track a:is(:hover,:focus-visible) span{clip-path:none}
+}
+.blog-sheet{margin:20px 0;line-height:1.5;font-size:15px;color:#4d3932;background:white}
+.blog-sheet table{width:100%;border-collapse:collapse;table-layout:fixed}.blog-sheet td,.blog-sheet th{vertical-align:top;padding:12px 10px;text-align:left;overflow-wrap:anywhere}
+.blog-sheet th{background:#592b42;color:#fff}.blog-sheet tr:nth-child(odd) td{background:#f6ede9}.blog-sheet td:first-child{font-weight:600}
+.blog-sheet td:first-child,.blog-sheet th:first-child{width:24%}
+@media(max-width:760px){.blog-sheet :is(table,tbody,tr,td){display:block}.blog-sheet thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}.blog-sheet td:first-child{width:auto;background:#592b42!important;color:white}.blog-sheet td[data-label]:not(:first-child)::before{content:attr(data-label);display:block;font-weight:650;color:#713046;margin-bottom:5px}.blog-sheet tr{margin-bottom:15px;background:#f6ede9}}
+
+@media(max-width:480px){article header figcaption{font-size:13px;line-height:1.5}}
+.blog-track a{height:min(34px,5.5vh)}
+.blog-track a:hover span{pointer-events:auto}
+@media(min-width:1024px) and (max-height:880px){
+  article:has(.blog-body) aside:has(li:nth-child(4)){position:static}
+}
+.blog-gallery figure[hidden]{display:none}
+.blog-gallery img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:10px;background:#f6f1eb}
+.blog-gallery figcaption{margin-top:12px;font-size:14px;line-height:1.5}
+.gallery-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:8px}
+.gallery-controls button{display:grid;place-items:center;cursor:pointer;border-radius:50%;width:44px;height:44px;color:var(--text-accent)}
+.gallery-controls button:focus-visible{outline:2px solid currentColor}
+.gallery-controls button:hover{background:#a9426414}
+.gallery-controls svg{width:20px;height:20px}
+.gallery-controls [data-slide]{width:32px}
+.gallery-controls [data-slide]::after{content:"";width:8px;height:8px;border-radius:50%;border:1px solid currentColor}
+.gallery-controls [aria-current=true]::after{background:currentColor;transform:scale(1.4)}
+@media print{.blog-gallery figure[hidden]{display:block}.gallery-controls{display:none}}
+article header img[src$="/wegal-connect.png"]{object-position:50% 17%}
+article header img[src$="/meches-cameroun.jpg"]{object-position:65% 50%}
+article header img[src$="/distinction-2023.png"]{object-position:58% 50%}
+.blog-heading{container-type:inline-size}
+.blog-heading>*{min-width:0}
+article .blog-heading h1{font-size:clamp(30px,8.6cqi,50px);line-height:1.1;letter-spacing:-.022em;text-wrap:balance;overflow-wrap:anywhere}
+.blog-heading h1+p{text-wrap:pretty}
+.blog-heading+.grid{max-width:1040px;margin-inline:auto}
+@media(min-width:1024px){
+ .blog-heading{grid-template-columns:minmax(0,1.09fr) minmax(0,1fr);column-gap:clamp(32px,4vw,64px)}
+ article .blog-heading h1{font-size:clamp(36px,4.4cqi,50px)}
+}

@@ -1,3 +1,4 @@
+import { blogDates } from "./blogDates";
 import type {
   CmsAboutPage,
   CmsBlogPost,
@@ -114,20 +115,12 @@ export function toServiceViewModel(service: CmsService, locale: string) {
 }
 
 export function toBlogPostViewModel(post: CmsBlogPost, locale: string) {
-  const publishedDate = post.publishedAt
-    ? new Intl.DateTimeFormat(locale.startsWith("en") ? "en" : "fr", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      }).format(new Date(post.publishedAt))
-    : "";
-
   return {
     slug: post.slug,
     title: localized(post.title, locale),
     excerpt: localized(post.excerpt, locale),
     category: localized(post.category, locale),
-    date: publishedDate,
+    ...blogDates(post, locale),
     readingTime: localized(post.readingTime, locale),
     featured: post.featured,
     takeaways: post.takeaways?.map((item) => localized(item, locale)).filter(Boolean) ?? [],
