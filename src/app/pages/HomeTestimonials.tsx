@@ -29,7 +29,7 @@ const teaserProfiles = [
   { name: "Mina Adéola", portrait: "editorial" },
   { name: "Eliam Dossou", portrait: "programme" },
 ];
-const arrowClass = "recommendation-control relative inline-grid size-12 shrink-0 place-items-center rounded-full";
+const arrowClass = "recommendation-control relative inline-grid size-[min(3rem,25vw)] shrink-0 place-items-center rounded-full";
 
 function ControlRing({ children }: { children?: React.ReactNode }) {
   return (
@@ -55,7 +55,6 @@ export function HomeTestimonials() {
   const stripRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const [rotationPreference, setRotationPreference] = useState<boolean | null>(null);
-  const [isHovered, setIsHovered] = useState(false);
   const [hasFocus, setHasFocus] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [pageIsVisible, setPageIsVisible] = useState(() => typeof document === "undefined" || !document.hidden);
@@ -83,7 +82,7 @@ export function HomeTestimonials() {
 
   const count = recommendations.length;
   const autoRotation = rotationPreference ?? !reducedMotion;
-  const rotating = count > 1 && autoRotation && isVisible && pageIsVisible && !isHovered && !hasFocus;
+  const rotating = count > 1 && autoRotation && isVisible && pageIsVisible && !hasFocus;
 
   useEffect(() => {
     const strip = stripRef.current;
@@ -161,8 +160,6 @@ export function HomeTestimonials() {
 
         <div
           ref={stripRef}
-          onPointerEnter={(event) => { if (event.pointerType === "mouse") setIsHovered(true); }}
-          onPointerLeave={() => setIsHovered(false)}
           onFocusCapture={() => setHasFocus(true)}
           onBlurCapture={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) setHasFocus(false);
