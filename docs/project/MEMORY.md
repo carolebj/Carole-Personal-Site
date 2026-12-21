@@ -157,9 +157,9 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
 - Design source: Figma file `bHEzxP453lgz2LGEqWnOZl`, node `1:3`.
 - The visual direction is warm editorial minimalism: cream surface, plum/rose accents, peach/terracotta support colors, large Newsreader headlines, compact Inter navigation and labels.
 - Current page structure:
-  - bilingual editorial hero linking to Services. Three selected work cards follow Services and lead to the portfolio index at `/realisations` or individual project pages at `/realisations/:slug`. The index and home preview share one catalog with bilingual copy in the locale files.
+  - bilingual editorial hero linking to Services. CMS-selected work cards follow Services and lead to the portfolio index at `/realisations` or individual project pages at `/realisations/:slug`. The workProject collection feeds the index, detail pages and home selection. Dashboard order is preserved within each group. headline promotes a project on the index, featured independently selects it for Home. Tone, icon and brick motif belong to the project. Locales seed the seven original projects and supply offline defaults. Before rollout the control center must initialise the collection once with CMS_ONLY=workProject npm run cms:seed and verify both working and published copies. An empty published collection is intentionally empty. The About narrative and CV metrics remain separate.
   - manifesto
-  - about/presentation, with the journey, bilingual work and selected work grouped in a tinted full-width band before the project contact CTA
+  - about/presentation, with a bilingual editorial band before the contact CTA. Local aboutEditorial copy connects the published English studies story to Urban FM, Women’It, Wegal Space, AfriCitizen and two project links (Fellowship and Forum).
   - services bento grid
   - service detail routes at `/services/:slug`
   - design brief wizard at `/services/brief-design` for graphisme / logo / visual identity intake
