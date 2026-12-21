@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadI18nPair, loadDataModule } from "../scripts/lib/load-i18n.mjs";
+import { i18nCollections, i18nOrphanDepublishTypes } from "../scripts/lib/cms-default-content.mjs";
 import { buildCvSections, readCv } from "../src/cms/cvSections.ts";
 
 const {fr,en} = loadI18nPair();
@@ -32,4 +33,9 @@ test("Un retrait ne réintroduit pas la fiche locale et les résultats suivent l
   assert.equal(cv.experiences[0].title,"Chargée de communication des services web");
   assert.equal(cv.results[0].id,cv.experiences[0].id);
   assert.equal(cv.experiences.length,1);
+});
+
+test("La synchronisation ne republie ni ne retire les entrées CV archivées", () => {
+  assert.equal("cvEntry" in i18nCollections, false);
+  assert.equal(i18nOrphanDepublishTypes.has("cvEntry"), false);
 });

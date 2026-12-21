@@ -21,7 +21,6 @@ import {
   buildBlogPosts,
   buildBooks,
   buildCommunities,
-  buildCvEntries,
   buildCvPageContent,
   buildHomePageContent,
   buildReferences,
@@ -56,7 +55,7 @@ if (!email || !password) {
 const sb = createClient(url, key);
 
 // --- connexion ---------------------------------------------------------------
-console.log(`\n🔐  Connexion en tant que ${email}…`);
+console.log("\n🔐  Connexion au tableau de bord…");
 const { error: authError } = await sb.auth.signInWithPassword({ email, password });
 if (authError) {
   console.error("❌  Échec de connexion :", authError.message);
@@ -211,21 +210,21 @@ async function hydrateCarnetImages(data) {
 const { fr, en } = loadI18nPair();
 const { buildWorkDocuments } = loadDataModule(join(__dirname, "../src/app/portfolioWork.ts"));
 const { buildCvSections } = loadDataModule(join(__dirname, "../src/cms/cvSections.ts"));
-const seed = {
-  cvSection: buildCvSections(fr.cv, en.cv),
-  workProject: buildWorkDocuments(fr.work.projects, en.work.projects),
-  homePage: buildHomePageContent(),
-  aboutPage: buildAboutPageContent(),
-  cvPage: buildCvPageContent(),
-  siteSettings: buildSiteSettingsContent(),
-  service: buildServices(),
-  blogPost: buildBlogPosts(),
-  testimonial: buildTestimonials(),
-  resource: buildResources(),
-  community: buildCommunities(),
-  book: buildBooks(),
-  reference: buildReferences(),
-  cvEntry: buildCvEntries(),
+// A scoped initialization must not evaluate unrelated or archived collections.
+const builders = {
+  cvSection: () => buildCvSections(fr.cv, en.cv),
+  workProject: () => buildWorkDocuments(fr.work.projects, en.work.projects),
+  homePage: buildHomePageContent,
+  aboutPage: buildAboutPageContent,
+  cvPage: buildCvPageContent,
+  siteSettings: buildSiteSettingsContent,
+  service: buildServices,
+  blogPost: buildBlogPosts,
+  testimonial: buildTestimonials,
+  resource: buildResources,
+  community: buildCommunities,
+  book: buildBooks,
+  reference: buildReferences,
 };
 
 
@@ -235,6 +234,11 @@ const singletons = ["homePage", "aboutPage", "cvPage", "siteSettings"];
 if (process.env.CMS_ONLY && !["workProject", "cvSection"].includes(process.env.CMS_ONLY)) {
   throw new Error("CMS_ONLY non reconnu");
 }
+const seed = Object.fromEntries(
+  Object.entries(builders)
+    .filter(([type]) => !process.env.CMS_ONLY || type === process.env.CMS_ONLY)
+    .map(([type, build]) => [type, build()]),
+);
 if (!process.env.CMS_ONLY) {
   console.log("\n🖼️  Préparation des visuels carnet…");
   await hydrateCarnetImages(seed);
@@ -243,7 +247,6 @@ if (!process.env.CMS_ONLY) {
 console.log("\n📥  Initialisation additive (les contenus existants sont préservés)…\n");
 
 for (const [type, value] of Object.entries(seed)) {
-  if (process.env.CMS_ONLY && process.env.CMS_ONLY !== type) continue;
   process.stdout.write(`  ${type.padEnd(16)} `);
   try {
     if (singletons.includes(type)) {
