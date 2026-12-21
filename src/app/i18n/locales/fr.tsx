@@ -190,6 +190,9 @@ const fr = {
     openService: "Ouvrir le service",
     ourServices: "Nos services",
     allServices: "Voir tous les services",
+    findService: "Trouver mon service",
+    serviceHelp: "Vous hésitez entre plusieurs services ?",
+    serviceHelpAction: "Trouvez celui qui correspond à votre besoin",
     serviceCategoryStrategy: "Stratégie & cadrage",
     serviceCategoryContent: "Contenus & activation",
     serviceCategoryBrand: "Marque & design",
@@ -218,7 +221,7 @@ const fr = {
     description:
       "Je coordonne vos contenus, vos campagnes et vos actions de visibilité, en français comme en anglais, pour que votre marque parle d’une seule voix.",
     primaryCta: "Discutons-en",
-    secondaryCta: "Mes services",
+    secondaryCta: "Découvrir mes services",
     badgeTop: "Carole Tonoukouen",
     badgeBottom: "Faiseuse de waouh",
     wowHint: "Clique longuement pour déclencher le waouh.",
@@ -247,6 +250,8 @@ const fr = {
   },
 
   services: {
+    openService: "Voir l'accompagnement",
+    serviceMap: "Carte des offres",
     visibility: {
       title: "Communication",
       accent: "et visibilité",

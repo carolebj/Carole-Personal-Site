@@ -162,8 +162,17 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
   - manifesto
   - about/presentation, with a bilingual editorial band before the contact CTA. Local aboutEditorial copy connects the published English studies story to Urban FM, Women’It, Wegal Space, AfriCitizen and two project links (Fellowship and Forum).
   - services bento grid
-  - service detail routes at `/services/:slug`
-  - design brief wizard at `/services/brief-design` for graphisme / logo / visual identity intake
+  - Four CMS-backed offers at `/services` and `/services/:slug`. The orientation
+    at `/services/orientation` carries the visitor's choices into one quote request
+    at `/services/:slug/devis` (or `/services/orientation/devis` if undecided).
+    The guided or free-form brief is optional. No pricing step or calculator link.
+  - `/api/client-brief` saves `quote-v1` in `brief_submissions` before notifying
+    Carole. Review in **Devis et briefs** alongside older submissions. Preserve
+    idempotency on retry, use private signed images and verify email before sending
+    an optional client copy. Preview and production share data: test writes and
+    mail in isolation unless a live test is explicitly approved.
+  - The old `/services/brief-design` and `/services/:slug/brief-client` links
+    open the matching enquiry rather than a separate submission flow.
   - testimonials
   - contact/get-in-touch form section
   - `/cv` ties metrics to individual roles and campaigns, with separate recognition, volunteer work and qualifications. Keep Facebook views separate from LinkedIn impressions. After CV edits, regenerate the static FR/EN downloads with `node scripts/export-cv.mjs 5186` against local Vite (replace port as needed) and check A4 pagination. Exclude private references.
@@ -249,7 +258,7 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
   - use the Figma-derived hero/about portraits and exported decorative arc
   - use local Liberation Serif Italic for manifesto accent text
   - keep hero and manifesto backgrounds visually continuous, with the about section on white
-  - Home, Navbar and Footer use `usePublicOffers` to present Editorial strategy, Communications and visibility, Content creation and Visual identity in that order. Keep the catalogue and estimator independent of this selection.
+  - Home, Navbar and Footer use `usePublicOffers` to present Editorial strategy, Communications and visibility, Content creation and Visual identity in that order. The catalogue follows the same selection. Do not derive offers from pricing rules.
   - show service card color corners on hover only
   - the desktop Home service cards use delayed mouse intent, cancel expansion on scroll and let browser text wrap follow the animated grid. Desktop rows reserve the height needed at each card’s narrowest hover width to keep the next sections fixed. Touch and reduced-motion layouts keep their natural height.
   - Parcours groups a portrait link to À propos with illustrated links to the portfolio index and CV. Desktop disclosure menus share one hover indicator and use the existing opening and closing cues after Web Audio activation.

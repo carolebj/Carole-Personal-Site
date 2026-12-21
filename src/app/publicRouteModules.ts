@@ -6,7 +6,6 @@ export const loadToolsInspirationsPage = () => import("./pages/ToolsInspirations
 export const loadReadingsReferencesPage = () => import("./pages/ReadingsReferences");
 export const loadCvPage = () => import("./pages/Cv");
 export const loadContactPage = () => import("./pages/Contact");
-export const loadDesignBriefPage = () => import("./pages/DesignBrief");
 export const loadServiceDetailPage = () => import("./pages/ServiceDetail");
 export const loadNotFoundPage = () => import("./components/NotFoundPage");
 

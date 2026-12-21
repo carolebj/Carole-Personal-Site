@@ -9,6 +9,7 @@ type ContactFormVariant = "embedded" | "page";
 
 type ContactFormProps = {
   variant?: ContactFormVariant;
+  initialSubject?: string;
   className?: string;
   showTitle?: boolean;
   /** Extra attributes for panel transitions (`data-page-id`, `data-open`, etc.). */
@@ -32,6 +33,7 @@ function fieldErrorId(formId: string, name: FieldName) {
 }
 
 export function ContactForm({
+  initialSubject = "",
   variant = "embedded",
   className = "",
   showTitle = false,
@@ -170,6 +172,7 @@ export function ContactForm({
         <input
           id={`${formId}-subject`}
           name="subject"
+          defaultValue={initialSubject}
           autoComplete="off"
           onInput={() => clearError("subject")}
           className={fieldClass("subject", isPage ? "h-12 px-4" : "h-12 w-full px-4 text-base font-normal")}

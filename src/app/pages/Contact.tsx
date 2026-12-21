@@ -2,6 +2,8 @@ import { CalendarDaysIcon, PaperAirplaneIcon } from "@heroicons/react/24/outline
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
+import { normalizeSlug, SERVICE_SLUG_ALIASES } from "../routing/resolveBySlug";
+import { usePublicOffers } from "../usePublicOffers";
 import { ContactForm } from "../components/ContactForm";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { PAGE_MAIN_SPACIOUS, PAGE_SCROLL_MARGIN } from "../components/layout/publicPage";
@@ -13,6 +15,8 @@ const CalMeetingEmbed = lazy(() => import("../components/CalMeetingEmbed"));
 export default function Contact() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const slug = normalizeSlug(searchParams.get("service") ?? undefined, SERVICE_SLUG_ALIASES);
+  const initialSubject = usePublicOffers().find(item => item.slug === slug)?.name;
   const contentPanelRef = useRef<HTMLDivElement>(null);
   const scrollAfterModeChangeRef = useRef(false);
   const mode: ContactMode = searchParams.get("mode") === "form" ? "form" : "meeting";
@@ -35,7 +39,10 @@ export default function Contact() {
 
   const selectMode = (nextMode: ContactMode) => {
     scrollAfterModeChangeRef.current = true;
-    setSearchParams(nextMode === "form" ? { mode: "form" } : {}, { preventScrollReset: true });
+    const next = new URLSearchParams(searchParams);
+    if (nextMode === "form") next.set("mode", "form");
+    else next.delete("mode");
+    setSearchParams(next, { preventScrollReset: true });
   };
 
   useEffect(() => {
@@ -117,6 +124,7 @@ export default function Contact() {
             data-page={mode === "form" ? "1" : "2"}
           >
               <ContactForm
+                initialSubject={initialSubject}
                 variant="page"
                 showTitle
                 className="t-page t-panel-slide mx-auto grid max-w-[780px] gap-5 py-4 sm:py-8"
