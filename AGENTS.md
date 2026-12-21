@@ -34,3 +34,14 @@ développeurs. Les documents de guidage vivent dans **`docs/`**.
   le succès de `npm run cms:verify`.
 - Mettre à jour `docs/project/MEMORY.md` à chaque changement majeur (produit,
   design, architecture, commandes, données).
+
+## Autonomie éditoriale et publication
+
+- Pour toute création ou évolution publique, prévoir dès la conception son
+  pilotage depuis le dashboard. Suivre la [checklist CMS](docs/GUIDELINE.md#autonomie-éditoriale).
+  Vérifier le cycle complet sur le dashboard et le rendu public. Signaler les écarts.
+- Si un accès manque, suivre [Accès temporaires](docs/GUIDELINE.md#accès-temporaires).
+  Le profil Carole dans Dia nécessite une autorisation explicite pour la tâche.
+- Préparer et vérifier les commits localement. Transmettre au centre de contrôle
+  les SHA, les tests, les limites et les prérequis. Il assure les pushs sur
+  `dev` et `main`, les publications et la vérification des environnements.

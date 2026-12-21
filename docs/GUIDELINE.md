@@ -313,3 +313,50 @@ Follow the existing codebase before introducing new patterns.
 - If changing copy that is also managed from the dashboard, update the seed script and Supabase — not just i18n
 - If changing visual direction, prefer token or shared-style updates over scattered literal values
 - **Always update `project/MEMORY.md`** when there is a major product, CMS, data model, or architecture change
+
+## Autonomie éditoriale
+
+Chaque nouvelle section, carte ou variante doit pouvoir évoluer depuis le CMS
+personnalisé. Avant de coder, décrire ce que Carole pourra changer seule et
+quelles pages consommeront ces données. Utiliser les champs du dashboard pour
+les décisions éditoriales et des options délimitées pour protéger la mise en page.
+
+- **Contenu** — prévoir les textes FR/EN, liens, médias et textes alternatifs,
+  icônes, motifs, couleurs, visibilité, ordre, groupes et sélections par emplacement.
+  Distinguer la mise à la une du choix des cartes d’accueil. Éviter les choix
+  implicites par index. Un déplacement doit conserver les réglages de la fiche.
+- **Édition** — tester création, lecture, modification, duplication si utile,
+  ajout et retrait d’éléments, classement, suppression et restauration. Expliquer
+  les conséquences sur les liens, les autres pages et les traductions. Documenter
+  les opérations inapplicables aux pages uniques et les exceptions techniques.
+- **Icônes** — proposer une bibliothèque visuelle cohérente, des libellés courants,
+  une recherche par nom et usage, un aperçu et une valeur de repli. Évaluer une
+  suggestion locale d’après le titre et le domaine, toujours modifiable et sans
+  écraser le choix manuel. Avant un service externe, évaluer confidentialité des
+  brouillons, licence, disponibilité et coût. Prévoir le fonctionnement hors ligne.
+- **Recette** — vérifier au clavier et sur mobile les états vide, unique, nombreux,
+  les titres longs et les deux thèmes. Enregistrer un brouillon et vérifier dans
+  un autre onglet que la version publique reste inchangée. Publier dans un
+  environnement de test autorisé, contrôler le rendu, dépublier puis restaurer.
+  Vérifier les routes directes, l’ordre et les autres emplacements concernés.
+- **Déploiement** — vérifier la reprise additive des contenus avant la bascule.
+  Une collection publiée vide ne doit pas réafficher du contenu retiré.
+  Exécuter `npm run cms:verify` et consigner séparément les résultats locaux,
+  connectés et déployés. Décrire tout champ encore figé et tout test bloqué.
+
+## Accès temporaires
+
+1. Identifier le projet Carole, l’environnement, le compte, les droits minimaux
+   et l’opération autorisée. Vérifier les outils disponibles pour Supabase,
+   Vercel ou Cloudflare et confirmer la cible par une lecture sans modification.
+2. Si le connecteur manque de droits, demander une connexion ou une autorisation
+   temporaire limitée à ce projet et à cette tâche, si le fournisseur le permet.
+   Un MCP configuré ne garantit ni l’accès au bon espace ni une session valide.
+3. À défaut, demander à Steven l’autorisation d’utiliser le profil **Carole** dans
+   **Dia** en précisant le service et l’action. Attendre son accord. Lui laisser
+   l’authentification et le second facteur. Ne jamais recopier les cookies,
+   jetons ou secrets dans le chat, Git, les captures ou les notes de transfert.
+4. Un accès technique ne vaut pas autorisation de publier. Garder les écritures
+   dans le périmètre convenu. Fermer les sessions temporaires ouvertes pour la
+   tâche, révoquer les accès temporaires créés pour elle ou signaler au titulaire
+   la révocation restante. Préserver les connexions personnelles existantes.
