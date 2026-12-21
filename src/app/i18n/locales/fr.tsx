@@ -247,6 +247,16 @@ const fr = {
   },
 
   services: {
+    visibility: {
+      title: "Communication",
+      accent: "et visibilité",
+      description: "Je coordonne vos campagnes et vos prises de parole, des réseaux sociaux aux événements, pour faire connaître vos projets.",
+    },
+    identity: {
+      title: "Identité",
+      accent: "visuelle",
+      description: "Je conçois votre logo, votre palette et votre charte graphique, puis je les décline sur vos supports imprimés et numériques.",
+    },
     titleAccent: "Mes",
     titleRest: "Services",
     subtitle:

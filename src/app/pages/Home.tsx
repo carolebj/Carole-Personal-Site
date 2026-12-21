@@ -1,5 +1,6 @@
+import { usePublicOffers } from "../usePublicOffers";
 import { MediaImage } from "../components/MediaImage";
-import { ArrowRightIcon, EnvelopeIcon, PlayIcon } from "@heroicons/react/24/outline";
+import { ArrowRightIcon, EnvelopeIcon, PaintBrushIcon, PlayIcon } from "@heroicons/react/24/outline";
 import { ContactForm } from "../components/ContactForm";
 import { EditorialAsteriskIcon } from "../components/icons/EditorialAsteriskIcon";
 import { SectionEyebrow } from "../components/SectionEyebrow";
@@ -16,9 +17,8 @@ import {
 } from "react";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
-import { toServiceViewModel } from "../../cms/adapters";
-import { useCmsCollection, useCmsSingleton } from "../../cms/cmsContent";
-import { localized, type CmsHomePage, type CmsService } from "../../cms/types";
+import { useCmsSingleton } from "../../cms/cmsContent";
+import { localized, type CmsHomePage } from "../../cms/types";
 import { useHaptics } from "../interactions/HapticContext";
 import { bodyToParagraphs } from "./BlogArticleContent";
 import heroPortraitDark from "../../assets/carole-home-portrait-dark.webp";
@@ -187,7 +187,7 @@ const SERVICE_BENTO_HOVER_SPANS: Record<number, number[]> = {
 };
 const SERVICE_BENTO_ROWS = [
   [0, 1],
-  [2, 3, 4],
+  [2, 3],
 ] as const;
 const SERVICE_BENTO_DESKTOP_BREAKPOINT = 1024;
 const SERVICE_HOVER_DELAY_MS = 150;
@@ -445,7 +445,9 @@ function ServiceBentoCardContent({ service, index }: { service: Service; index: 
     <>
       <div className={`absolute right-0 top-0 size-28 -translate-y-24 translate-x-24 rounded-bl-full ${accent.corner} opacity-0 transition duration-500 ease-out group-hover:-translate-y-9 group-hover:translate-x-9 group-hover:opacity-100`} />
       <span className={`relative flex size-11 items-center justify-center rounded-full ${accent.icon}`}>
-        <InlineIcon src={icon} className={`size-5 ${accent.glyph}`} />
+        {service.slug === "identite-visuelle" || service.slug === "visual-identity"
+          ? <PaintBrushIcon aria-hidden="true" className={`size-5 ${accent.glyph}`} />
+          : <InlineIcon src={icon} className={`size-5 ${accent.glyph}`} />}
       </span>
       <h3 className="relative mt-6 font-serif text-[24px] leading-7 text-text-primary dark:text-text-primary">
         {service.title}
@@ -985,7 +987,6 @@ export default function Home() {
   const locale = i18n.language;
   const reduceMotion = useReducedMotion() ?? false;
   const { data: cmsHome, usingCms: usingCmsHome } = useCmsSingleton<CmsHomePage | null>("homePage", null);
-  const { data: cmsServices, usingCms: usingCmsServices } = useCmsCollection<CmsService>("service", []);
   const usingCms = usingCmsHome;
 
   const heroData = cmsHome?.hero;
@@ -1043,12 +1044,7 @@ export default function Home() {
       ? localized(contactSectionData?.meetingLink, locale)
       : t("contactSection.meetingLink");
 
-  const services = useMemo(() => {
-    if (usingCmsServices) {
-      return cmsServices.map((s) => toServiceViewModel(s, locale));
-    }
-    return t("services.items", { returnObjects: true }) as Service[];
-  }, [cmsServices, usingCmsServices, locale, t]);
+  const services = usePublicOffers();
 
   const traits = t("about.traits", { returnObjects: true }) as Trait[];
 
