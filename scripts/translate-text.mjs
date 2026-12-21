@@ -1,3 +1,4 @@
+import { validPoints } from "../cloudflare/translate-worker/src/takeaways.js";
 const OPENAI_ENDPOINT = "https://api.openai.com/v1/responses";
 
 const extractOutputText = (payload) => {
@@ -103,4 +104,20 @@ async function translateWithCloudflareWorker({ text, format }) {
   }
 
   return payload.translation;
+}
+
+export async function requestTakeaways(text) {
+  const url = process.env.CLOUDFLARE_TRANSLATE_WORKER_URL;
+  const token = process.env.TRANSLATE_WORKER_TOKEN;
+  if (!url || !token) throw new Error("Worker non configuré.");
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ task: "blogTakeaways", article: text }),
+    signal: AbortSignal.timeout(40000),
+  });
+  if (!response.ok) throw new Error("Résumé indisponible.");
+  const { points } = await response.json();
+  if (!validPoints(points)) throw new Error("Résumé invalide.");
+  return points;
 }

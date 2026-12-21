@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { BlogTakeaways } from "./BlogTakeaways";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowDownIcon,
   ArrowLeftIcon,
@@ -600,10 +601,22 @@ export function DocumentEditor({
           </div>
           <div className="mt-7 flex flex-col gap-6">
             {type.fields.map((field) => (
-              <FieldRenderer key={field.name} field={field} value={draft[field.name]} issues={issues} publishLocales={type.publishLocales} onChange={(value) => {
-                setDraft((current) => ({ ...current, [field.name]: value }));
-                setSaveState("idle");
-              }} />
+              <Fragment key={field.name}>
+                {type.name === "blogPost" && field.name === "takeaways" && (
+                  <BlogTakeaways key={draft.id}
+                    body={(draft.body as { fr?: string } | null)?.fr ?? ""}
+                    points={Array.isArray(draft.takeaways) ? draft.takeaways : []}
+                    change={takeaways => {
+                      setDraft(current => ({ ...current, takeaways }));
+                      setSaveState("idle");
+                    }}
+                  />
+                )}
+                <FieldRenderer field={field} value={draft[field.name]} issues={issues} publishLocales={type.publishLocales} onChange={(value) => {
+                  setDraft((current) => ({ ...current, [field.name]: value }));
+                  setSaveState("idle");
+                }} />
+              </Fragment>
             ))}
           </div>
         </>

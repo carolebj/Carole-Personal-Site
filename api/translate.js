@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { translateToEnglish } from "../scripts/translate-text.mjs";
+import { translateToEnglish, requestTakeaways } from "../scripts/translate-text.mjs";
 
 // Endpoint de traduction protégé.
 // Avant d'appeler le service de traduction (Worker Cloudflare / OpenAI), on exige
@@ -67,6 +67,19 @@ export default async function handler(request, response) {
 
     const body = typeof request.body === "string" ? JSON.parse(request.body) : request.body;
     const text = typeof body?.text === "string" ? body.text.trim() : "";
+
+    if (body?.task === "blogTakeaways") {
+      response.setHeader("Cache-Control", "no-store");
+      if (!text || text.length > 40000) {
+        return response.status(400).json({ error: "Longueur de l’article invalide." });
+      }
+      try {
+        const points = await requestTakeaways(text);
+        return response.status(200).json({ points });
+      } catch {
+        return response.status(502).json({ error: "Résumé indisponible." });
+      }
+    }
 
     if (!text) {
       response.status(400).json({ error: "Aucun texte français à traduire." });
