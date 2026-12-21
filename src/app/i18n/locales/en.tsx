@@ -158,6 +158,9 @@ const en = {
   },
 
   nav: {
+    aboutHint: "My background and how I work",
+    workHint: "Campaigns, events and graphic design",
+    cvHint: "Experience, education and awards",
     profile: "About & work",
     work: "Selected work",
     home: "Home",

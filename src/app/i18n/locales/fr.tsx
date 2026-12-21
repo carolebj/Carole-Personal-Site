@@ -158,6 +158,9 @@ const fr = {
   },
 
   nav: {
+    aboutHint: "Mon parcours et ma façon de travailler",
+    workHint: "Campagnes, événements et création graphique",
+    cvHint: "Expériences, formations et distinctions",
     profile: "Parcours",
     work: "Travaux sélectionnés",
     home: "Accueil",
