@@ -66,7 +66,8 @@ Sanity Studio has been **replaced** by a fully custom admin dashboard backed by 
 ### Content Types
 Singletons (one doc per type): `homePage`, `aboutPage`, `cvPage`, `siteSettings`.
 `homePage` groups: `hero`, `manifesto`, `about`, plus home section headings `servicesSection`, `testimonialsSection`, `contactSection` (titles/subtitles editable in dashboard; i18n fallback when CMS off or field empty).
-Collections (multiple docs): `service`, `blogPost`, `testimonial`, `cvEntry`.
+Collections (multiple docs): `service`, `blogPost`, `testimonial`, `cvSection` (published CV), `cvEntry` (legacy archive).
+The CV reads cvPage and cvSection. Downloads format the same rendered snapshot with pdf-lib. Before rollout follow docs/workflows/AGENT_DEV.md for the one-time seed and header review. Never merge legacy cvEntry records into the public model.
 Blog : le champ texte bilingue accepte des blocs séparés par une ligne vide (intertitres ##, citations >, liens, images, carrousels :::galerie avec séparateur --- et tableaux à barres verticales). BlogBody assure le rendu partagé. Les couvertures distinguent texte alternatif, légende localisée et crédit source/licence. Le sélecteur Commons propose le sujet recherché comme légende modifiable et conserve une URL externe. Vérifier les droits sur la fiche avant diffusion. Le résumé FR facultatif passe par /api/translate et le Worker (tâche blogTakeaways). Les propositions ne sont ajoutées au brouillon que sur sélection.
 
 Les champs facultatifs originDate et revisionDate distinguent l’origine éditoriale de la dernière révision. publishedAt reste la date de publication et sert de repli sans origine.

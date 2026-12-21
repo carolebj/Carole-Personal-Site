@@ -1,3 +1,4 @@
+import { demoCv, saveDemoCv } from "../cms/demoCv";
 import { demoPortfolio, saveDemoPortfolio } from "../cms/demoPortfolio";
 import { seedContent } from "./mockData";
 import { getSupabase } from "../lib/supabase";
@@ -337,6 +338,13 @@ export async function persistDoc(type: string, doc: AnyDoc): Promise<AnyDoc> {
   return rowToDoc(data as WorkingRow);
 }
 
+function updateCvSnapshot(type: string, id: string, doc?: AnyDoc) {
+  if (type === "cvPage") saveDemoCv(type, doc ?? null);
+  if (type !== "cvSection") return;
+  const rows = (demoCv(type) ?? seedContent.cvSection).filter(row => row.id !== id);
+  saveDemoCv(type, (doc ? [...rows, doc] : rows).sort((a,b) => (a.position ?? 0) - (b.position ?? 0)));
+}
+
 function updateWorkSnapshot(id: string, published?: AnyDoc) {
   const rows = (demoPortfolio() ?? seedContent.workProject).filter(row => row.id !== id);
   saveDemoPortfolio((published ? [...rows, published] : rows).sort((a, b) => a.position - b.position));
@@ -351,6 +359,7 @@ export async function publishDoc(type: string, docId: string): Promise<AnyDoc> {
     if (!doc) throw new Error("Document introuvable.");
     const published = markPublished(doc);
     updateDemo(type, published);
+    updateCvSnapshot(type, docId, published);
     if (type === "workProject") updateWorkSnapshot(docId, published);
     clearCmsCache(type);
     return published;
@@ -370,6 +379,7 @@ export async function unpublishDoc(type: string, docId: string): Promise<AnyDoc>
     if (!doc) throw new Error("Document introuvable.");
     const draft = markUnpublished(doc);
     updateDemo(type, draft);
+    updateCvSnapshot(type, docId);
     if (type === "workProject") updateWorkSnapshot(docId);
     clearCmsCache(type);
     return draft;
@@ -389,6 +399,7 @@ export async function trashDoc(type: string, docId: string): Promise<AnyDoc> {
     if (!doc) throw new Error("Document introuvable.");
     const trashed = markTrashed(doc);
     updateDemo(type, trashed);
+    updateCvSnapshot(type, docId);
     if (type === "workProject") updateWorkSnapshot(docId);
     clearCmsCache(type);
     return trashed;
@@ -441,6 +452,13 @@ export async function reorderDocs(type: string, docs: AnyDoc[]): Promise<AnyDoc[
   if (!sb) {
     const store = loadDemoContent();
     store[type] = ordered;
+    if (type === "cvSection") {
+      const rows = demoCv(type) ?? seedContent.cvSection;
+      saveDemoCv(type, ordered.flatMap(doc => {
+        const row = rows.find(item => item.id === doc.id);
+        return row ? [{ ...row, position: doc.position }] : [];
+      }));
+    }
     if (type === "workProject") {
       const rows = demoPortfolio() ?? seedContent.workProject;
       saveDemoPortfolio(ordered.flatMap(doc => {

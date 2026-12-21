@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { WorkCards } from "../components/WorkCards";
 import { PAGE_MAIN } from "../components/layout/publicPage";
 import { NotFoundView, useNotFoundSeo } from "../components/NotFoundPage";
+import { useCvSections } from "../../cms/useCvSections";
 import { useWork } from "../useWork";
 import { WORK_PATH } from "../portfolioWork";
 import { resolveBySlug } from "../routing/resolveBySlug";
@@ -38,8 +39,9 @@ export function WorkIndex() {
 
 export function WorkDetail() {
   const { slug } = useParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { projects, loading } = useWork();
+  const { results } = useCvSections(i18n.language.startsWith("en") ? "en" : "fr");
   const project = resolveBySlug(projects, slug);
   const copy = project?.copy;
   const notFoundSeo = useNotFoundSeo();
@@ -54,10 +56,6 @@ export function WorkDetail() {
   if (loading) return <div className={workPage} aria-busy="true" />;
   if (!project || !copy) return <NotFoundView />;
 
-  const results = t("cv.results", { returnObjects: true }) as {
-    workSlug?: string;
-    metrics: [string, string][];
-  }[];
   const campaign = results.find(result => result.workSlug === project.slug);
 
   return (

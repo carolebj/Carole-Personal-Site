@@ -167,3 +167,30 @@ Si l'affichage semble ancien : **Cmd+Shift+R** sur l'onglet ouvert.
 
 - Ne **jamais** committer `.env.local` ni copier les mots de passe dans `../project/MEMORY.md`, `../GUIDELINE.md` ou les messages utilisateur.
 - Les clés `VITE_*` sont publiques côté client ; la protection repose sur les RLS Supabase.
+
+## Mise en service du CV bilingue
+
+Le centre de contrôle vérifie la cible Supabase et les droits avant toute écriture.
+Conserver les brouillons existants et exporter les données avant la première reprise.
+Comparer les nouvelles publications éventuelles aux données de départ. Ne pas
+appliquer de synchronisation globale pour cette opération.
+
+1. Dans **En-tête CV** (`cvPage`), vérifier les coordonnées et reprendre les deux
+   introductions de `cv.summary` dans les locales FR et EN, en préservant les
+   autres champs. Publier cette fiche dans le cadre du déploiement autorisé.
+2. Initialiser une seule fois la nouvelle collection avant de servir la nouvelle
+   page avec `CMS_ONLY=cvSection npm run cms:seed`. Cette commande ajoute et
+   publie les fiches absentes. Ne pas la relancer pour éditer le contenu.
+   Vérifier les tables de travail et les instantanés publics, notamment après
+   une interruption. Les 23 fiches initiales comprennent 8 expériences,
+   5 formations, 2 langues, 3 groupes de compétences, 1 distinction et
+   4 engagements. Les anciennes fiches cvEntry restent archivées.
+3. Exécuter `npm run cms:verify -- --no-open` puis vérifier /cv connecté.
+   Contrôler les deux langues et les deux téléchargements. Les anciennes URL
+   PDF passent par une redirection Vercel vers /cv?pdf=fr ou /cv?pdf=en.
+   Ces liens ouvrent une page qui lance le téléchargement via JavaScript.
+   Le bouton reste disponible si le navigateur bloque le démarrage automatique.
+4. Pour les contrôles locaux, `node scripts/export-cv.mjs 5218 /private/tmp/cv-qa`
+   utilise le même bouton que le public. Vérifier le texte et les liens des deux
+   fichiers. En préproduction isolée, tester aussi la modification, la publication
+   puis le retrait d’une fiche témoin, sans modifier la production.

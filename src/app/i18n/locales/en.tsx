@@ -710,7 +710,6 @@ const en = {
       {
         organization: "ONG Je Veux Briller",
         metrics: [
-          ["5,000+", "people saw educational content in two weeks"],
           ["40", "registrations in one month"]
         ]
       }
@@ -723,7 +722,7 @@ const en = {
       ["2022", "Social media strategy", "ImpactHer"],
       ["2022", "SEO writing", "LFI"],
       ["2020", "Bachelor’s degree in American literature and civilization", "University of Parakou"],
-      ["", "Graphic design certificate", "EtriLabs"],
+      ["2019", "Graphic design certificate", "EtriLabs"],
     ],
     skills: "Skills",
     skillIntro: "A selection of the skills and tools I use regularly.",

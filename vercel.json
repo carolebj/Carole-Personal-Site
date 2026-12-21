@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
+    { "source": "/cv-carole-tonoukouen-fr.pdf", "destination": "/cv?pdf=fr", "permanent": false },
+    { "source": "/cv-carole-tonoukouen-en.pdf", "destination": "/cv?pdf=en", "permanent": false },
     {
       "source": "/admin",
       "destination": "/dashboard",

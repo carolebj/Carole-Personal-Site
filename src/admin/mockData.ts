@@ -3,6 +3,7 @@
 
 import { bookCoversBySlug, carnetImagesBySlug } from "./carnetImages";
 
+import { buildCvSections } from "../cms/cvSections";
 import { buildWorkDocuments } from "../app/portfolioWork";
 import fr from "../app/i18n/locales/fr";
 import en from "../app/i18n/locales/en";
@@ -146,16 +147,14 @@ export const seedContent = {
       ctaSecondary: L("Voir mes services", "View my services"),
     },
   },
+  cvSection: buildCvSections(fr.cv, en.cv),
   cvPage: {
     id: "cvPage",
     eyebrow: L("Curriculum vitæ", "Curriculum vitae"),
     firstName: "Carole",
     lastName: "Tonoukouen",
     role: L("Chargée de communication", "Communications officer"),
-    summary: L(
-      "Jeune professionnelle en communication avec une expérience concrète en gestion de contenus et coordination d'activités.",
-      "Young communications professional with hands-on experience in content management and activity coordination.",
-    ),
+    summary: L(fr.cv.summary, en.cv.summary),
     contacts: {
       email: "caroletonoukouen@gmail.com",
       phone: "+229 01 95 93 44 54",
