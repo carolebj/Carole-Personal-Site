@@ -85,7 +85,7 @@ function statusClass(status: BriefStatus) {
 }
 
 function displayName(submission: DesignBriefSubmission) {
-  return submission.clientName || "Client non renseigné";
+  return submission.clientName || submission.contactName || "Client non renseigné";
 }
 
 function StatusBadge({ status }: { status: BriefStatus }) {
@@ -126,7 +126,7 @@ function BriefList({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-text-accent">Demandes client</p>
-          <h1 className="mt-2 font-serif text-3xl text-text-primary">Briefs design soumis</h1>
+          <h1 className="mt-2 font-serif text-3xl text-text-primary">Devis et briefs clients</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-text-muted">
             Consultez les soumissions une par une. Cliquez sur une ligne pour ouvrir le détail complet.
           </p>
@@ -194,7 +194,10 @@ function BriefList({
                         {displayName(submission)}
                       </button>
                     </td>
-                    <td className="px-5 py-4 text-text-secondary">{submission.projectType || "—"}</td>
+                    <td className="px-5 py-4 text-text-secondary">
+                      <span className="block font-medium">{submission.quote ? submission.quote.brief ? "Devis avec brief" : "Devis" : "Brief"}</span>
+                      {submission.projectType || "—"}
+                    </td>
                     <td className="px-5 py-4">
                       <span className="block text-text-secondary">{submission.contactName || "—"}</span>
                       {submission.contactEmail ? (
@@ -226,6 +229,58 @@ function BriefList({
   );
 }
 
+function QuoteDetail({ submission, signedUrls }: { submission: DesignBriefSubmission; signedUrls: Record<string, string> }) {
+  const quote = submission.quote!;
+  const { answers } = submission;
+  const details = (fields: [string, string][]) => <dl className="mt-3 divide-y divide-border-subtle">
+    {fields.filter(([, value]) => value).map(([label, value], index) => (
+      <div key={index} className="space-y-1 py-3">
+        <dt className="text-sm font-medium text-text-muted">{label}</dt>
+        <dd className="whitespace-pre-wrap break-words text-sm leading-6 text-text-primary">{value}</dd>
+      </div>
+    ))}
+  </dl>;
+  const panel = "min-w-0 rounded-xl border border-border-subtle bg-surface-panel p-5";
+  return <div className="mt-6 grid gap-5 xl:grid-cols-2">
+    <section className={panel}>
+      <h2 className="font-serif text-2xl">Demande de devis</h2>
+      {details([
+        ["Référence", submission.id],
+        ["Projet", answerText(answers.description)],
+        ["Démarrage souhaité", [quote.timing, answers.startDate].filter(Boolean).join(" · ")],
+        ["WhatsApp", quote.phone],
+        ...quote.context,
+      ])}
+    </section>
+    <section className={panel}>
+      <h2 className="font-serif text-2xl">Envoi et suivi</h2>
+      {details([
+        ["Notification à Carole", quote.notificationSent ? "Envoyée" : "En attente de confirmation"],
+        ["Copie au client", quote.copy === "sent" ? "Envoyée" : quote.copy === "requested" ? "Demandée, en attente" : "Non demandée"],
+        ["Brief", quote.brief ? quote.brief.mode === "guided" ? "Guidé" : "Libre" : "Non joint"],
+      ])}
+    </section>
+    {quote.brief && quote.brief.fields.length > 0 && <section className={panel}>
+      <h2 className="font-serif text-2xl">Précisions du brief</h2>
+      {details(quote.brief.fields)}
+    </section>}
+    {quote.brief?.references.map((ref, i) => <section className={panel} key={i}>
+      <h2 className="font-serif text-2xl">Référence visuelle {i + 1}</h2>
+      {details([["Notes et liens", ref.notes], ["À retenir", ref.like], ["À éviter", ref.avoid]])}
+      {ref.images.map(({ index, caption }) => {
+        const url = signedUrls[submission.assetPaths[index]];
+        const name = quote.assetNames[index] || "Image";
+        return <div key={index} className="mt-3 break-words text-sm">
+          {url ? <a className="inline-flex min-h-11 items-center gap-2 text-text-accent underline" target="_blank" rel="noreferrer" href={url}>
+            <DocumentTextIcon className="size-4 shrink-0" />{name}
+          </a> : <span>{name} · Lien privé indisponible</span>}
+          {caption && <p>{caption}</p>}
+        </div>;
+      })}
+    </section>)}
+  </div>;
+}
+
 function BriefDetail({
   submission,
   signedUrls,
@@ -244,7 +299,7 @@ function BriefDetail({
       <div className="sticky top-0 z-10 -mx-5 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle bg-surface-page/95 px-5 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text-primary">
           <ArrowLeftIcon className="size-4" />
-          Briefs design
+          Devis et briefs
         </button>
         <div className="flex flex-wrap justify-end gap-2">
           {submission.status === "new" ? (
@@ -294,6 +349,7 @@ function BriefDetail({
         </p>
       </header>
 
+      {submission.quote ? <QuoteDetail submission={submission} signedUrls={signedUrls} /> :
       <div className="mt-8 grid gap-8 xl:grid-cols-2">
         <section>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-text-accent">Réponses au questionnaire</h2>
@@ -371,7 +427,7 @@ function BriefDetail({
             </div>
           </section>
         </div>
-      </div>
+      </div>}
     </>
   );
 }
