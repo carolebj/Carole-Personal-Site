@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
+import { processQuote, validateQuote } from "../shared/quote-request.js";
 import PDFDocument from "pdfkit";
 import { createClient } from "@supabase/supabase-js";
 import {
@@ -12,6 +13,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONTACT_EMAIL = "caroletonoukouen@gmail.com";
 const CHALLENGE_MINUTES = 10;
 const EXPORT_DAYS = 15;
+const QUOTE_ACTIONS = new Set(["submit-quote", "request-quote-copy", "confirm-quote-copy"]);
 const ASSET_MIME_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf"]);
 
 function json(response, status, body) { return response.status(status).setHeader("Cache-Control", "no-store").json(body); }
@@ -37,6 +39,7 @@ export function validateClientBriefPayload(body) {
   if (!isRecord(body)) return { ok: false, status: 422, error: "invalid_payload" };
   if (clean(body.website, 200)) return { ok: false, status: 422, error: "invalid_payload" };
   const action = clean(body.action, 40);
+  if (QUOTE_ACTIONS.has(action)) return validateQuote(body);
   if (!["request-export", "confirm-export", "submit", "prepare-asset"].includes(action)) return { ok: false, status: 422, error: "invalid_action" };
   const template = getClientBriefTemplate(clean(body.serviceKey, 80));
   if (!template) return { ok: false, status: 404, error: "invalid_service" };
@@ -263,9 +266,14 @@ export async function renderClientBriefPdf({ template, answers, locale, referenc
   return done;
 }
 
-async function sendEmail({ apiKey, from, to, subject, html, text }) {
-  const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ from, to: [to], subject, html, text }), signal: AbortSignal.timeout(8_000) });
+async function sendEmail({ apiKey, from, to, subject, html, text, key }) {
+  const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", ...(key ? { "Idempotency-Key": key } : {}) }, body: JSON.stringify({ from, to: [to], subject, html, text }), signal: AbortSignal.timeout(8_000) });
   if (!response.ok) throw new Error("delivery_failed");
+  // A successful HTTP status without a provider receipt is not proof of dispatch.
+  if (key) {
+    const receipt = await response.json().catch(() => null);
+    if (typeof receipt?.id !== "string" || !receipt.id.trim()) throw new Error("delivery_failed");
+  }
 }
 
 async function consumeLimit(data, secret, purpose, value, limit, windowSeconds) {
@@ -360,6 +368,11 @@ export default async function handler(request, response) {
   if (request.method !== "POST") { response.setHeader("Allow", "POST"); return json(response, 405, { error: "method_not_allowed" }); }
   if (!String(requestHeader(request, "content-type")).includes("application/json")) return json(response, 415, { error: "unsupported_media_type" });
   if (Number(requestHeader(request, "content-length") || 0) > MAX_BODY_BYTES) return json(response, 413, { error: "payload_too_large" });
+  try {
+    if (Buffer.byteLength(JSON.stringify(request.body) ?? "") > MAX_BODY_BYTES) return json(response, 413, { error: "payload_too_large" });
+  } catch {
+    return json(response, 422, { error: "invalid_payload" });
+  }
   const payload = validateClientBriefPayload(request.body);
   if (!payload.ok) return json(response, payload.status, { error: payload.error, details: payload.details });
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -367,9 +380,36 @@ export default async function handler(request, response) {
   const secret = process.env.BRIEF_VERIFICATION_SECRET;
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.BRIEF_FROM_EMAIL || process.env.CONTACT_FROM_EMAIL;
-  if (!supabaseUrl || !serviceRoleKey || !secret || secret.length < 32 || !apiKey || !from) return json(response, 503, { error: "brief_service_unavailable" });
+  const isQuote = QUOTE_ACTIONS.has(payload.value.action);
+  // Store the request even when the mail provider is offline or unconfigured.
+  // Private uploads do not require an email provider either.
+  const needsMail = !isQuote && payload.value.action !== "prepare-asset";
+  if (!supabaseUrl || !serviceRoleKey || !secret || secret.length < 32 || (needsMail && (!apiKey || !from))) {
+    return json(response, 503, { error: "brief_service_unavailable" });
+  }
   const data = createDataClient(supabaseUrl, serviceRoleKey);
   try {
+    if (isQuote) {
+      const result = await processQuote({
+        data, payload: payload.value, owner: CONTACT_EMAIL, ip: clientAddress(request), safeEqual,
+        digest: (purpose, value) => hmac(secret, purpose, value),
+        limit: async (...args) => {
+          const allowed = await consumeLimit(data, secret, ...args);
+          if (typeof allowed !== "boolean") throw new Error("rate_limit_unavailable");
+          return allowed;
+        },
+        mail: async message => {
+          if (!apiKey || !from) throw new Error("delivery_failed");
+          return sendEmail({ apiKey, from, ...message });
+        },
+        contact: email => upsertContact(data, email, false),
+        instanceForImages: async () => (await ensureInstance(data, {
+          sessionToken: payload.value.sessionToken, locale: payload.value.quote.locale,
+          template: getClientBriefTemplate("visual-identity"),
+        })).instanceId,
+      });
+      return json(response, result.status, result.body);
+    }
     const result = payload.value.action === "request-export"
       ? await requestExport({ data, payload: payload.value, secret, apiKey, from, request })
       : payload.value.action === "confirm-export"

@@ -37,7 +37,25 @@ const DESIGN_BRIEF_SELECT = "id, status, client_name, contact_name, contact_emai
 
 export type AuthUser = { id?: string; email: string };
 
+type QuoteFields = [string, string][];
+type QuoteDetails = {
+  mode: "guided" | "free";
+  fields: QuoteFields;
+  references: {
+    notes: string; like: string; avoid: string; images: { index: number; caption: string }[];
+  }[];
+};
+
 export type DesignBriefSubmission = {
+  quote?: {
+    phone: string;
+    timing: string;
+    context: QuoteFields;
+    brief: QuoteDetails | null;
+    assetNames: string[];
+    notificationSent: boolean;
+    copy: "sent" | "requested" | "none";
+  };
   id: string;
   status: "new" | "reviewed" | "processed" | "archived";
   clientName?: string | null;
@@ -103,8 +121,18 @@ type DesignBriefRow = {
 type ClientBriefRow = {
   id: string;
   status: DesignBriefSubmission["status"];
+  notification_sent_at?: string | null;
   payload: {
-    service_key?: string;
+    kind?: string;
+    service_key?: string | null;
+    service_label?: string;
+    timing_label?: string;
+    context?: QuoteFields;
+    phone?: string;
+    brief?: QuoteDetails;
+    asset_names?: string[];
+    copy_requested?: boolean;
+    copy_sent_at?: string;
     name?: string;
     email?: string;
     answers?: Record<string, unknown>;
@@ -178,7 +206,16 @@ function rowToClientBrief(row: ClientBriefRow): DesignBriefSubmission {
     clientName: typeof answers.projectName === "string" ? answers.projectName : null,
     contactName: row.payload?.name ?? null,
     contactEmail: row.payload?.email ?? null,
-    projectType: row.payload?.service_key ?? null,
+    projectType: row.payload?.service_label ?? row.payload?.service_key ?? null,
+    quote: row.payload?.kind === "quote-v1" ? {
+      phone: row.payload.phone ?? "",
+      timing: row.payload.timing_label ?? "",
+      context: row.payload.context ?? [],
+      brief: row.payload.brief ?? null,
+      assetNames: row.payload.asset_names ?? [],
+      notificationSent: Boolean(row.notification_sent_at),
+      copy: row.payload.copy_sent_at ? "sent" : row.payload.copy_requested ? "requested" : "none",
+    } : undefined,
     answers,
     logoStyles: Array.isArray(answers.logoStyles) ? answers.logoStyles.filter((value): value is string => typeof value === "string") : [],
     colorPalette: Array.isArray(answers.colorPalette) ? answers.colorPalette.filter((value): value is string => typeof value === "string") : [],
@@ -307,7 +344,7 @@ export async function fetchDesignBriefSubmissions(): Promise<DesignBriefSubmissi
 
   const [legacyResult, clientResult] = await Promise.all([
     sb.from(DESIGN_BRIEF_TABLE).select(DESIGN_BRIEF_SELECT).order("created_at", { ascending: false }),
-    sb.from(CLIENT_BRIEF_TABLE).select("id,status,payload,submitted_at,reviewed_at,processed_at,archived_at").order("submitted_at", { ascending: false }),
+    sb.from(CLIENT_BRIEF_TABLE).select("id,status,payload,submitted_at,reviewed_at,processed_at,archived_at,notification_sent_at").order("submitted_at", { ascending: false }),
   ]);
   if (legacyResult.error) throw new Error(legacyResult.error.message);
   if (clientResult.error) throw new Error(clientResult.error.message);
@@ -341,7 +378,7 @@ export async function updateDesignBriefStatus(
   if (status === "archived") patch.archived_at = now;
 
   if (clientBriefIds.has(id)) {
-    const { data, error } = await sb.from(CLIENT_BRIEF_TABLE).update(patch).eq("id", id).select("id,status,payload,submitted_at,reviewed_at,processed_at,archived_at").single();
+    const { data, error } = await sb.from(CLIENT_BRIEF_TABLE).update(patch).eq("id", id).select("id,status,payload,submitted_at,reviewed_at,processed_at,archived_at,notification_sent_at").single();
     if (error) throw new Error(error.message);
     return rowToClientBrief(data as ClientBriefRow);
   }
