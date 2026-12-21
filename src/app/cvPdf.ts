@@ -3,9 +3,9 @@ import { PDFDocument, StandardFonts, PDFName, PDFString, rgb, type PDFFont } fro
 // All coordinates are in A4 points, measured from the top of the current block.
 export async function cvPdf(article: HTMLElement, lang: string) {
   const pdf = await PDFDocument.create();
-  const body = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const serif = await pdf.embedFont(StandardFonts.TimesRoman);
+  const body = await pdf.embedFont(StandardFonts.TimesRoman);
+  const bold = await pdf.embedFont(StandardFonts.TimesRomanBold);
+  const serif = body;
   const rose = rgb(.52,.23,.33), ink = rgb(.14,.1,.12), muted = rgb(.33,.27,.28);
   const tint = rgb(.985,.932,.947), rule = rgb(.88,.81,.83);
   const W = 595, H = 842, left = 32, width = W - 2*left, bottom = H-30;
@@ -88,13 +88,27 @@ export async function cvPdf(article: HTMLElement, lang: string) {
     for (const item of items) {
       for(const line of wrap(item,max-x-15,size)) {
         const w = Math.max(18,body.widthOfTextAtSize(line,size)+14);
-        if (pos>x && pos+w>max) {y+=size+10;pos=x;}
+        if (pos>x && pos+w>max) {y+=size+9;pos=x;}
         pill(pos,y,w,size+7);
         label(line,pos+7,y+2,size,body,rose);
         pos+=w+4;
       }
     }
-    y+=size+10;
+    y+=size+9;
+  }
+  // Older CMS entries combine the place or campaign and period in one field.
+  function splitPeriod(value:string) {
+    const match=value.match(/^(.+) · (.*[0-9]{4}.*)$/);
+    return match ? [match[1],match[2]] : ["",""];
+  }
+  function dated(title:string,period:string,detail=false) {
+    const date=period.replace(/ - /g," – ");
+    const at=y;
+    const column=150;
+    const lines=wrap(date,column,10,bold);
+    lines.forEach((line,i)=>label(line,width-bold.widthOfTextAtSize(line,10),at+i*13,10,bold,muted));
+    para(title,detail?10:11,detail?body:bold,detail?ink:rose,0,width-(detail && bold.widthOfTextAtSize(date,10)<=48 ? 48 : column)-8);
+    y=Math.max(y,at+lines.length*13);
   }
   const photo=header.querySelector("img");
   if (photo) {
@@ -110,10 +124,10 @@ export async function cvPdf(article: HTMLElement, lang: string) {
     } catch { /* An unavailable portrait must not block the download. */ }
   }
   const [role,summary]=all(header,"h1 ~ p");
-  para(name,31,serif,ink,0,width-100);
-  para(text(role),13,bold,rose,0,width-100);
+  para(name,32,bold,ink,0,width-100);
+  para(text(role),14,bold,rose,0,width-100);
   y+=4;
-  para(text(summary),10.5,body,muted,0,width-100);
+  para(text(summary),11,body,muted,0,width-100);
   y+=6;
   chips(all(header,"li").map(text),0,width-100,9.5);
   y=Math.max(116,y)+5;
@@ -136,54 +150,67 @@ export async function cvPdf(article: HTMLElement, lang: string) {
     label(title,0,0,19,serif);
     const start=serif.widthOfTextAtSize(title,19)+12;
     queue.push({at:13,paint:o=>page.drawLine({start:{x:left+start,y:o-13},end:{x:W-left,y:o-13},thickness:.65,color:rule})});
-    y=26;
+    y=24;
     for(const job of all(section,"ol > li")) {
       const [org,date]=all(job,":scope > div:first-child p").map(text);
-      const dateWidth=body.widthOfTextAtSize(date,9.5);
-      if(dateWidth<width/2) {
-        label(date,width-dateWidth,y+1,9.5,body,muted);
-        para(org,11,bold,rose,0,width-dateWidth-10);
-      } else {para(org,11,bold,rose);para(date,9.5,body,muted);}
-      para(text(job.querySelector("h3")),12,bold);
+      const [place,period]=splitPeriod(date);
+      dated(place ? org+" · "+place : org,period || date);
+      para(text(job.querySelector("h3")),14,bold);
       y+=2;
+      const metrics=all(job,"dl > div");
+      const single=metrics.length===1 && !job.querySelector("h4");
+      const bulletTop=y;
       for(const bullet of all(job,"ul li")) {
         label("•",1,y,10,bold,rose);
-        para(text(bullet),10.5,body,ink,11);
+        para(text(bullet),11,body,ink,11,width-11-(single ? 162 : 0));
         y+=1;
       }
       const campaign=text(job.querySelector("h4"));
-      if(campaign) {y+=3;para(campaign,10,bold,rose);}
-      para(text(job.querySelector("div:has(> dl) > p")),10,body,muted);
-      const metrics=all(job,"dl > div");
-      for(let i=0;i<metrics.length;i+=3) {
-        y+=4;
-        const row=metrics.slice(i,i+3);
-        const col=width/row.length;
-        const at=y;
-        let end=y;
-        row.forEach((item,n)=>{
-          y=at;
-          const value=text(item.querySelector("dd"));
-          const valueWidth=bold.widthOfTextAtSize(value,13)+10;
-          if(valueWidth<col*.55) {
-            label(value,n*col,at,13,bold,rose);
-            y+=2;
-            para(text(item.querySelector("dt")),9,body,muted,n*col+valueWidth,col-valueWidth-6);
-          } else {
-            para(value,12,bold,rose,n*col,col-6);
-            para(text(item.querySelector("dt")),9,body,muted,n*col,col-6);
-          }
-          end=Math.max(end,y,at+16);
-        });
-        y=end;
+      if(campaign) {
+        const [title,period]=splitPeriod(campaign);
+        y+=3;
+        dated(title || campaign,period);
       }
-      flush(7);
+      para(text(job.querySelector("div:has(> dl) > p")),11,body,muted);
+      for(let i=0;i<metrics.length;i+=3) {
+        const row=metrics.slice(i,i+3);
+        const bandWidth=single ? 150 : width;
+        const bandX=width-bandWidth;
+        const col=bandWidth/row.length;
+        const at=single ? bulletTop : y+5;
+        const cells=row.map(item=>({
+          values:wrap(text(item.querySelector("dd")),col-20,16,bold),
+          captions:wrap(text(item.querySelector("dt")),col-20,10)
+        }));
+        const captionTop=Math.max(...cells.map(cell=>cell.values.length*18));
+        const height=14+Math.max(18,captionTop+Math.max(...cells.map(cell=>cell.captions.length))*12);
+        queue.push({at:at+height,paint:origin=>{
+          const base=origin-at-height;
+          page.drawRectangle({x:left+bandX,y:base,width:bandWidth,height,color:tint});
+          for(let n=1;n<cells.length;n++) {
+            const x=left+n*col;
+            page.drawLine({start:{x,y:base+8},end:{x,y:base+height-8},thickness:.7,color:rule});
+          }
+        }});
+        cells.forEach(({values,captions},n)=>{
+          const x=bandX+n*col+10;
+          values.forEach((line,k)=>label(line,x,at+5+k*18,16,bold,rose));
+          captions.forEach((line,k)=>label(line,x,at+5+captionTop+k*12,10,body,muted));
+        });
+        y=Math.max(y,at+height);
+      }
+      flush(8);
     }
     for(const entry of all(section,":scope > ul > li")) {
       const copy=entry.cloneNode(true) as HTMLElement;
       copy.querySelectorAll("button").forEach(node=>node.remove());
       const [first,...rest]=all(copy,":scope > *, :scope > div > p").filter(el=>!el.querySelector("p")).map(text);
-      const col=section.classList.contains("cv-volunteering") ? 170 : 38;
+      if(!section.classList.contains("cv-volunteering")) {
+        dated(rest.filter(Boolean).join(" · "),first,true);
+        flush(1);
+        continue;
+      }
+      const col=156;
       const at=y;
       para(first,9.5,bold,rose,0,col-6,entry.querySelector("a")?.href);
       const end=y;
@@ -205,7 +232,7 @@ export async function cvPdf(article: HTMLElement, lang: string) {
         flush(2);
       }
     }
-    flush(3);
+    flush(1);
   }
   pdf.getPages().forEach((p,i)=>{
     p.drawText(name,{x:left,y:16,size:8,font:bold,color:rose});
