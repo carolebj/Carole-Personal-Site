@@ -1,3 +1,4 @@
+import { ServiceState } from "../serviceJourney/ServiceState";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { useMemo } from "react";
 import { Link } from "react-router";
@@ -23,8 +24,8 @@ export default function OfferOrientation() {
   const { lang } = useLang();
   const en = lang === "en";
   const seo = useMemo(() => ({ title: (en ? "Find the right service" : "Trouver mon service") + " | Carole Tonoukouen", robots: "noindex, nofollow" }), [en]);
-  useSeoOverride(seo);
-  const { services, loading } = usePublicCatalogue();
+  const { services, loading, error, retry } = usePublicCatalogue();
+  useSeoOverride(loading || error ? null : seo);
   const { project, setProject } = useProject();
   const { goal, need, detail, chosen } = project.orientation;
   const change = (values: Partial<typeof project.orientation>) =>
@@ -35,7 +36,7 @@ export default function OfferOrientation() {
   const serviceName = (key: OfferSlug) => services.find(item => item.slug === key)?.name;
   const { answers, update } = useDetail(service ?? "orientation");
   const start = service && startingQuestions[service];
-  if (loading) return <div className={PAGE_MAIN} aria-busy="true" />;
+  if (loading || error) return <ServiceState retry={error ? retry : undefined} />;
   return <div className={PAGE_MAIN}>
     <div className="mx-auto max-w-[1120px]">
       <Link to="/services" className="inline-flex min-h-11 items-center text-sm text-text-accent hover:underline">← {en ? "All services" : "Tous les services"}</Link>

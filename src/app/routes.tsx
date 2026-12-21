@@ -15,7 +15,7 @@ import {
   loadNotFoundPage,
   loadProjectEstimatorPage,
   loadReadingsReferencesPage,
-  loadServiceDetailPage,
+  ServiceDetail, OfferQuote, OfferOrientation,
   loadToolsInspirationsPage,
   loadWorkPages,
 } from "./publicRouteModules";
@@ -105,12 +105,12 @@ export const router = createBrowserRouter([
       },
       {
         path: "services/orientation",
-        lazy: async () => ({ Component: (await import("./pages/OfferOrientation")).default }),
+        Component: OfferOrientation,
         ErrorBoundary: RouteErrorBoundary,
       },
       {
         path: "services/:slug/devis",
-        lazy: async () => ({ Component: (await import("./pages/OfferQuote")).default }),
+        Component: OfferQuote,
         ErrorBoundary: RouteErrorBoundary,
       },
       {
@@ -125,7 +125,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "services/:slug",
-        lazy: async () => ({ Component: (await loadServiceDetailPage()).default }),
+        Component: ServiceDetail,
         ErrorBoundary: RouteErrorBoundary,
       },
       {

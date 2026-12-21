@@ -1,7 +1,8 @@
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
 import { useParams } from "react-router";
 import NotFoundPage from "../components/NotFoundPage";
-import { PAGE_MAIN } from "../components/layout/publicPage";
+import { ServiceState } from "../serviceJourney/ServiceState";
+import { IdentityBrief } from "../publicRouteModules";
 import { useLang } from "../i18n/LanguageContext";
 import { normalizeSlug, SERVICE_SLUG_ALIASES } from "../routing/resolveBySlug";
 import { usePublicCatalogue } from "../usePublicOffers";
@@ -11,21 +12,16 @@ import { useScope } from "../serviceJourney/useScope";
 import { describeAnswer, isOffer, type WritingSlug } from "../serviceJourney/offerModel";
 import { useDetail, type RequestSlug } from "../serviceJourney/ProjectDraft";
 
-const IdentityBrief = lazy(() => import("../serviceJourney/IdentityBrief"));
-
 export default function OfferQuote() {
   const { slug } = useParams();
-  const { services, loading } = usePublicCatalogue();
+  const { services, loading, error, retry } = usePublicCatalogue();
   const key = normalizeSlug(slug, SERVICE_SLUG_ALIASES);
-  const busy = <div className={PAGE_MAIN} aria-busy="true" />;
-  if (loading) return busy;
+  if (loading || error) return <ServiceState retry={error ? retry : undefined} />;
   const service = services.find(entry => entry.slug === key);
   if (!service && key !== "orientation") {
     return <NotFoundPage />;
   }
-  return <Suspense fallback={busy}>
-    <Request key={key} slug={service?.slug ?? "orientation"} />
-  </Suspense>;
+  return <Request key={key} slug={service?.slug ?? "orientation"} />;
 }
 
 function Request({ slug }: { slug: RequestSlug }) {

@@ -1,3 +1,4 @@
+import { ServiceState } from "../serviceJourney/ServiceState";
 import { ArrowLeftIcon, ArrowRightIcon, EnvelopeIcon } from "@heroicons/react/24/outline";
 import { useMemo } from "react";
 import { Link, useParams } from "react-router";
@@ -10,15 +11,16 @@ import { ServiceArt, primaryAction, secondaryAction, useServiceCatalogue } from 
 
 export default function ServiceDetail() {
   const { slug } = useParams();
-  const { services, loading, en, t } = useServiceCatalogue();
+  const { services, loading, error, retry, en, t } = useServiceCatalogue();
   const service = resolveBySlug(services, slug, SERVICE_SLUG_ALIASES);
   const notFoundSeo = useNotFoundSeo();
   const title = service && `${service.name} | Carole Tonoukouen`;
   const description = service?.introduction;
   const seo = useMemo(() => title ? { title, description } : notFoundSeo, [title, description, notFoundSeo]);
-  useSeoOverride(loading ? null : seo);
+  const pendingSeo = useMemo(() => ({ title: "Services | Carole Tonoukouen" }), []);
+  useSeoOverride(loading || error ? pendingSeo : seo);
 
-  if (loading) return <div className={PAGE_MAIN} aria-busy="true" />;
+  if (loading || error) return <ServiceState retry={error ? retry : undefined} />;
   if (!service) return <NotFoundView />;
 
   const { note, art, deliveries } = service;

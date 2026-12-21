@@ -23,7 +23,7 @@ const CMS_FAILURE_COOLDOWN_MS = 30_000;
 let cmsUnavailableUntil = 0;
 let lastCmsError = "Le contenu distant est temporairement indisponible.";
 
-async function fetchType(type: string): Promise<unknown[]> {
+async function fetchType(type: string, retry = false): Promise<unknown[]> {
   if (type !== "cvSection" && type !== "cvPage" && cache.has(type)) {
     return cache.get(type) as unknown[];
   }
@@ -31,7 +31,7 @@ async function fetchType(type: string): Promise<unknown[]> {
   if (existing) {
     return existing;
   }
-  if (Date.now() < cmsUnavailableUntil) {
+  if (!retry && Date.now() < cmsUnavailableUntil) {
     throw new Error(lastCmsError);
   }
 
@@ -41,11 +41,14 @@ async function fetchType(type: string): Promise<unknown[]> {
   }
 
   const promise = (async () => {
-    const { data, error } = await sb
+    const query = sb
       .from(TABLE)
       .select("doc_id, data, position, slug, published_at")
       .eq("type", type)
       .order("position", { ascending: true });
+    const { data, error } = await (type === "service"
+      ? query.abortSignal(AbortSignal.timeout(15000))
+      : query);
     if (error) {
       throw new Error(error.message);
     }
@@ -87,7 +90,7 @@ export function clearCmsCache(type?: string) {
 
 type CollectionState<T> = CmsState<T[]>;
 
-export function useCmsCollection<T>(type: string, fallback: T[]): CollectionState<T> {
+export function useCmsCollection<T>(type: string, fallback: T[], attempt = 0): CollectionState<T> {
   const [state, setState] = useState<CollectionState<T>>({
     data: fallback,
     loading: isSupabaseConfigured,
@@ -104,7 +107,8 @@ export function useCmsCollection<T>(type: string, fallback: T[]): CollectionStat
     }
 
     let cancelled = false;
-    fetchType(type)
+    if (attempt) setState(previous => ({ ...previous, loading: true, error: null }));
+    fetchType(type, attempt > 0)
       .then((rows) => {
         if (cancelled) return;
         // Supabase is configured and the fetch succeeded: treat CMS as source of
@@ -120,7 +124,7 @@ export function useCmsCollection<T>(type: string, fallback: T[]): CollectionStat
     return () => {
       cancelled = true;
     };
-  }, [type]);
+  }, [type, attempt]);
 
   return state;
 }

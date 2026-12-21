@@ -11,12 +11,26 @@ import { SeoOverrideProvider } from "./seo/SeoOverrideContext";
 import { HapticProvider } from "./interactions/HapticContext";
 import { ThemeProvider } from "./theme/ThemeContext";
 import "./i18n/i18n";
-import { preloadPublicRoutes } from "./publicRouteModules";
+import { preloadPublicRoutes, warmService } from "./publicRouteModules";
 
 export default function Layout() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const isEstimatorRoute = pathname.replace(/\/+$/, "") === "/estimer-mon-projet";
+
+  useEffect(() => {
+    warmService(pathname);
+    const onIntent = (event: Event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="/services"]') : null;
+      if (link) warmService(link.pathname);
+    };
+    document.addEventListener("pointerover", onIntent);
+    document.addEventListener("focusin", onIntent);
+    return () => {
+      document.removeEventListener("pointerover", onIntent);
+      document.removeEventListener("focusin", onIntent);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const preload = () => {
