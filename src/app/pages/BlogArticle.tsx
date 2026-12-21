@@ -1,3 +1,4 @@
+import { MoreBlog } from "./MoreBlog";
 import { useParams } from "react-router";
 import { motion } from "motion/react";
 import { useMemo } from "react";
@@ -18,6 +19,7 @@ type BlogPost = {
   excerpt: string;
   category: string;
   date: string;
+  revision?: string;
   readingTime: string;
   takeaways: string[];
   sections: Array<{
@@ -85,20 +87,24 @@ export default function BlogArticle() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: "easeOut" }}
-        className="mx-auto max-w-[1040px]"
+        className="mx-auto max-w-[1160px]"
       >
         <BlogArticleContent
           interactive
           post={{
+            english: i18n.language.startsWith("en"),
             slug: post.slug,
             title: post.title,
             excerpt: post.excerpt,
             category: post.category,
             readingTime: post.readingTime,
             date: post.date,
+            revision: post.revision,
             takeaways: post.takeaways,
             body: post.body,
             sections: post.sections,
+            caption: localized(post.coverImage?.caption, i18n.language),
+            credit: post.coverImage?.credit,
             imageSrc: postImage,
             imageAlt: post.coverImage ? localized(post.coverImage.alt, i18n.language) : "",
           }}
@@ -107,6 +113,10 @@ export default function BlogArticle() {
             takeawaysTitle: t("blog.takeawaysTitle"),
           }}
         />
+        <MoreBlog english={i18n.language.startsWith("en")} stories={posts
+          .filter(item => item.slug !== post.slug)
+          .sort((a,b) => Number(b.category === post.category) - Number(a.category === post.category))
+          .slice(0,2)} />
       </motion.article>
     </div>
   );

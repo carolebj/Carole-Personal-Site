@@ -1,3 +1,6 @@
+import { CommonsCover } from "./CommonsCover";
+import type { CmsImage } from "../cms/types";
+import { BlogTools } from "./BlogTools";
 import { useRef, useState } from "react";
 import {
   PlusIcon,
@@ -67,6 +70,7 @@ function LangBadge({ children }: { children: string }) {
 }
 
 function LocalizedInput({
+  blogTools,
   value,
   onChange,
   multiline,
@@ -81,6 +85,7 @@ function LocalizedInput({
 }: {
   value: Localized;
   onChange: (next: Localized) => void;
+  blogTools?: boolean;
   multiline?: boolean;
   id: string;
   label: string;
@@ -107,6 +112,7 @@ function LocalizedInput({
             {required ? "Requis" : recommended ? "Recommandé" : "Optionnel"}
           </span>
         </div>
+        {blogTools && <BlogTools id={`${id}-fr`} change={text => onChange({fr: text, en})} />}
         <Field
           id={`${id}-fr`}
           name={`${id}-fr`}
@@ -138,6 +144,7 @@ function LocalizedInput({
             </button>
           </div>
         </div>
+        {blogTools && <BlogTools id={`${id}-en`} change={text => onChange({fr, en: text})} />}
         <Field
           id={`${id}-en`}
           name={`${id}-en`}
@@ -305,7 +312,7 @@ function ImageInput({
             id={`${id}-alt`}
             label="Texte alternatif"
             value={value?.alt ?? { fr: "", en: "" }}
-            onChange={(alt) => onChange({ url, alt })}
+            onChange={(alt) => onChange({ ...value, url, alt })}
             recommended
             describedBy={describedBy}
             invalidFr={invalid}
@@ -363,7 +370,7 @@ export function FieldRenderer({
     case "localizedRichText":
       return (
         <FieldShell id={fieldId} labelFor={`${fieldId}-fr`} label={field.label} help={field.help} issues={ownIssues}>
-          <LocalizedInput
+          <LocalizedInput blogTools={field.blogTools}
             id={fieldId}
             label={field.label}
             value={(value as Localized) ?? {}}
@@ -393,7 +400,8 @@ export function FieldRenderer({
           />
         </FieldShell>
       );
-    case "image":
+    case "image": {
+      const image = value as CmsImage | null;
       return (
         <FieldShell id={fieldId} label={field.label} help={field.help} issues={ownIssues}>
           <ImageInput
@@ -403,8 +411,18 @@ export function FieldRenderer({
             describedBy={issueId}
             invalid={invalid}
           />
+          {field.name === "coverImage" && <>
+            <CommonsCover change={onChange} />
+            {image?.url && <div>
+              <p className="text-sm">Légende courte</p>
+              <LocalizedInput id={fieldId+"-caption"} label="Légende" value={image.caption ?? {}}
+                onChange={caption => onChange({...image, caption})} />
+              {image.credit && <p>{image.credit.author} · {image.credit.license}</p>}
+            </div>}
+          </>}
         </FieldShell>
       );
+    }
     case "boolean": {
       const checked = Boolean(value);
       return (

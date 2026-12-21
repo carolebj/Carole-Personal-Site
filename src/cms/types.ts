@@ -7,6 +7,8 @@ export type LocalizedValue = {
 
 // Dashboard-managed image: a flat public URL (Supabase Storage) + alt text.
 export type CmsImage = {
+  caption?: LocalizedValue;
+  credit?: { author:string; source:string; license:string; licenseUrl:string };
   url?: string;
   alt?: LocalizedValue;
 };
@@ -38,6 +40,8 @@ export type CmsBlogPost = {
   excerpt?: LocalizedValue;
   category?: LocalizedValue;
   publishedAt?: string;
+  originDate?: string;
+  revisionDate?: string;
   // Editorial state. Missing/undefined is treated as published for backward
   // compatibility with content seeded before drafts existed.
   status?: PublishStatus;

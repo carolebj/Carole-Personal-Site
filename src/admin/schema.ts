@@ -30,6 +30,7 @@ export type FieldDef = {
   name: string;
   label: string;
   type: FieldType;
+  blogTools?: boolean;
   help?: string;
   placeholder?: string;
   options?: SelectOption[];
@@ -303,11 +304,13 @@ export const contentTypes: ContentType[] = [
         help: "Libellé affiché sur l'article et dans les filtres du blog (ex. Stratégie, Organisation).",
       }),
       { name: "publishedAt", label: "Date de publication", type: "date" },
+      { name: "originDate", label: "Date d’origine", type: "date", help: "Date du sujet ou du texte initial. Sans cette date, le blog affiche la date de publication." },
+      { name: "revisionDate", label: "Dernière mise à jour éditoriale", type: "date", help: "À renseigner après une révision du contenu." },
       localizedString("readingTime", "Temps de lecture", { placeholder: "5 min" }),
       { name: "featured", label: "Mettre en avant", type: "boolean" },
       { name: "coverImage", label: "Image de couverture", type: "image" },
+      { name: "body", label: "Contenu", blogTools: true, type: "localizedRichText", required: true },
       { name: "takeaways", label: "À retenir", type: "localizedList" },
-      { name: "body", label: "Contenu", type: "localizedRichText", required: true },
     ],
   },
   {

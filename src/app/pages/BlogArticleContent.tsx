@@ -1,3 +1,4 @@
+import { BlogBody } from "./BlogBody";
 import { MediaImage } from "../components/MediaImage";
 import { ArrowLeftIcon, BookOpenIcon, ClockIcon } from "@heroicons/react/24/outline";
 import { PortableText } from "@portabletext/react";
@@ -17,8 +18,12 @@ export type BlogArticleContentModel = {
   category: string;
   readingTime: string;
   date?: string;
+  revision?: string;
   takeaways: string[];
   /** Plain-text body (paragraphs separated by blank lines) or rich PortableText blocks. */
+  caption?: string;
+  credit?: import("../../cms/types").CmsImage["credit"];
+  english?: boolean;
   body?: string | PortableTextBlock[];
   /** Legacy fallback when no `body` is provided. */
   sections?: BlogArticleSection[];
@@ -95,7 +100,7 @@ export function BlogArticleContent({
         </span>
       )}
 
-      <header className="mt-8 grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+      <header className="blog-heading mt-8 grid gap-8 lg:items-center">
         <div>
           <div className="flex flex-wrap gap-4 text-[12px] font-semibold uppercase tracking-[1.6px] text-text-accent dark:text-text-accent">
             <span className="inline-flex items-center gap-2">
@@ -108,15 +113,16 @@ export function BlogArticleContent({
             </span>
             {post.date ? <span>{post.date}</span> : null}
           </div>
+          {post.revision && <p className="mt-2 text-sm text-text-secondary">{post.revision}</p>}
           <h1
-            className="mt-5 font-serif text-[44px] leading-[48px] text-text-primary dark:text-text-primary md:text-[64px] md:leading-[68px]"
+            className="mt-5 font-serif text-text-primary dark:text-text-primary"
             style={
               interactive
                 ? ({ viewTransitionName: `blog-title-${post.slug}` } as React.CSSProperties)
                 : undefined
             }
           >
-            {post.title}
+            {post.title.replace(/([«])\s+|\s+(?=[?!»])/g, (_, mark) => (mark ?? "") + "\u00a0")}
           </h1>
           {post.excerpt ? (
             <p className="mt-6 text-[19px] leading-8 text-text-secondary dark:text-text-secondary">
@@ -125,6 +131,7 @@ export function BlogArticleContent({
           ) : null}
         </div>
 
+        <figure>
         <div
           className="overflow-hidden rounded-lg border border-border-accent/32 bg-[#ffd9e4] shadow-[0_24px_70px_rgba(28,27,27,0.08)] dark:border-white/10 dark:bg-[#2b1b20]"
           style={
@@ -145,6 +152,16 @@ export function BlogArticleContent({
             </div>
           )}
         </div>
+        {post.imageSrc && (post.caption || post.credit) && <figcaption className="mt-3 text-sm text-text-secondary">
+          {post.caption}
+          {post.credit && <>
+            {post.caption && " · "}
+            <a className="blog-link" href={post.credit.source.startsWith("https://commons.wikimedia.org/") ? post.credit.source : undefined}>{post.credit.author}</a>
+            {" · "}
+            <a className="blog-link" href={post.credit.licenseUrl.startsWith("https://creativecommons.org/") ? post.credit.licenseUrl : undefined}>{post.credit.license}</a>
+          </>}
+        </figcaption>}
+        </figure>
       </header>
 
       <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
@@ -154,11 +171,7 @@ export function BlogArticleContent({
               <PortableText value={post.body as PortableTextBlock[]} />
             </div>
           ) : paragraphs.length > 0 ? (
-            <div className="space-y-6 text-[17px] leading-8 text-text-secondary dark:text-text-secondary">
-              {paragraphs.map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
-              ))}
-            </div>
+            <div className={interactive ? "blog-live" : ""}><BlogBody paragraphs={paragraphs} english={post.english} /></div>
           ) : sections.length > 0 ? (
             sections.map((section) => (
               <section key={section.title}>
