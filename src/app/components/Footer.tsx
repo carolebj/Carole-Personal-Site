@@ -21,6 +21,7 @@ const FOOTER_REVEAL_DEEP_DELAY_MS = 900;
 const FOOTER_REVEAL_PEEK_PX = 56;
 const FOOTER_REVEAL_INTENT_THRESHOLD = 260;
 const FOOTER_REVEAL_INTENT_RESET_MS = 420;
+const FOOTER_REVERSE_IDLE_MS = 100;
 const SHADER_LONG_PRESS_MS = 320;
 const CAROLE_BEHANCE_URL = "https://www.behance.net/caroletonoukouen";
 const CAROLE_LINKEDIN_URL = "https://www.linkedin.com/in/caroletonoukouen/";
@@ -584,14 +585,34 @@ export default function Footer() {
       }
     };
 
-    const handleWheelIntent = (event: WheelEvent) => {
+    let reverseIdleTimer: number | undefined;
+    const cancelReturn = () => {
+      window.clearTimeout(returnTimeoutRef.current);
+      window.clearTimeout(reverseIdleTimer);
       if (isReturningRef.current) {
         returnAnimationRef.current?.stop();
         isReturningRef.current = false;
       }
+    };
 
+    const handleWheelIntent = (event: WheelEvent) => {
+      if (event.ctrlKey || event.deltaY === 0) return;
       const restY = getFooterRestY();
-      if (restY === null) return;
+      if (restY === null || (window.scrollY < restY - 2 && !isReturningRef.current)) return;
+      cancelReturn();
+
+      // Let the browser apply every upward delta, including trackpad momentum.
+      // Only finish a short gesture if part of the panel is still visible.
+      if (event.deltaY < 0) {
+        window.clearTimeout(revealIntentResetRef.current);
+        revealIntentRef.current = 0;
+        revealUnlockedUntilRef.current = 0;
+        if (window.scrollY > restY + 2) {
+          reverseIdleTimer = window.setTimeout(() => returnToFooter(true), FOOTER_REVERSE_IDLE_MS);
+        }
+        return;
+      }
+
       const wheelDeltaY =
         event.deltaY *
         (event.deltaMode === WheelEvent.DOM_DELTA_LINE
@@ -601,7 +622,6 @@ export default function Footer() {
             : 1);
 
       if (
-        wheelDeltaY > 0 &&
         window.scrollY >= restY - 2 &&
         window.scrollY <= restY + FOOTER_REVEAL_PEEK_PX + 2 &&
         performance.now() >= revealUnlockedUntilRef.current
@@ -627,12 +647,6 @@ export default function Footer() {
       }
 
       if (window.scrollY > restY + 2) {
-        if (wheelDeltaY < 0) {
-          event.preventDefault();
-          window.clearTimeout(returnTimeoutRef.current);
-          returnToFooter(true);
-          return;
-        }
         if (isShaderPressingRef.current || isShaderHoveredRef.current) {
           window.clearTimeout(returnTimeoutRef.current);
           return;
@@ -645,15 +659,8 @@ export default function Footer() {
       }
     };
 
-    const cancelReturn = () => {
-      window.clearTimeout(returnTimeoutRef.current);
-      if (isReturningRef.current) {
-        returnAnimationRef.current?.stop();
-        isReturningRef.current = false;
-      }
-    };
-
     const handleTouchStart = (event: TouchEvent) => {
+      cancelReturn();
       lastTouchYRef.current = event.touches[0]?.clientY ?? null;
     };
 
@@ -701,9 +708,8 @@ export default function Footer() {
     window.addEventListener("touchend", handleTouchEnd, { passive: true });
 
     return () => {
-      window.clearTimeout(returnTimeoutRef.current);
+      cancelReturn();
       window.clearTimeout(revealIntentResetRef.current);
-      returnAnimationRef.current?.stop();
       scheduleReturnRef.current = () => undefined;
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("wheel", handleWheelIntent);
