@@ -285,7 +285,7 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
   - Carnet resource cards keep imagery dominant at rest, anchor their title block 24px from the bottom, and reveal the “À propos” panel with a controlled slide/blur on hover or focus; touch layouts keep the description visible, and the entire card opens the external resource
   - Known book covers are losslessly optimized local JPEG assets; the public reading page prefers them over Google Books URLs and the 3D book texture uses CSS rather than a remote asset
   - Reading references use editorial object metaphors by type: newsletters render as ring-bound ruled notebooks, while cited content renders as taped sticky notes with a folded corner
-  - the footer reveal should behave like a temporary pull-beyond-footer moment with a gentle colorful wave shader
+  - The footer reveal keeps its elastic opening, hover hold and long-press effect. Upward scrolling stays native: do not consume reverse wheel deltas or restart a spring on every tick. If a short gesture leaves the panel partially visible, close the remaining gap after the gesture.
   - subtle audio haptics are enabled by default and can be toggled via the sound button next to the language selector in the footer
   - the former design brief is now the Visual Identity Client Brief. Its legacy
     `design_brief_submissions` remain readable, while the five new bilingual
