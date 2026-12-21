@@ -6,15 +6,19 @@ import { useCmsCollection } from "../../cms/cmsContent";
 import { isPublishedPost, type CmsBlogPost } from "../../cms/types";
 
 import { WorkCards } from "../components/WorkCards";
-import { WORK_PATH, portfolioWork } from "../portfolioWork";
+import { useWork } from "../useWork";
+import { WORK_PATH } from "../portfolioWork";
 
-const featuredWork = portfolioWork.filter((project) => project.featured);
+
 const emptyPosts: CmsBlogPost[] = [];
 const titleClass = "font-serif text-[clamp(2rem,4vw,3.25rem)] leading-tight text-text-primary";
 const linkClass = "inline-flex min-h-11 items-center gap-2 font-semibold text-text-accent underline decoration-transparent underline-offset-4 hover:decoration-current";
 
 export function HomeSelectedWork() {
   const { t } = useTranslation();
+  const { projects, loading } = useWork();
+  const featuredWork = projects.filter(project => project.featured);
+  if (loading || !featuredWork.length) return null;
   return (
     <section id="realisations" aria-labelledby="selected-work-title" tabIndex={-1} className="scroll-mt-24 [--focus-ring:var(--text-accent)] bg-surface-panel px-5 py-14 sm:px-8 lg:py-20">
       <div className="mx-auto max-w-[1120px]">

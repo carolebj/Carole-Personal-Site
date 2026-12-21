@@ -1,3 +1,4 @@
+import { loadDataModule, loadI18nPair } from "./lib/load-i18n.mjs";
 /**
  * scripts/seed-supabase.mjs
  *
@@ -207,7 +208,10 @@ async function hydrateCarnetImages(data) {
 }
 
 // --- données de seed ---------------------------------------------------------
+const { fr, en } = loadI18nPair();
+const { buildWorkDocuments } = loadDataModule(join(__dirname, "../src/app/portfolioWork.ts"));
 const seed = {
+  workProject: buildWorkDocuments(fr.work.projects, en.work.projects),
   homePage: buildHomePageContent(),
   aboutPage: buildAboutPageContent(),
   cvPage: buildCvPageContent(),
@@ -226,12 +230,18 @@ const seed = {
 // --- insertion ---------------------------------------------------------------
 const singletons = ["homePage", "aboutPage", "cvPage", "siteSettings"];
 
-console.log("\n🖼️  Préparation des visuels carnet…");
-await hydrateCarnetImages(seed);
+if (process.env.CMS_ONLY && process.env.CMS_ONLY !== "workProject") {
+  throw new Error("CMS_ONLY non reconnu");
+}
+if (!process.env.CMS_ONLY) {
+  console.log("\n🖼️  Préparation des visuels carnet…");
+  await hydrateCarnetImages(seed);
+}
 
 console.log("\n📥  Initialisation additive (les contenus existants sont préservés)…\n");
 
 for (const [type, value] of Object.entries(seed)) {
+  if (process.env.CMS_ONLY && process.env.CMS_ONLY !== type) continue;
   process.stdout.write(`  ${type.padEnd(16)} `);
   try {
     if (singletons.includes(type)) {
@@ -245,6 +255,7 @@ for (const [type, value] of Object.entries(seed)) {
     }
     console.log(" ✅");
   } catch (err) {
+    if (process.env.CMS_ONLY) throw err;
     console.log(` ❌  ${err.message}`);
   }
 }

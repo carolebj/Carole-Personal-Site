@@ -3,9 +3,14 @@
 
 import { bookCoversBySlug, carnetImagesBySlug } from "./carnetImages";
 
+import { buildWorkDocuments } from "../app/portfolioWork";
+import fr from "../app/i18n/locales/fr";
+import en from "../app/i18n/locales/en";
+
 const L = (fr: string, en = "") => ({ fr, en });
 
 export const seedContent = {
+  workProject: buildWorkDocuments(fr.work.projects, en.work.projects),
   homePage: {
     id: "homePage",
     hero: {
