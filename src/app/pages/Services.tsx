@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { EditorialAsteriskIcon } from "../components/icons/EditorialAsteriskIcon";
 import { PAGE_MAIN } from "../components/layout/publicPage";
-import { ServiceArt, primaryAction, useServiceCatalogue } from "./ServiceCatalogue";
+import { ServiceArt, primaryAction, secondaryAction, useServiceCatalogue } from "./ServiceCatalogue";
 
 export default function Services() {
   const { services, loading, en, t } = useServiceCatalogue();
@@ -23,8 +23,8 @@ export default function Services() {
         </h1>
         <p className="mt-5 max-w-[48rem] text-pretty text-base leading-relaxed text-text-secondary sm:text-lg">
           {en
-            ? "Find the right support to clarify your message, create content or take your visual identity in a new direction."
-            : "Clarifier votre message, créer des contenus ou donner une nouvelle direction à votre image. Je vous accompagne là où vous en avez besoin."}
+            ? "I work with your team in French and English on editorial strategy, campaigns, content and visual identity."
+            : "Je travaille avec vos équipes en français et en anglais, de la ligne éditoriale à la gestion de vos campagnes, en passant par les contenus et l’identité visuelle."}
         </p>
 
         <div aria-busy={loading} className="mt-10 md:mt-14">
@@ -42,7 +42,7 @@ export default function Services() {
                       className={`group flex min-h-16 items-center justify-between gap-3 border-b border-current/25 py-4 last:border-0 focus-visible:outline-offset-4 md:py-3 ${active ? "text-text-accent" : "text-text-primary"}`}
                     >
                       <span className={`font-serif text-[clamp(1.56rem,2.9vw,2.65rem)] leading-[1.05] tracking-[-.03em] ${active ? "italic" : ""}`}>
-                        {service.title} {service.accent}
+                        {service.name}
                         {active && <EditorialAsteriskIcon className="ms-1 inline size-[.67em] align-top" />}
                       </span>
                       <ArrowRightIcon className="size-6 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
@@ -50,9 +50,9 @@ export default function Services() {
                   );
                 })}
               </nav>
-              <Link data-sound="card" to={`/services/${selected.slug}`} className="block" aria-label={`${t("services.openService")} · ${selected.title} ${selected.accent}`}>
+              <Link data-sound="card" to={`/services/${selected.slug}`} className="block" aria-label={`${t("services.openService")} · ${selected.name}`}>
                 {selected.art && <ServiceArt src={selected.art} />}
-                <p className="mt-4 font-serif text-2xl italic leading-none text-text-accent">{selected.title} {selected.accent}</p>
+                <p className="mt-4 font-serif text-2xl italic leading-none text-text-accent">{selected.name}</p>
                 <p className="mt-1 min-h-[4.5rem] text-[15px] leading-6 text-text-secondary">{selected.summary}</p>
               </Link>
             </div>
@@ -60,10 +60,17 @@ export default function Services() {
         </div>
 
         <section className="mt-12 flex flex-wrap items-center justify-between gap-5 border-t border-current/25 pt-6">
-          <h2 className="font-serif text-4xl">{en ? "Not sure which service fits?" : "Vous hésitez entre deux services ?"}</h2>
-          <Link className={primaryAction} data-sound="primary" to="/contact">
-            {en ? "Contact me" : "Me contacter"} <ArrowRightIcon className="size-5" />
-          </Link>
+          <h2 className="max-w-md text-balance font-serif text-4xl">{en ? "Where should we start?" : "Par où commencer ?"}</h2>
+          <div className="flex flex-wrap gap-3">
+            {services.length > 0 && (
+              <Link className={primaryAction} data-sound="primary" to="/services/orientation">
+                {t("nav.findService")} <ArrowRightIcon className="size-5" />
+              </Link>
+            )}
+            <Link className={secondaryAction} to="/services/orientation/devis">
+              {en ? "Request a quote" : "Demander un devis"}
+            </Link>
+          </div>
         </section>
       </div>
     </div>

@@ -3,34 +3,41 @@ import { useTranslation } from "react-i18next";
 import { useCmsCollection } from "../cms/cmsContent";
 import { toServiceViewModel } from "../cms/adapters";
 import type { CmsService } from "../cms/types";
+import { resolveBySlug, SERVICE_SLUG_ALIASES } from "./routing/resolveBySlug";
+import { offerSlugs } from "./serviceJourney/offerModel";
 
 const emptyServices: CmsService[] = [];
-const offers = [
-  ["strategie-editoriale", "editorial-strategy"],
-  ["communication-digitale", "digital-communication"],
-  ["creation-contenus", "content-creation"],
-  ["identite-visuelle", "visual-identity"],
-] as const;
+type Entry = Pick<ReturnType<typeof toServiceViewModel>, "slug" | "title" | "accent" | "description">
+  & Partial<ReturnType<typeof toServiceViewModel>>;
 
-type Offer = { slug: string; title: string; accent: string; description: string };
-
-// Curate the public entry points independently of the full service catalogue.
-export function usePublicOffers() {
+// A legacy slug may identify a published item, never an extra public offer.
+// The local identity entry is only for the offline catalogue, not an empty CMS.
+export function usePublicCatalogue() {
   const { t, i18n } = useTranslation();
-  const { data, usingCms } = useCmsCollection<CmsService>("service", emptyServices);
-  return useMemo(() => {
-    const catalogue: Offer[] = usingCms
+  const { data, usingCms, loading } = useCmsCollection<CmsService>("service", emptyServices);
+  const services = useMemo(() => {
+    const catalogue: Entry[] = usingCms
       ? data.map(service => toServiceViewModel(service, i18n.language))
-      : t("services.items", { returnObjects: true }) as Offer[];
-    return offers.flatMap(([fr, en]) => {
-      const item = catalogue.find(service => service.slug === fr || service.slug === en);
-      if (!item && (usingCms || fr !== "identite-visuelle")) return [];
-      if (fr === "communication-digitale" || fr === "identite-visuelle") {
-        const copy = t(fr === "communication-digitale" ? "services.visibility" : "services.identity",
-          { returnObjects: true }) as Omit<Offer, "slug">;
-        return [{ ...copy, slug: item?.slug ?? (i18n.language.startsWith("en") ? en : fr) }];
-      }
-      return item ? [item] : [];
+      : t("services.items", { returnObjects: true }) as Entry[];
+    return offerSlugs.flatMap(slug => {
+      const item = resolveBySlug(catalogue, slug, SERVICE_SLUG_ALIASES);
+      if (!item && (usingCms || slug !== "identite-visuelle")) return [];
+      const copy = slug === "communication-digitale" || slug === "identite-visuelle"
+        ? t(slug === "communication-digitale" ? "services.visibility" : "services.identity",
+          { returnObjects: true }) as Pick<Entry, "title" | "accent" | "description">
+        : undefined;
+      const label = copy ?? item;
+      if (!label) return [];
+      const accent = i18n.language.startsWith("fr") ? label.accent.toLocaleLowerCase("fr") : label.accent;
+      return [{
+        ...item, slug, title: label.title, accent, name: [label.title, accent].filter(Boolean).join(" "),
+        description: usingCms && item ? item.description : label.description,
+      }];
     });
   }, [data, usingCms, i18n.language, t]);
+  return { services, usingCms, loading };
+}
+
+export function usePublicOffers() {
+  return usePublicCatalogue().services;
 }

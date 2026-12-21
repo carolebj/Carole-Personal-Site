@@ -1,165 +1,229 @@
-import { normalizeSlug, SERVICE_SLUG_ALIASES } from "../routing/resolveBySlug";
+import type { OfferSlug } from "../serviceJourney/offerModel";
 
-type Note = {
-  benefit: string;
-  examples: { label: string; title: string; body: string; link?: [string,string] }[];
-  outcomes: [string, string][];
+type Example = { label: string; title: string; body: string; url?: string };
+type Folio = { benefit: string; actions: string[]; deliveries: string[]; examples: Example[] };
+
+// Illustrations represent the discipline. Client work is credited in the examples.
+const illustrations: Record<OfferSlug, string> = {
+  "strategie-editoriale": "strategie",
+  "communication-digitale": "communication",
+  "creation-contenus": "contenus",
+  "identite-visuelle": "identite",
 };
 
-type Folio = { image: string; fr: Note; en: Note };
+// Supporting images for a service are not portfolio pages or home selections.
+export const identityExamples = [
+  {
+    id: "fedhouse",
+    title: "Fed’s House Event",
+    source: "https://www.behance.net/gallery/238190315/Identit-visuelle-FedHouse",
+    discipline: {fr: "Papeterie événementielle", en: "Event stationery"},
+    summary: {fr: "Sur la carte, une fleur accompagne le nom. À l’intérieur de l’enveloppe, elle se répète jusqu’à former un motif.", en: "A flower sits above the name on the card. Inside the envelope, the same flower becomes a repeating pattern."},
+    coverImage: {url: "/cms/work/fedhouse.webp", alt: {fr: "Pile de cartes violettes Fed’s House Event posée sur des cartes framboise.", en: "A stack of purple Fed’s House Event cards on a field of raspberry cards."}},
+    detailImage: {url: "/cms/work/fedhouse-detail.webp", alt: {fr: "Enveloppe violette ouverte sur une doublure à motif floral, avec les cartons assortis.", en: "An open purple envelope with a floral lining alongside matching invitation cards."}},
+  },
+  {
+    id: "kares",
+    title: "Kare’s Couture et Tricot",
+    source: "https://www.behance.net/gallery/196622537/Kares-Couture-et-Tricot",
+    discipline: {fr: "Logotype et textile", en: "Lettering and textiles"},
+    summary: {fr: "Une aiguille dessine le K de Kare’s. Le fil poursuit le geste jusqu’au reste du nom.", en: "A needle forms the K in Kare’s. A strand of thread carries the stroke into the rest of the name."},
+    coverImage: {url: "/cms/work/kares.webp", alt: {fr: "Signature noire de Kare’s sur un pull en maille crème, sur fond framboise.", en: "Black Kare’s lettering on a cream knit sweater against a raspberry background."}},
+    detailImage: {url: "/cms/work/kares-detail.webp", alt: {fr: "Trois pelotes de laine pastel entourées d’étiquettes portant la signature Kare’s.", en: "Three pastel skeins of yarn with paper labels featuring the Kare’s wordmark."}},
+  },
+  {
+    id: "mhdjr",
+    title: "MHDJR Group",
+    source: "https://www.behance.net/gallery/238175703/MHDJR-GROUP-Brand-guideline",
+    discipline: {fr: "Système de marque", en: "Brand system"},
+    summary: {fr: "Sur le bleu du textile, le logo passe au blanc. La flèche qui traverse le carré reste son point de repère.", en: "The logo turns white on blue fabric. The arrow crossing the square is what makes the mark recognisable."},
+    coverImage: {url: "/cms/work/mhdjr.webp", alt: {fr: "Logo blanc de MHDJR Group sur la poitrine d’un tee-shirt bleu.", en: "White MHDJR Group logo on the chest of a blue T-shirt."}},
+    detailImage: {url: "/cms/work/mhdjr-detail.webp", alt: {fr: "Cinq versions du logo MHDJR Group sur fonds blanc, bleu, jaune et noir.", en: "Five versions of the MHDJR Group logo on white, blue, yellow and black."}},
+  },
+  {
+    id: "rachel-ursula",
+    title: "Coach Rachel Ursula",
+    source: "https://www.behance.net/gallery/238191485/Charte-graphique-Coach-Rachel-Ursula",
+    discipline: {fr: "Charte graphique", en: "Brand guidelines"},
+    summary: {fr: "Trois cœurs bleus forment une fleur autour d’un centre orange. Le signe change d’échelle d’un support à l’autre.", en: "Three blue hearts form a flower around an orange centre. The symbol changes scale from one piece of stationery to the next."},
+    coverImage: {url: "/cms/work/rachel-ursula.webp", alt: {fr: "Papier à en-tête, enveloppe et carte orange de Coach Rachel Ursula sur un bureau rose poudré.", en: "Coach Rachel Ursula letterhead, envelope and orange business card on a blush desk."}},
+    detailImage: {url: "/cms/work/rachel-ursula-detail.webp", alt: {fr: "Planche de la charte présentant la fleur bleue et orange et le nom Coach Rachel Ursula.", en: "A page of the guidelines showing the blue and orange flower beside the name Coach Rachel Ursula."}},
+  },
+];
 
-const wegal = "https://fr.linkedin.com/posts/wegal-space_wegalspace-coworkingbenin-networking-activity-7367239433928073216-TATX";
-const profile = "https://womenintech.bj/membre/tonoukouen-medessoua-carole/";
-const invitation = "https://fr.linkedin.com/posts/investir-au-b%C3%A9nin_%C3%AAtes-vous-entrepreneur-ou-souhaitez-vous-activity-7214348639916224512-Fkpn";
-const banner = "https://www.behance.net/gallery/168908205/Banniere-Facebook-Divine-shoes";
-const thumbnail = "https://www.behance.net/gallery/192011713/Miniature-youtube";
-const slingshot = "https://www.behance.net/gallery/189934439/Slingshot-logo";
-const museard = "https://www.behance.net/gallery/168907447/Logo-Museard";
-
-// Companion editorial spreads, never a substitute for the CMS catalogue.
-// Only resolved, visible services get a spread. Images illustrate the discipline,
-// not a client's original artwork. Links lead to the actual work or context.
-const folios: Record<string, Folio> = {
+const french: Record<OfferSlug, Folio> = {
   "strategie-editoriale": {
-    image: "strategie",
-    fr: {
-      benefit: "Vous avez beaucoup à dire. Je vous aide à choisir les sujets qui méritent une place dans votre calendrier et le ton juste pour en parler.",
-      examples: [
-        { label: "Wegal Space", title: "Calendrier éditorial", body: "Chez Wegal Space, je préparais les sujets pour Facebook, LinkedIn, le blog et la newsletter.", link: ["Voir la publication", wegal] },
-        { label: "Exemple de méthode", title: "Un petit déjeuner entre coworkers", body: "Sur LinkedIn, je raconterais la rencontre. Dans la newsletter, je retiendrais un conseil utile aux personnes qui n’ont pas pu venir." },
-      ],
-      outcomes: [
-        ["Vos sujets", "Une sélection de thèmes tirés des questions que vos clients vous posent vraiment."],
-        ["Votre voix", "Des exemples de formulations pour que toute l’équipe puisse écrire dans le même esprit."],
-        ["Votre calendrier", "Un fil conducteur qui relie chaque sujet à un public, un format et un moment."],
-      ],
-    },
-    en: {
-      benefit: "You have plenty to say. I help you decide what deserves a place in your calendar and find the right voice for it.",
-      examples: [
-        { label: "Wegal Space", title: "Editorial calendar", body: "At Wegal Space I planned content for Facebook, LinkedIn, the blog and the newsletter.", link: ["View the post", wegal] },
-        { label: "Illustrative example", title: "A coworking breakfast", body: "On LinkedIn I’d tell the story of the gathering. In the newsletter I’d share a tip for people who missed it." },
-      ],
-      outcomes: [
-        ["Topics", "A set of themes drawn from questions your customers actually ask."],
-        ["Voice", "Writing samples that help everyone on the team sound like the same brand."],
-        ["Calendar", "A plan that matches each topic with its audience, format and timing."],
-      ],
-    },
+    benefit: "Je vous aide à choisir les sujets, les mots et les formats qui répondent aux questions de vos clients. Votre équipe sait ensuite quoi publier et pourquoi.",
+
+    actions: [
+      "Examiner les contenus existants et les questions reçues par l’équipe.",
+      "Choisir les publics prioritaires, les messages et les angles. Définir le ton en français et, si nécessaire, en anglais.",
+      "Choisir les canaux et une fréquence réaliste. Tester les choix sur un mois type."
+    ],
+    deliveries: [
+      "Diagnostic commenté : quoi garder, arrêter ou essayer.",
+      "Guide éditorial : public, message, preuve, ton et exemples de formulations pour chaque axe.",
+      "Calendrier type sur quatre semaines avec sujet, format, canal et objectif. Exemple : une FAQ sur les critères avant un portrait de participante."
+    ],
+    examples: [
+      {
+        label: "Investir au Bénin",
+        title: "Construire la ligne éditoriale",
+        body: "J’ai contribué à la stratégie éditoriale d’Investir au Bénin et à sa mise en œuvre.",
+        url: "https://womenintech.bj/membre/tonoukouen-medessoua-carole/"
+      },
+      {
+        label: "Wegal Space",
+        title: "Choisir les sujets du calendrier",
+        body: "Chez Wegal, j’ai participé à la planification des contenus du blog et des réseaux sociaux."
+      }
+    ]
   },
   "communication-digitale": {
-    image: "communication",
-    fr: {
-      benefit: "Du premier message à la dernière relance, je coordonne vos publications et les échanges avec votre communauté pour que chacun sache comment participer.",
-      examples: [
-        { label: "Investir au Bénin", title: "Vendredi de l’Entrepreneur", body: "J’ai animé les réseaux et créé des visuels pour Investir au Bénin. Cette invitation présente les intervenantes et les sujets abordés avant de proposer une inscription.", link: ["Voir l’invitation", invitation] },
-        { label: "Wegal Space", title: "La vie du coworking", body: "Je coordonnais les publications sur plusieurs canaux. Ce retour sur un petit déjeuner montre comment faire découvrir le lieu à travers ses membres.", link: ["Lire le compte rendu", wegal] },
-      ],
-      outcomes: [
-        ["Avant", "Un calendrier partagé qui précise ce qu’il faut annoncer, à qui et sur quel canal."],
-        ["Pendant", "Des publications coordonnées et des réponses aux questions qui reviennent dans les échanges."],
-        ["Après", "Un bilan de campagne pour décider des messages à reprendre et des formats à revoir."],
-      ],
-    },
-    en: {
-      benefit: "From the first announcement to the final reminder, I coordinate posts and community conversations so people know how to take part.",
-      examples: [
-        { label: "Investir au Bénin", title: "Vendredi de l’Entrepreneur", body: "I managed social channels and designed graphics for Investir au Bénin. This invitation introduces the speakers and topics before asking people to register.", link: ["View the invitation", invitation] },
-        { label: "Wegal Space", title: "Life at a coworking space", body: "I coordinated posts across channels. This breakfast recap introduces the space through the people who use it.", link: ["Read the recap", wegal] },
-      ],
-      outcomes: [
-        ["Before", "A shared calendar of announcements, audiences and channels."],
-        ["During", "Coordinated posts and answers to the questions your community keeps asking."],
-        ["After", "A campaign review to decide which messages to keep and which formats to rethink."],
-      ],
-    },
+    benefit: "Je gère vos réseaux sociaux et coordonne la communication de vos campagnes et événements. Avec votre équipe, je précise qui prépare quoi, qui valide et quand publier.",
+
+    actions: [
+      "Réseaux sociaux : programmer et publier selon le mandat, suivre les réactions et organiser les réponses.",
+      "Campagne : établir le calendrier, préparer les consignes pour chaque intervenant et suivre les validations.",
+      "Événement : coordonner les annonces, la couverture et le bilan avec les équipes sur place ou à distance."
+    ],
+    deliveries: [
+      "Planning opérationnel partagé avec responsables, échéances, canaux et statuts.",
+      "Selon la mission : file de publications programmées, kit de diffusion pour les partenaires ou feuille de route avant, pendant et après l’événement.",
+      "Bilan daté : actions réalisées, résultats disponibles par canal et ajustements proposés."
+    ],
+    examples: [
+      {
+        label: "Wegal Space",
+        title: "Coordonner les prises de parole",
+        body: "Je coordonnais la communication des programmes et supervisais les supports visuels avec l’équipe."
+      },
+      {
+        label: "Exemple de mission",
+        title: "Ouvrir les inscriptions à un événement",
+        body: "Je prépare les annonces, répartis les validations et donne aux partenaires les textes et visuels à relayer. Après la rencontre, je rassemble les temps forts."
+      }
+    ]
   },
   "creation-contenus": {
-    image: "contenus",
-    fr: {
-      benefit: "Vous m’apportez un entretien, une idée ou des notes en vrac. J’en tire un article, un visuel ou un script qui donne envie de s’arrêter.",
-      examples: [
-        { label: "Divine Shoes", title: "Bannière Facebook", body: "Sur une couverture de page, la composition doit laisser de la place à la photo de profil et rester lisible sur mobile.", link: ["Voir la bannière", banner] },
-        { label: "YouTube", title: "Miniature vidéo", body: "La miniature doit annoncer le sujet en un coup d’œil, même au milieu des autres vidéos suggérées.", link: ["Voir la miniature", thumbnail] },
-      ],
-      outcomes: [
-        ["L’angle", "Le point de départ de l’article ou la première phrase qui donne envie de faire défiler le carrousel."],
-        ["Le contenu", "Un texte rédigé, un script à tourner ou une composition graphique, selon le projet."],
-        ["Les variantes", "Des accroches, des légendes et des formats adaptés à chaque canal retenu."],
-      ],
-    },
-    en: {
-      benefit: "Bring me an interview, a rough idea or a page of notes. I’ll turn it into an article, visual or script worth stopping for.",
-      examples: [
-        { label: "Divine Shoes", title: "Facebook cover", body: "A cover needs room for the profile picture and a composition that reads well on mobile.", link: ["See the cover", banner] },
-        { label: "YouTube", title: "Video thumbnail", body: "The image needs to convey the subject at a glance among other suggested videos.", link: ["See the thumbnail", thumbnail] },
-      ],
-      outcomes: [
-        ["The angle", "An opening for your article or a line that draws people into a carousel."],
-        ["The piece", "Finished copy, a script ready to shoot or a graphic, depending on the project."],
-        ["Adaptations", "Headlines, captions and formats tailored to the channels you choose."],
-      ],
-    },
-  },
-  "audit-consulting": {
-    image: "audit",
-    fr: {
-      benefit: "Vous publiez régulièrement, mais les demandes se font rares. Je regarde le chemin entre vos contenus et la prise de contact pour repérer ce qui mérite de changer en premier.",
-      examples: [
-        { label: "Investir au Bénin", title: "Suivi des campagnes", body: "Je suivais les performances des campagnes pour déterminer quelles publications ajuster.", link: ["Voir mon parcours", profile] },
-        { label: "Exemple de diagnostic", title: "Des clics, peu d’inscriptions", body: "Avant de changer le visuel, je vérifierais sur téléphone si la date, le lieu et le formulaire sont faciles à trouver." },
-      ],
-      outcomes: [
-        ["Les constats", "Une lecture commentée de vos profils, de vos publications et du parcours qui suit le clic."],
-        ["Les priorités", "Des corrections classées selon leur effet attendu et l’effort qu’elles demandent."],
-        ["Le suivi", "Pour chaque changement important, un signe à surveiller pour savoir s’il est utile."],
-      ],
-    },
-    en: {
-      benefit: "You post regularly, but enquiries are few and far between. I follow the path from your content to your contact form and help you decide what to fix first.",
-      examples: [
-        { label: "Investir au Bénin", title: "Campaign monitoring", body: "I tracked campaign performance to decide which posts to adjust.", link: ["View my background", profile] },
-        { label: "Illustrative example", title: "Clicks but few registrations", body: "Before changing the artwork I’d check how easy it is to find the date, venue and form on a phone." },
-      ],
-      outcomes: [
-        ["Findings", "An annotated review of your profiles, posts and the steps that follow a click."],
-        ["Priorities", "Changes ranked by likely impact and how much work they take."],
-        ["Follow-up", "A way to tell whether each major change is helping."],
-      ],
-    },
+    benefit: "Je transforme vos ressources en articles, publications, carrousels ou scripts courts, prêts à utiliser sur les canaux que vous avez choisis.",
+
+    actions: [
+      "Recueillir les informations, vérifier les sources fournies et choisir un angle.",
+      "Rédiger et adapter le texte au support. Concevoir les visuels dans l’identité existante si demandé.",
+      "Adapter les versions française et anglaise au lectorat, puis préparer les fichiers pour diffusion."
+    ],
+    deliveries: [
+      "Article : titre, introduction, texte structuré et proposition de description pour le référencement.",
+      "Carrousel : déroulé, visuels exportés par écran, légende et texte alternatif.",
+      "Vidéo courte : accroche, script, indications de plans et textes à l’écran. Choisir les formats à la commande."
+    ],
+    examples: [
+      {
+        label: "Women’It",
+        title: "Présenter le programme en vidéo",
+        body: "J’ai présenté la deuxième phase du programme de Je Veux Briller dans sa vidéo d’appel à candidatures.",
+        url: "https://womenit.jvb.bj/inscriptions-phase-2-lancees"
+      },
+      {
+        label: "Light Innovation",
+        title: "Écrire pour le web",
+        body: "J’ai rédigé des articles optimisés pour la recherche et mis à jour des contenus du site."
+      }
+    ]
   },
   "identite-visuelle": {
-    image: "identite",
-    fr: {
-      benefit: "Votre marque doit rester reconnaissable sur une enseigne comme dans un tout petit avatar. Je dessine le signe et les repères qui relient vos supports.",
-      examples: [
-        { label: "Portfolio · Logotype", title: "Slingshot", body: "Un logo à observer en petit format : quelle silhouette reconnaît-on encore dans un avatar ?", link: ["Voir sur Behance", slingshot] },
-        { label: "Portfolio · Logotype", title: "Museard", body: "Un autre regard sur le mot-symbole : quel rôle jouent la forme et l’espacement des lettres dans la reconnaissance du nom ?", link: ["Voir sur Behance", museard] },
-      ],
-      outcomes: [
-        ["Le signe", "Un logo et les variantes dont vous avez besoin pour les petits et les grands formats."],
-        ["L’univers visuel", "Des couleurs et des typographies à associer sur vos supports imprimés et numériques."],
-        ["Le guide", "Des règles simples et des exemples pour garder le même fil d’un support à l’autre."],
-      ],
-    },
-    en: {
-      benefit: "Your brand should feel familiar on a shopfront and in a tiny avatar. I design the mark and the visual cues that connect the two.",
-      examples: [
-        { label: "Portfolio · Logo", title: "Slingshot", body: "Look at the mark at avatar size. Which shapes are still recognisable?", link: ["View on Behance", slingshot] },
-        { label: "Portfolio · Logo", title: "Museard", body: "How do letter shapes and spacing help us recognise a name?", link: ["View on Behance", museard] },
-      ],
-      outcomes: [
-        ["The mark", "A logo and the variations you need at different sizes."],
-        ["The visual language", "Colours and typefaces that work together in print and on screen."],
-        ["The guide", "Clear rules and examples to help you keep each application consistent."],
-      ],
-    },
-  },
+    benefit: "Je conçois les signes, les couleurs et les règles graphiques qui rendent votre marque reconnaissable sur les supports que vous utilisez vraiment.",
+
+    actions: [
+      "Clarifier la personnalité de la marque et examiner ce qui existe déjà.",
+      "Composer une planche de direction visuelle, puis travailler le signe si nécessaire, les couleurs, les caractères et le style des images.",
+      "Tester le système sur les supports prioritaires et expliquer comment le réutiliser."
+    ],
+    deliveries: [
+      "Si logo : versions couleur, monochrome et petit format, exports SVG, PNG et PDF selon usage.",
+      "Si identité complète : palette écran et impression selon besoin, typographies et licences à prévoir, règles de composition et guide illustré.",
+      "Applications à choisir : avatar, modèle de publication, couverture de dossier ou autre support défini au devis."
+    ],
+    examples: [],
+  }
 };
 
-export function serviceFolio(slug: string, language: string) {
-  const key = normalizeSlug(slug, SERVICE_SLUG_ALIASES);
-  if (!key || !Object.prototype.hasOwnProperty.call(folios, key)) return undefined;
-  const folio = folios[key];
-  return { ...folio[language.startsWith("en") ? "en" : "fr"], image: folio.image };
+const identityEn = {
+  benefit: "I design a recognisable mark and a visual system that work on the materials you actually use.",
+
+  actions: ["Clarify what your brand should convey and review what you already have.", "Explore the visual direction, then develop the mark, colours, typography and image style as needed.", "Test the system on your priority materials and show you how to use it again."],
+  deliveries: ["For a logo: colour, monochrome and small-size variants, with SVG, PNG and PDF exports as needed.", "For a full identity: colours for screen and print, typography, any licences needed, layout rules and an illustrated guide.", "Agreed applications, such as an avatar, a post template or a document cover."],
+  examples: [],
+};
+
+const english: Record<OfferSlug, Folio> = {
+  "strategie-editoriale": {
+    benefit: "I help you choose topics, language and formats that answer your customers’ questions. Your team knows what to publish and why.",
+
+    actions: [
+      "Review your current content and the questions your team receives.",
+      "Choose audiences, key messages and angles. Set the tone in English and French as needed.",
+      "Choose the right channels and test a realistic publishing schedule over a sample month.",
+    ],
+    deliveries: [
+      "An annotated review of what to keep, stop or try.",
+      "Editorial guidelines with audiences, messages, evidence, tone and sample wording for each theme.",
+      "A four-week calendar with a topic, format, channel and objective for each piece.",
+    ],
+    examples: [
+      { ...french["strategie-editoriale"].examples[0], title: "Defining an editorial direction", body: "I contributed to Investir au Bénin’s editorial strategy and helped put it into practice." },
+      { label: "Wegal Space", title: "Choosing topics for the calendar", body: "At Wegal, I helped plan blog posts and social content." },
+    ],
+  },
+  "communication-digitale": {
+    benefit: "I manage your social channels and coordinate communication for campaigns and events. Together we agree on responsibilities, approvals and timing.",
+
+    actions: [
+      "Schedule and publish agreed posts, monitor reactions and coordinate replies.",
+      "Plan the campaign, brief each contributor and track approvals.",
+      "Coordinate announcements, coverage and follow-up with your event team on site or remotely.",
+    ],
+    deliveries: [
+      "A shared schedule with owners, deadlines, channels and status.",
+      "Scheduled posts, a partner kit or a roadmap covering each stage of the event, depending on the assignment.",
+      "A dated report covering actions, available results by channel and suggested changes.",
+    ],
+    examples: [
+      { label: "Wegal Space", title: "Coordinating communications", body: "I coordinated programme communications and supervised visual materials with the team." },
+      { label: "Sample assignment", title: "Opening event registration", body: "I prepare announcements, organise approvals and give partners copy and visuals to share. After the event, I collect the highlights." },
+    ],
+  },
+  "creation-contenus": {
+    benefit: "I turn your material into articles, posts, carousels or short scripts ready for your chosen channels.",
+
+    actions: [
+      "Gather information, review the sources you provide and choose an angle.",
+      "Adapt the writing to each format and create visuals using your existing identity if needed.",
+      "Adapt the English and French versions to their audiences and prepare files for publication.",
+    ],
+    deliveries: [
+      "Article: headline, introduction, structured copy and suggested search description.",
+      "Carousel: sequence, exported slides, caption and alternative text.",
+      "Short video: hook, script, shot suggestions and on-screen text. We agree on formats before starting.",
+    ],
+    examples: [
+      { ...french["creation-contenus"].examples[0], title: "Introducing a programme on video", body: "I presented the second phase of Je Veux Briller in its call for applications video." },
+      { label: "Light Innovation", title: "Writing for the web", body: "I wrote search-friendly articles and updated website content." },
+    ],
+  },
+  "identite-visuelle": identityEn,
+};
+
+export function serviceFolio(slug: OfferSlug, language: string) {
+  const en = language.startsWith("en");
+  const entry = (en ? english : french)[slug];
+  return {
+    ...entry,
+    image: illustrations[slug],
+    examples: entry.examples.map(({ url, ...example }) => ({
+      ...example,
+      link: url ? [en ? "View source" : "Voir la source", url] as const : undefined,
+    })),
+  };
 }

@@ -1,12 +1,12 @@
 import { usePublicOffers } from "../usePublicOffers";
 import { MediaImage } from "./MediaImage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigation } from "react-router";
+import { Link, NavLink, useLocation, useNavigation } from "react-router";
 import {
   Bars3Icon,
   RectangleStackIcon,
   DocumentTextIcon,
-  CalculatorIcon,
+  MapIcon,
   ComputerDesktopIcon,
   MoonIcon,
   SunIcon,
@@ -41,6 +41,9 @@ const EMPTY_BLOG_POSTS: CmsBlogPost[] = [];
 
 type DesktopMenu = "profile" | "services" | "carnet";
 type MobileAccordion = DesktopMenu | null;
+// Pale plum signals interaction or the current route, never a resting tool.
+const serviceToolStyle = "min-h-12 items-center border border-border-subtle bg-surface-page-muted text-text-primary transition-colors hover:border-border-accent hover:bg-surface-accent-muted hover:text-text-accent aria-[current=page]:border-border-accent aria-[current=page]:bg-surface-accent-muted aria-[current=page]:text-text-accent";
+
 type ServiceMenuKey = "editorial" | "audit" | "communication" | "content" | "identity" | "other";
 
 const getServiceMenuKey = (slug: string, index: number): ServiceMenuKey => {
@@ -284,7 +287,7 @@ export default function Navbar() {
   const shouldReduceMotion = useReducedMotion();
   const location = useLocation();
   const { location: pendingLocation } = useNavigation();
-  const { data: cmsBlogPosts, usingCms: usingCmsBlogPosts } = useCmsCollection<CmsBlogPost>("blogPost", EMPTY_BLOG_POSTS);
+  const { data: cmsBlogPosts, usingCms: usingCmsBlogPosts, loading: loadingBlogPosts } = useCmsCollection<CmsBlogPost>("blogPost", EMPTY_BLOG_POSTS);
   const locale = i18n.language;
   const services = usePublicOffers();
   const legacyBlogPosts = useMemo(
@@ -297,7 +300,7 @@ export default function Navbar() {
       : legacyBlogPosts,
     [cmsBlogPosts, legacyBlogPosts, locale, usingCmsBlogPosts],
   );
-  const menuHighlight = menuHighlights.find((post) => post.featured) ?? menuHighlights[0];
+  const menuHighlight = loadingBlogPosts ? undefined : menuHighlights.find((post) => post.featured) ?? menuHighlights[0];
   const menuHighlightImage = cmsImageUrl(menuHighlight?.coverImage) || blogAbstractEditorial;
   const menuHighlightIsCaseStudy = menuHighlight?.category.toLowerCase().includes("case")
     || menuHighlight?.category.toLowerCase().includes("étude");
@@ -712,14 +715,15 @@ export default function Navbar() {
                                 {t("nav.ourServices")}
                               </h3>
                               <div className="flex flex-wrap items-center gap-2">
-                                <Link
-                                  to="/estimer-mon-projet"
+                                <NavLink
+                                  end
+                                  to="/services/orientation"
                                   onClick={() => updateDesktopMenu(null)}
-                                  className="inline-flex h-12 items-center gap-2 rounded-full border border-border-accent/35 bg-surface-accent-muted px-3.5 text-[11px] font-semibold text-text-accent transition hover:border-border-accent hover:bg-surface-accent"
+                                  className={`${serviceToolStyle} inline-flex gap-2 rounded-full px-3.5 py-2 text-[11px] font-semibold`}
                                 >
-                                  <CalculatorIcon className="size-4" />
-                                  {t("nav.projectEstimator")}
-                                </Link>
+                                  <MapIcon aria-hidden="true" className="size-[18px] shrink-0" />
+                                  {t("nav.findService")}
+                                </NavLink>
                                 <Link
                                   to="/services"
                                   onClick={() => updateDesktopMenu(null)}
@@ -748,7 +752,7 @@ export default function Navbar() {
                                         >
                                           <span className="block min-w-0">
                                             <span className="block text-[14px] font-semibold leading-5 text-text-primary group-hover:text-text-accent">
-                                              {service.title} {service.accent}
+                                              {service.name}
                                             </span>
                                             <span className="mt-0.5 block text-[11px] leading-4 text-text-secondary">
                                               {t(`nav.serviceDescription${service.menuKey[0].toUpperCase()}${service.menuKey.slice(1)}`)}
@@ -775,7 +779,7 @@ export default function Navbar() {
                                   src={menuHighlightImage}
                                   alt=""
                                   aria-hidden="true"
-                                  className="h-full w-full rounded-lg object-cover"
+                                  className="h-full w-full rounded-lg object-cover object-[center_23%]"
                                 />
                               </div>
                               <h4 className="mt-3 line-clamp-3 text-[17px] font-semibold leading-[1.25] text-text-primary">
@@ -1046,18 +1050,19 @@ export default function Navbar() {
                               >
                                 {t("nav.allServices")}
                               </Link>
-                              <Link
-                                to="/estimer-mon-projet"
+                              <NavLink
+                                end
+                                to="/services/orientation"
                                 onClick={() => {
                                   setIsMobileMenuOpen(false);
                                   setOpenMobileAccordion(null);
                                 }}
-                                className="flex items-center gap-3 rounded-lg border border-border-accent/30 bg-surface-accent-muted px-3 py-3 text-left text-text-accent transition hover:bg-surface-accent"
+                                className={`${serviceToolStyle} flex gap-3 rounded-lg px-3 py-3 text-left`}
                               >
-                                <CalculatorIcon className="size-5 shrink-0" />
-                                <span className="min-w-0 flex-1 text-[13px] font-semibold">{t("nav.projectEstimator")}</span>
+                                <MapIcon aria-hidden="true" className="size-5 shrink-0" />
+                                <span className="min-w-0 flex-1 text-[13px] font-semibold">{t("nav.findService")}</span>
                                 <ArrowRightIcon className="size-4 shrink-0" />
-                              </Link>
+                              </NavLink>
                               {serviceMenuGroups.map((group) => (
                                 <section key={group.key}>
                                   <h4 className="text-[10px] font-semibold uppercase tracking-[1.6px] text-[#99857c] dark:text-[#aa9b94]">
@@ -1074,7 +1079,7 @@ export default function Navbar() {
                                         }}
                                         className="rounded-md py-2 text-[14px] font-medium leading-5 text-nav-text-secondary"
                                       >
-                                        {service.title} {service.accent}
+                                        {service.name}
                                       </Link>
                                     ))}
                                   </div>

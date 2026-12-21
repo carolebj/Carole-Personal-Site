@@ -36,8 +36,7 @@ import { homeServiceAccents, serviceIcons } from "../components/serviceStyle";
 
 type Service = {
   slug: string;
-  title: string;
-  accent: string;
+  name: string;
   description: string;
 };
 
@@ -450,9 +449,7 @@ function ServiceBentoCardContent({ service, index }: { service: Service; index: 
           : <InlineIcon src={icon} className={`size-5 ${accent.glyph}`} />}
       </span>
       <h3 className="relative mt-6 font-serif text-[24px] leading-7 text-text-primary dark:text-text-primary">
-        {service.title}
-        <br />
-        <span className={`italic ${accent.title}`}>{service.accent}</span>
+        {service.name}
       </h3>
       <p className="relative mt-4 wrap-anywhere text-sm leading-6 text-text-secondary dark:text-[#ded7d2]">
         {service.description}
@@ -1743,16 +1740,16 @@ export default function Home() {
             </p>
             <div className="mt-8 grid w-full max-w-[25rem] grid-cols-1 gap-3 min-[460px]:flex min-[460px]:max-w-none min-[460px]:flex-wrap">
               <Link
-                to="/contact"
+                to="/services"
                 className="inline-flex h-12 min-w-0 items-center justify-center whitespace-nowrap rounded-full bg-[#1c1b1b] px-6 text-center text-[12px] font-semibold uppercase leading-4 tracking-[1px] text-[#fcf9f8] shadow-[0_14px_32px_rgba(28,27,27,0.13)] transition hover:bg-[#854d63] dark:bg-[#f8f1ec] dark:text-[#1c1415] dark:hover:bg-[#f0adc4] min-[460px]:min-w-[144px] md:h-[52px] md:min-w-[176px] md:px-8 md:tracking-[1px]"
               >
-                {usingCms ? localized(heroData?.primaryCta, locale) : t("hero.primaryCta")}
+                {t("hero.secondaryCta")}
               </Link>
               <Link
-                to="/services"
+                to="/contact"
                 className="inline-flex h-12 min-w-0 items-center justify-center whitespace-nowrap rounded-full border border-[#1c1b1b]/20 px-6 text-center text-[12px] font-semibold uppercase leading-4 tracking-[1px] text-text-primary transition hover:border-[#854d63] hover:bg-[#ffd9e4]/44 hover:text-text-accent dark:border-white/20 dark:text-text-primary dark:hover:border-[#f0adc4] dark:hover:bg-[#854d63]/30 dark:hover:text-[#f0adc4] min-[460px]:min-w-[144px] md:h-[52px] md:min-w-[172px] md:px-8 md:tracking-[1px]"
               >
-                {t("hero.secondaryCta")}
+                {usingCms ? localized(heroData?.primaryCta, locale) : t("hero.primaryCta")}
               </Link>
             </div>
           </motion.div>
@@ -2144,9 +2141,18 @@ export default function Home() {
               );
             })}
           </div>
+          {services.length > 1 && (
+            <p className="mt-5 flex flex-wrap items-center gap-x-3 text-sm text-text-secondary">
+              {t("nav.serviceHelp")}
+              <Link to="/services/orientation" className="group inline-flex min-h-12 items-center gap-2 font-semibold text-text-accent hover:underline">
+                <span className="text-balance">{t("nav.serviceHelpAction")}</span>
+                <ArrowRightIcon className="size-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+              </Link>
+            </p>
+          )}
           {isDev && SHOW_SERVICE_BENTO_TUNING_PANEL ? (
             <ServiceBentoTuningPanel
-              serviceLabels={services.map((service) => `${service.title} ${service.accent}`)}
+              serviceLabels={services.map((service) => service.name)}
               tuning={serviceBentoTuning}
               onSpanChange={handleServiceBentoSpanChange}
               onNumberChange={handleServiceBentoNumberChange}

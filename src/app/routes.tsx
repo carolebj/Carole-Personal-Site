@@ -104,6 +104,16 @@ export const router = createBrowserRouter([
         ErrorBoundary: RouteErrorBoundary,
       },
       {
+        path: "services/orientation",
+        lazy: async () => ({ Component: (await import("./pages/OfferOrientation")).default }),
+        ErrorBoundary: RouteErrorBoundary,
+      },
+      {
+        path: "services/:slug/devis",
+        lazy: async () => ({ Component: (await import("./pages/OfferQuote")).default }),
+        ErrorBoundary: RouteErrorBoundary,
+      },
+      {
         path: "services/brief-design",
         Component: () => <Navigate to="/services/identite-visuelle/brief-client" replace />,
         ErrorBoundary: RouteErrorBoundary,

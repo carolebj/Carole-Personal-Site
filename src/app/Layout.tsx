@@ -1,3 +1,4 @@
+import { ProjectDraftProvider } from "./serviceJourney/ProjectDraft";
 import { useEffect } from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -57,7 +58,9 @@ export default function Layout() {
                   tabIndex={-1}
                   className={`outline-none ${PAGE_SCROLL_MARGIN}`}
                 >
-                  <Outlet />
+                  <ProjectDraftProvider>
+                    <Outlet />
+                  </ProjectDraftProvider>
                 </main>
                 <Footer />
               </>

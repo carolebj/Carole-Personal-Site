@@ -190,6 +190,9 @@ const en = {
     openService: "Open service",
     ourServices: "Our Services",
     allServices: "View all services",
+    findService: "Find the right service",
+    serviceHelp: "Not sure which service fits?",
+    serviceHelpAction: "Find the right service for your project",
     serviceCategoryStrategy: "Strategy & direction",
     serviceCategoryContent: "Content & activation",
     serviceCategoryBrand: "Brand & design",
@@ -218,7 +221,7 @@ const en = {
     description:
       "I coordinate your content, campaigns, and visibility efforts in both French and English so your brand speaks with one clear voice.",
     primaryCta: "Let's talk",
-    secondaryCta: "My services",
+    secondaryCta: "Explore my services",
     badgeTop: "Carole Tonoukouen",
     badgeBottom: "Making wow happen",
     wowHint: "Press and hold to trigger the wow.",

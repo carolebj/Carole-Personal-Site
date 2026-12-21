@@ -181,10 +181,17 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
   - manifesto
   - about/presentation, with a bilingual editorial band before the contact CTA. Local aboutEditorial copy connects the published English studies story to Urban FM, Women’It, Wegal Space, AfriCitizen and two project links (Fellowship and Forum).
   - services bento grid
-  - service detail routes at `/services/:slug`
-  - five service-specific Client Brief composers at
-    `/services/:slug/brief-client`; the historical `/services/brief-design`
-    redirects to the Visual Identity Client Brief
+  - Four CMS-backed offers at `/services` and `/services/:slug`. The orientation
+    at `/services/orientation` carries the visitor's choices into one quote request
+    at `/services/:slug/devis` (or `/services/orientation/devis` if undecided).
+    The guided or free-form brief is optional. No pricing step or calculator link.
+  - `/api/client-brief` saves `quote-v1` in `brief_submissions` before notifying
+    Carole. Review in **Devis et briefs** alongside older submissions. Preserve
+    idempotency on retry, use private signed images and verify email before sending
+    an optional client copy. Preview and production share data: test writes and
+    mail in isolation unless a live test is explicitly approved.
+  - Legacy `/services/:slug/brief-client` composers and the price estimator
+    remain separate on dev for compatibility. The public offer pages use /devis.
   - testimonials
   - contact/get-in-touch form section
   - `/cv` ties metrics to individual roles and campaigns, with separate recognition, volunteer work and qualifications. Keep Facebook views separate from LinkedIn impressions. After CV edits, regenerate the static FR/EN downloads with `node scripts/export-cv.mjs 5186` against local Vite (replace port as needed) and check A4 pagination. Exclude private references.
@@ -270,7 +277,7 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
   - use the Figma-derived hero/about portraits and exported decorative arc
   - use local Liberation Serif Italic for manifesto accent text
   - keep hero and manifesto backgrounds visually continuous, with the about section on white
-  - Home, Navbar and Footer use `usePublicOffers` to present Editorial strategy, Communications and visibility, Content creation and Visual identity in that order. Keep the catalogue and estimator independent of this selection.
+  - Home, Navbar and Footer use `usePublicOffers` to present Editorial strategy, Communications and visibility, Content creation and Visual identity in that order. The catalogue follows the same selection. Do not derive offers from pricing rules.
   - show service card color corners on hover only
   - keep motion purposeful: light section entry fades, service hover lifts, and
     hero visual levitation remain subtle. In the estimator, a short progressive
@@ -355,14 +362,6 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
     decisions block the command, and one service-role-only transaction RPC
     publishes the model and its three exchange-rate snapshots atomically
   - CLOGIS was split into its own project on 2026-06-28: `/Users/mrsteven/Documents/GitHub/CLOGIS`. The brief originally came through Carole's design brief flow, but project follow-up, memory, sources, and deliverables should now live in the CLOGIS project.
-  - services redesign first pass (2026-06-21): `/services` uses an editorial
-    offer-map layout, prioritizes the visual identity offer when present, and
-    each service detail page now reads like a working brief with frame,
-    deliverables, audience, applications, and next-service navigation.
-  - new service: `identite-visuelle` / Visual Identity covers logo, brand
-    guidelines, art direction, and digital brand assets. It is the bridge to
-    `/services/identite-visuelle/brief-client`. It was added to i18n fallback and seeded
-    additively into Supabase without overwriting existing content.
   - blog/testimonials content pass (2026-06-21): public testimonials use real
     portrait photography instead of illustrated placeholders; blog articles use
     real photo covers, varied dates, and more concrete editorial topics. The
