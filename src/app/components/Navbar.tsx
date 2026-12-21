@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigation } from "react-router";
 import {
   Bars3Icon,
+  RectangleStackIcon,
+  DocumentTextIcon,
   CalculatorIcon,
   ComputerDesktopIcon,
   MoonIcon,
@@ -13,6 +15,7 @@ import { ArrowRightIcon, ChevronDownIcon } from "@heroicons/react/20/solid";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { WORK_PATH } from "../portfolioWork";
+import profilePortrait from "../../assets/carole-about-portrait.avif";
 import caroleLogoSymbol from "../../assets/logos/carole-CT-logo.svg";
 import blogAbstractEditorial from "../../assets/blog/blog-abstract-editorial.svg";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
@@ -405,10 +408,27 @@ export default function Navbar() {
   };
 
   const profileLinks = [
-    { href: "/about", name: t("nav.about") },
-    { href: WORK_PATH, name: t("nav.work") },
-    { href: "/cv", name: t("nav.cv") },
+    { href: "/about", name: t("nav.about"), hint: t("nav.aboutHint"), icon: null },
+    { href: WORK_PATH, name: t("nav.work"), hint: t("nav.workHint"), icon: RectangleStackIcon },
+    { href: "/cv", name: t("nav.cv"), hint: t("nav.cvHint"), icon: DocumentTextIcon },
   ];
+  const profileContent = ({ icon: Icon, name, hint }: typeof profileLinks[number]) => (
+    <>
+      {Icon ? (
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-accent text-text-accent">
+          <Icon className="size-5" aria-hidden="true" />
+        </span>
+      ) : (
+        <MediaImage src={profilePortrait} alt="" className="size-11 shrink-0 rounded-full object-cover object-top lg:absolute lg:inset-0 lg:size-full lg:rounded-none lg:object-[center_25%]" />
+      )}
+      {!Icon && <span aria-hidden="true" className="absolute inset-0 hidden bg-gradient-to-t from-black/95 via-black/15 to-transparent lg:block" />}
+      <span className="relative min-w-0 flex-1">
+        <span className={Icon ? "block font-medium" : "block font-medium lg:font-serif lg:text-3xl lg:italic"}>{name}</span>
+        <span className={`mt-1 block text-xs leading-5 ${Icon ? "text-text-secondary" : "text-text-secondary lg:text-white/90"}`}>{hint}</span>
+      </span>
+      <ArrowRightIcon className="relative size-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover/item:translate-x-0.5" aria-hidden="true" />
+    </>
+  );
   const navLinks = [
     { id: "home", name: t("nav.home"), href: "/" },
     { id: "profile", name: t("nav.profile"), href: "/about", hasProfileMenu: true },
@@ -617,10 +637,10 @@ export default function Navbar() {
                           exit={{ opacity: 0 }}
                           transition={{ layout: primaryDropdownLayoutTransition, opacity: primaryDropdownOpacityTransition }}
                           onPointerEnter={cancelDesktopDropdownTimer}
-                          className="min-w-56 rounded-2xl border border-border-subtle bg-surface-panel p-2 text-text-primary shadow-xl"
+                          className="grid w-[35rem] grid-cols-[13rem_1fr] gap-x-2 rounded-3xl border border-border-subtle bg-surface-panel p-3 text-text-primary shadow-xl"
                         >
                           {profileLinks.map((item) => (
-                            <li key={item.href}>
+                            <li key={item.href} className={item.icon ? "last:border-t last:border-border-subtle" : "row-span-2"}>
                               <Link
                                 to={item.href}
                                 aria-current={location.pathname + location.hash === item.href ? "location" : undefined}
@@ -628,9 +648,11 @@ export default function Navbar() {
                                   updateDesktopMenu(null);
                                   clearDesktopNavLink(link.id);
                                 }}
-                                className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-surface-page-muted hover:text-text-accent"
+                                className={`group/item relative flex h-full gap-3 overflow-hidden rounded-2xl text-sm focus-visible:outline-offset-[-3px] ${item.icon
+                                  ? "min-h-28 items-center px-4 py-5 hover:bg-surface-page-muted hover:text-text-accent"
+                                  : "items-end bg-black p-4 text-white focus-visible:outline-white"}`}
                               >
-                                {item.name}
+                                {profileContent(item)}
                               </Link>
                             </li>
                           ))}
@@ -991,9 +1013,9 @@ export default function Navbar() {
                               setIsMobileMenuOpen(false);
                               setOpenMobileAccordion(null);
                             }}
-                            className="flex min-h-11 items-center rounded-lg px-2 py-2 text-sm font-medium text-text-primary"
+                            className="group/item relative flex items-center gap-3 rounded-lg py-3 text-sm text-text-primary"
                           >
-                            {item.name}
+                            {profileContent(item)}
                           </Link>
                         ))}
                       </div>
