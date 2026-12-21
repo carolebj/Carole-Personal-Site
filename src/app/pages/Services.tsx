@@ -1,3 +1,4 @@
+import { ServiceState } from "../serviceJourney/ServiceState";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -6,8 +7,9 @@ import { PAGE_MAIN } from "../components/layout/publicPage";
 import { ServiceArt, primaryAction, secondaryAction, useServiceCatalogue } from "./ServiceCatalogue";
 
 export default function Services() {
-  const { services, loading, en, t } = useServiceCatalogue();
+  const { services, loading, error, retry, en, t } = useServiceCatalogue();
   const [preview, setPreview] = useState<string | null>(null);
+  if (loading || error) return <ServiceState retry={error ? retry : undefined} />;
   const selected = services.find((item) => item.slug === preview)
     ?? services.find((item) => item.featured)
     ?? services[0];
@@ -27,8 +29,8 @@ export default function Services() {
             : "Je travaille avec vos équipes en français et en anglais, de la ligne éditoriale à la gestion de vos campagnes, en passant par les contenus et l’identité visuelle."}
         </p>
 
-        <div aria-busy={loading} className="mt-10 md:mt-14">
-          {!loading && selected && (
+        <div className="mt-10 md:mt-14">
+          {selected && (
             <div className="grid gap-8 md:grid-cols-[minmax(0,43fr)_minmax(0,57fr)] md:gap-[5%]">
               <nav aria-label={t("services.serviceMap")} className="grid auto-rows-fr content-stretch">
                 {services.map((service) => {

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCmsCollection } from "../cms/cmsContent";
 import { toServiceViewModel } from "../cms/adapters";
@@ -14,7 +14,8 @@ type Entry = Pick<ReturnType<typeof toServiceViewModel>, "slug" | "title" | "acc
 // The local identity entry is only for the offline catalogue, not an empty CMS.
 export function usePublicCatalogue() {
   const { t, i18n } = useTranslation();
-  const { data, usingCms, loading } = useCmsCollection<CmsService>("service", emptyServices);
+  const [attempt, setAttempt] = useState(0);
+  const { data, usingCms, loading, error } = useCmsCollection<CmsService>("service", emptyServices, attempt);
   const services = useMemo(() => {
     const catalogue: Entry[] = usingCms
       ? data.map(service => toServiceViewModel(service, i18n.language))
@@ -35,7 +36,7 @@ export function usePublicCatalogue() {
       }];
     });
   }, [data, usingCms, i18n.language, t]);
-  return { services, usingCms, loading };
+  return { services, usingCms, loading, error: error !== null, retry: () => setAttempt(n => n + 1) };
 }
 
 export function usePublicOffers() {

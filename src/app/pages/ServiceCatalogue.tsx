@@ -9,7 +9,7 @@ const illustrations = import.meta.glob<string>("../../assets/folio-*.webp", {
 
 export function useServiceCatalogue() {
   const { t, i18n } = useTranslation();
-  const { services: offers, usingCms, loading } = usePublicCatalogue();
+  const { services: offers, usingCms, loading, error, retry } = usePublicCatalogue();
   const locale = i18n.language;
   const services = offers.map(item => {
     const note = serviceFolio(item.slug, locale);
@@ -23,7 +23,7 @@ export function useServiceCatalogue() {
       art: illustrations[`../../assets/folio-${note.image}.webp`],
     };
   });
-  return { services, loading, en: locale.startsWith("en"), t };
+  return { services, loading, error, retry, en: locale.startsWith("en"), t };
 }
 
 export function ServiceArt({ src }: { src: string }) {
