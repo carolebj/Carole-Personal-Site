@@ -210,7 +210,9 @@ async function hydrateCarnetImages(data) {
 // --- données de seed ---------------------------------------------------------
 const { fr, en } = loadI18nPair();
 const { buildWorkDocuments } = loadDataModule(join(__dirname, "../src/app/portfolioWork.ts"));
+const { buildCvSections } = loadDataModule(join(__dirname, "../src/cms/cvSections.ts"));
 const seed = {
+  cvSection: buildCvSections(fr.cv, en.cv),
   workProject: buildWorkDocuments(fr.work.projects, en.work.projects),
   homePage: buildHomePageContent(),
   aboutPage: buildAboutPageContent(),
@@ -230,7 +232,7 @@ const seed = {
 // --- insertion ---------------------------------------------------------------
 const singletons = ["homePage", "aboutPage", "cvPage", "siteSettings"];
 
-if (process.env.CMS_ONLY && process.env.CMS_ONLY !== "workProject") {
+if (process.env.CMS_ONLY && !["workProject", "cvSection"].includes(process.env.CMS_ONLY)) {
   throw new Error("CMS_ONLY non reconnu");
 }
 if (!process.env.CMS_ONLY) {

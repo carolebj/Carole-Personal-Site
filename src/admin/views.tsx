@@ -42,6 +42,15 @@ function readableValue(value: unknown, fallback = "(sans titre)"): string {
   return typeof value === "string" && value ? value : fallback;
 }
 
+const cvFields: Record<string, string[]> = {
+  experience: ["organization", "period", "highlights", "campaign", "description", "metrics", "workSlug"],
+  education: ["period", "school", "certificate"],
+  skill: ["highlights"],
+  award: ["period", "region", "description", "support", "certificate"],
+  volunteer: ["description", "href"],
+  language: [],
+};
+
 export function docTitle(type: ContentType, doc: AnyDoc) {
   return readableValue(getByPath(doc, type.titleField));
 }
@@ -604,7 +613,10 @@ export function DocumentEditor({
             {type.kind === "collection" ? <button onClick={() => onTrash(draft)} disabled={actionBusy} className="inline-flex items-center gap-1 text-xs text-text-muted hover:text-destructive disabled:opacity-50"><TrashIcon className="size-4" />Corbeille</button> : null}
           </div>
           <div className="mt-7 flex flex-col gap-6">
-            {type.fields.map((field) => (
+            {type.fields.filter(field => type.name !== "cvSection" ||
+              ["category", "title"].includes(field.name) ||
+              cvFields[String(draft.category)]?.includes(field.name)
+            ).map((field) => (
               <Fragment key={field.name}>
                 {type.name === "blogPost" && field.name === "takeaways" && (
                   <BlogTakeaways key={draft.id}

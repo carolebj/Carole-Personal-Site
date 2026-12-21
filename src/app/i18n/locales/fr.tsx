@@ -774,7 +774,6 @@ const fr = {
       {
         organization: "ONG Je Veux Briller",
         metrics: [
-          ["5 000+", "personnes ont vu les contenus éducatifs en deux semaines"],
           ["40", "inscriptions en un mois"]
         ]
       }
@@ -787,7 +786,7 @@ const fr = {
       ["2022", "Stratégie des médias sociaux", "ImpactHer"],
       ["2022", "Rédaction web SEO", "LFI"],
       ["2020", "Licence en littérature et civilisation américaines", "Université de Parakou"],
-      ["", "Certification en design graphique", "EtriLabs"],
+      ["2019", "Certification en design graphique", "EtriLabs"],
     ],
     skills: "Compétences",
     skillIntro: "Une sélection de mes savoir-faire et des outils que j’utilise régulièrement.",

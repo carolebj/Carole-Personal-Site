@@ -5,6 +5,7 @@
 // it stays") while we validate the UX. When the approach is approved, this
 // module is the single seam to replace with Supabase calls.
 
+import { saveDemoCv } from "../cms/demoCv";
 import { saveDemoPortfolio } from "../cms/demoPortfolio";
 import { contentTypes } from "./schema";
 import { seedContent } from "./mockData";
@@ -50,6 +51,7 @@ function writeJson(key: string, value: unknown) {
 export function loadContent(): ContentStore {
   const stored = readJson<ContentStore>(CONTENT_KEY);
   if (stored) {
+    stored.cvSection ??= structuredClone(seedContent.cvSection) as unknown as AnyDoc[];
     stored.workProject ??= structuredClone(seedContent.workProject) as unknown as AnyDoc[];
     return normalizeStore(stored);
   }
@@ -65,6 +67,8 @@ export function saveContent(store: ContentStore) {
 export function resetContent(): ContentStore {
   const seeded = normalizeStore(structuredClone(seedContent) as unknown as ContentStore);
   writeJson(CONTENT_KEY, seeded);
+  saveDemoCv("cvSection", null);
+  saveDemoCv("cvPage", null);
   saveDemoPortfolio(seedContent.workProject);
   writeJson(REVISIONS_KEY, []);
   return seeded;

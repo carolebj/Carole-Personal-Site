@@ -24,7 +24,7 @@ let cmsUnavailableUntil = 0;
 let lastCmsError = "Le contenu distant est temporairement indisponible.";
 
 async function fetchType(type: string): Promise<unknown[]> {
-  if (cache.has(type)) {
+  if (type !== "cvSection" && type !== "cvPage" && cache.has(type)) {
     return cache.get(type) as unknown[];
   }
   const existing = inflight.get(type);
