@@ -1,3 +1,4 @@
+import { summaryRequest, validPoints } from "./takeaways.js";
 const encoder = new TextEncoder();
 
 const json = (payload, status = 200) =>
@@ -97,7 +98,7 @@ const getGatewayErrorMessage = (payload) => {
   return "Cloudflare AI Gateway translation failed.";
 };
 
-const translateToEnglish = async ({ text, format }, env) => {
+const requestText = async ({ text, format, summary = false }, env) => {
   if (!env.OPENAI_API_KEY && !env.CLOUDFLARE_AI_GATEWAY_TOKEN) {
     throw new Error("No AI provider authentication is configured.");
   }
@@ -115,7 +116,7 @@ const translateToEnglish = async ({ text, format }, env) => {
   const gatewayResponse = await fetch(getGatewayUrl(env), {
     method: "POST",
     headers,
-    body: JSON.stringify({
+    body: JSON.stringify(summary ? summaryRequest(text, env.OPENAI_SUMMARY_MODEL || "gpt-4o-mini") : {
       model: env.OPENAI_TRANSLATION_MODEL || "gpt-4o-mini",
       instructions:
         "Translate French portfolio CMS content into natural, polished English. Preserve meaning, tone, names, formatting cues, and do not add commentary.",
@@ -156,6 +157,18 @@ export default {
 
     try {
       const body = await parseJsonBody(request);
+      if (body?.task === "blogTakeaways") {
+        const text = typeof body.article === "string" ? body.article.trim() : "";
+        if (!text || text.length > 40000) return json({ error: "Invalid article." }, 400);
+        try {
+          const raw = await requestText({ text, summary: true }, env);
+          const { points } = JSON.parse(raw);
+          if (validPoints(points)) return json({ points });
+        } catch {
+          // Never log the draft or the provider response.
+        }
+        return json({ error: "Summary unavailable." }, 502);
+      }
       const text = typeof body?.text === "string" ? body.text.trim() : "";
       const maxChars = Number.parseInt(env.MAX_TRANSLATION_CHARS || "6000", 10);
 
@@ -167,7 +180,7 @@ export default {
         return json({ error: `Text is too long. Maximum: ${maxChars} characters.` }, 413);
       }
 
-      const translation = await translateToEnglish({ text, format: body?.format }, env);
+      const translation = await requestText({ text, format: body?.format }, env);
 
       return json({ translation });
     } catch (error) {
