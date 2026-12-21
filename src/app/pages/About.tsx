@@ -4,7 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { useMemo, useRef } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import { WORK_PATH } from "../portfolioWork";
+import { WORK_PATH, workHref } from "../portfolioWork";
 import { toAboutPageViewModel } from "../../cms/adapters";
 import { cmsImageUrl, useCmsSingleton } from "../../cms/cmsContent";
 import type { CmsAboutPage } from "../../cms/types";
@@ -108,7 +108,16 @@ export default function About() {
     () => toAboutPageViewModel(cmsAbout, locale, usingCms, i18nContent),
     [cmsAbout, locale, usingCms, i18nContent],
   );
-  const journey = t("aboutEditorial.journey", { returnObjects: true }) as { title: string; description: string }[];
+  const journey = [
+    ["Urban FM", t("aboutEditorial.radio")],
+    ["Women’It", t("aboutEditorial.women")],
+    [t("aboutEditorial.wegalTitle"), t("aboutEditorial.wegal")],
+    [t("aboutEditorial.afriCitizenTitle"), t("aboutEditorial.afriCitizen")],
+  ];
+  const cases = [
+    ["fellowship-open-dev-local", "Fellowship Open Dev Local", t("aboutEditorial.fellowship")],
+    ["forum-metiers-communication", t("work.projects.forum-metiers-communication.title"), t("aboutEditorial.forum")],
+  ] as const;
   const portraitSrc = usingCms ? cmsImageUrl(cmsAbout?.image) || aboutPortrait : aboutPortrait;
 
   return (
@@ -187,36 +196,53 @@ export default function About() {
 
       </article>
 
-      <div className="mt-14 border-y border-border-accent-muted bg-surface-accent-muted px-5 sm:px-8 md:mt-20">
-        <div className="mx-auto max-w-[960px] divide-y divide-border-accent-muted">
-          <section className="grid gap-5 py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)] md:gap-10 md:py-12">
-            <h2 className={editorialHeading}>{t("aboutEditorial.journeyTitle")}</h2>
-            <ol className="divide-y divide-border-accent-muted">
-              {journey.map((step) => (
-                <li key={step.title} className="py-3 first:pt-0 last:pb-0">
-                  <h3 className="font-semibold leading-7 text-text-primary">{step.title}</h3>
-                  <p className="mt-1 leading-7 text-text-secondary">{step.description}</p>
+      <div id="about-journey" className="mt-14 border-y border-border-accent-muted bg-surface-accent-muted px-5 sm:px-8 md:mt-20">
+        <div className="mx-auto max-w-[1120px] py-14 md:py-20">
+          <section className="grid gap-x-8 gap-y-6 md:grid-cols-2 md:gap-y-10 lg:gap-x-16">
+            <div>
+              <SectionEyebrow as="h2">{t("aboutEditorial.journeyTitle")}</SectionEyebrow>
+              <p className="mt-5 text-balance font-serif text-[clamp(min(2rem,8vw),3.5vw,3rem)] leading-[1.08]">
+                {t("aboutEditorial.first")}{" "}
+                <em className="block text-text-accent">{t("aboutEditorial.second")}</em>
+              </p>
+            </div>
+            <div className="md:self-center">
+              <p className="leading-7 text-text-secondary lg:text-lg lg:leading-8">{t("aboutEditorial.intro")}</p>
+              <a href="https://www.carolebj.com/blog/anglais-communication-parcours" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-text-accent underline-offset-4 hover:underline">
+                {t("aboutEditorial.story")}
+                <ArrowRightIcon className="size-4" aria-hidden="true" />
+              </a>
+            </div>
+            <ol className="grid gap-x-8 gap-y-7 md:col-span-2 md:grid-cols-2 md:gap-y-10 lg:gap-x-16">
+              {journey.map(([title, description], index) => (
+                <li key={title} className="grid grid-cols-[auto_1fr] gap-x-4 border-t border-border-accent-muted pt-5">
+                  <span aria-hidden="true" className="mt-1 font-serif text-xl italic text-text-accent">0{index + 1}</span>
+                  <div>
+                    <h3 className="text-balance font-serif text-2xl lg:text-3xl">{title}</h3>
+                    <p className="mt-2 leading-7 text-text-secondary">{description}</p>
+                  </div>
                 </li>
               ))}
             </ol>
           </section>
-
-          <section className="grid gap-4 py-9 md:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)] md:gap-10 md:py-11">
-            <h2 className={editorialHeading}>{t("aboutEditorial.languagesTitle")}</h2>
-            <p className="leading-7 text-text-secondary">{t("aboutEditorial.languagesBody")}</p>
-          </section>
-
-          <section className="grid gap-4 py-9 md:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)] md:gap-10 md:py-11">
-            <h2 className={editorialHeading}>{t("aboutEditorial.workTitle")}</h2>
-            <div>
-              <p className="leading-7 text-text-secondary">{t("aboutEditorial.workBody")}</p>
-              <Link
-                to={WORK_PATH}
-                className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-text-accent underline-offset-4 [--focus-ring:var(--text-accent)] hover:underline"
-              >
+          <section className="mt-12 border-t border-border-accent-muted pt-10 md:mt-16">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className={editorialHeading}>{t("aboutEditorial.workTitle")}</h2>
+              <Link to={WORK_PATH} className="inline-flex min-h-11 items-center gap-2 font-semibold text-text-accent underline-offset-4 hover:underline">
                 {t("homeEditorial.seeWork")}
-                <ArrowRightIcon className="size-4 shrink-0" aria-hidden="true" />
+                <ArrowRightIcon className="size-4" aria-hidden="true" />
               </Link>
+            </div>
+            <div className="mt-6 grid gap-5 md:grid-cols-2">
+              {cases.map(([slug, title, body]) => (
+                <Link key={slug} to={workHref(slug)} className="group rounded-3xl border border-border-accent-muted bg-surface-page p-6 transition-colors hover:border-border-accent sm:p-8">
+                  <h3 className="flex items-start justify-between gap-4 font-serif text-2xl leading-tight">
+                    {title}
+                    <ArrowRightIcon aria-hidden="true" className="mt-1 size-5 shrink-0 -rotate-45 text-text-accent motion-safe:transition-transform group-hover:rotate-0" />
+                  </h3>
+                  <p className="mt-4 leading-7 text-text-secondary">{body}</p>
+                </Link>
+              ))}
             </div>
           </section>
         </div>

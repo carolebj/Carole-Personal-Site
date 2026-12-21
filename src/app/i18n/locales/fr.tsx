@@ -908,17 +908,20 @@ const fr = {
 
   aboutEditorial: {
     journeyTitle: "Mon parcours",
-    journey: [
-      { title: "Je Veux Briller", description: "J’ai contribué aux contenus éducatifs et à l’organisation du programme Women’It." },
-      { title: "Light Innovation", description: "J’ai rédigé des articles optimisés pour le référencement et mis à jour les contenus du site." },
-      { title: "Investir au Bénin et Wegal Space", description: "J’ai participé à la stratégie d’Investir au Bénin. Chez Wegal, j’ai planifié des contenus et coordonné des actions de communication." },
-    ],
-    languagesTitle: "Travailler en français et en anglais",
-    languagesBody: "Je rédige, traduis et adapte des contenus en tenant compte du public, du canal et du ton de la marque.",
-    workTitle: "Quelques travaux",
-    workBody: "Découvrez ma présentation pour Women’It, ma contribution à Investir au Bénin et le logo Slingshot publié sur Behance.",
+    first: "« Tu as fait l’anglais.",
+    second: "Qu’est-ce que tu fais en communication ? »",
+    story: "Lire mon récit sur le blog",
+    radio: "J’ai créé et animé une émission sur la vie des femmes au travail et à la maison. Après chaque micro-trottoir, je diffusais les témoignages à l’antenne et les auditeurs appelaient pour réagir.",
+    women: "En 2020, j’enseignais l’anglais et je venais apprendre le graphisme. L’année suivante, j’ai rejoint l’équipe de Je Veux Briller pour organiser la formation et accompagner les participantes.",
+    intro: "Pendant mes études d’anglais à Parakou, j’ai appris à mener une interview à la radio. Puis j’ai découvert le graphisme et la rédaction web. Aujourd’hui, j’écris en français et en anglais. C’est chez Wegal Space que j’ai vraiment trouvé ma voie dans la communication digitale.",
+    wegalTitle: "Wegal Space, le déclic",
+    wegal: "Chez Wegal Space et Wegal Connect, j’ai planifié les publications, supervisé les visuels et organisé des rencontres et des débats. J’ai aussi animé les réseaux sociaux d’Investir au Bénin et adapté l’identité visuelle du Réseau Revia Afrique à ses supports de communication.",
+    afriCitizenTitle: "Aujourd’hui chez AfriCitizen",
+    afriCitizen: "Je suis chargée de communication digitale chez AfriCitizen. J’anime les réseaux sociaux de l’association et je couvre ses événements autour de la participation citoyenne et de la gouvernance. L’un de mes projets récents, le Fellowship Open Dev Local, m’a amenée à raconter ce travail à l’échelle des communes.",
+    workTitle: "Deux projets récents",
+    forum: "J’ai coordonné le forum avec l’équipe des Pros de la Comm. Avant l’événement, je suis allée présenter les métiers de la communication dans les écoles. Pendant les panels, j’ai publié les citations et les résumés en direct.",
+    fellowship: "Chez AfriCitizen, j’ai expliqué le programme en carrousels et raconté le travail des facilitateurs dans les communes. Les 14 publications Facebook ont cumulé 18 735 vues et les 16 publications LinkedIn, 9 921 impressions.",
   },
-
   aboutPage: {
     hero: {
       title: "À propos",
