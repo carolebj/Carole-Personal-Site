@@ -684,20 +684,13 @@ const en = {
       {
         organization: "Investir au Bénin",
         metrics: [
-          ["2,500+", "followers in under eight months, up from 130"],
+          ["5,000+", "followers in under ten months, up from 130"],
           ["+45%", "organic traffic"]
-        ]
-      },
-      {
-        organization: "Wegal Space / Wegal Connect",
-        metrics: [
-          ["85%", "open rate for Wegal Space’s monthly newsletter"]
         ]
       },
       {
         organization: "Light Innovation",
         metrics: [
-          ["50+", "pages written in WordPress"],
           ["+30%", "organic traffic from SEO articles"]
         ]
       },
@@ -772,6 +765,7 @@ const en = {
         organization: "Wegal Space / Wegal Connect",
         period: "August 2024 - August 2025",
         bullets: [
+          "Contributed to Wegal Space’s monthly newsletter",
           "Planned and created content for social media and the blog",
           "Contributed to editorial calendar structuring",
           "Coordinated program-related communication actions",
@@ -792,9 +786,9 @@ const en = {
         organization: "Light Innovation",
         period: "August 2023 - April 2024",
         bullets: [
-          "Wrote web content, articles, and SEO-optimized copy",
-          "Updated and managed website content",
-          "Managed and monitored web hosting subscriptions and services",
+          "I wrote just over twenty articles optimised for search engines.",
+          "I published and updated website content in WordPress.",
+          "I managed subscriptions and monitored web hosting services.",
         ],
       },
       {
@@ -813,7 +807,10 @@ const en = {
         title: "Radio presenting intern",
         period: "August – December 2018",
         bullets: [
-          "I helped prepare programmes and conducted interviews for broadcast."
+          "I created and hosted my own radio show about women’s lives at home and at work.",
+          "I interviewed women and men in the street. On air, I introduced the topic, played their responses and took calls from listeners.",
+          "I also hosted the 1 pm music programme, sometimes running the studio controls myself as I switched between music and talk.",
+          "At the Parakou International Fair, I approached exhibitors with my manager, wrote their advertising scripts and promoted their products live on air.",
         ]
       },
     ],

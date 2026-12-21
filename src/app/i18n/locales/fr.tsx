@@ -684,20 +684,13 @@ const fr = {
       {
         organization: "Investir au Bénin",
         metrics: [
-          ["2 500+", "abonnés en moins de huit mois, contre 130 au départ"],
+          ["5 000+", "abonnés en moins de dix mois, contre 130 au départ"],
           ["+45 %", "de trafic organique"]
-        ]
-      },
-      {
-        organization: "Wegal Space / Wegal Connect",
-        metrics: [
-          ["85 %", "de taux d’ouverture de la newsletter mensuelle de Wegal Space"]
         ]
       },
       {
         organization: "Light Innovation",
         metrics: [
-          ["50+", "pages rédigées sur WordPress"],
           ["+30 %", "de trafic organique grâce aux articles SEO"]
         ]
       },
@@ -772,6 +765,7 @@ const fr = {
         organization: "Wegal Space / Wegal Connect",
         period: "Août 2024 - Août 2025",
         bullets: [
+          "Contribution à la newsletter mensuelle de Wegal Space",
           "Planification et création de contenus pour les réseaux sociaux et le blog",
           "Contribution à la structuration du calendrier éditorial",
           "Coordination des actions de communication liées aux programmes",
@@ -792,9 +786,9 @@ const fr = {
         organization: "Light Innovation",
         period: "Août 2023 - Avril 2024",
         bullets: [
-          "Rédaction de contenus web, articles et contenus optimisés SEO",
-          "Mise à jour et gestion de contenus sur site web",
-          "Gestion et suivi des abonnements et services d'hébergement web",
+          "J’ai rédigé un peu plus d’une vingtaine d’articles optimisés pour le référencement naturel.",
+          "J’ai publié et mis à jour les contenus du site sur WordPress.",
+          "J’ai assuré le suivi des abonnements et des services d’hébergement web.",
         ],
       },
       {
@@ -813,7 +807,10 @@ const fr = {
         title: "Stagiaire en animation radio",
         period: "Août – décembre 2018",
         bullets: [
-          "J’ai préparé des émissions avec l’équipe et mené des interviews pour l’antenne."
+          "J’ai créé et animé seule une émission sur la vie des femmes, du quotidien au foyer à la vie professionnelle.",
+          "Je recueillais les avis de femmes et d’hommes en micro-trottoir. À l’antenne, je présentais le sujet, diffusais leurs témoignages et donnais la parole aux auditeurs.",
+          "J’ai aussi animé la tranche de 13 h, parfois en autonomie à la régie, en alternant musique et prises de parole.",
+          "À la Foire internationale de Parakou, j’ai démarché des exposants avec mon responsable, rédigé leurs messages publicitaires et présenté leurs produits en direct.",
         ]
       },
     ],
