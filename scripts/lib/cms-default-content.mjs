@@ -47,8 +47,6 @@ const REFERENCE_SLUG_BY_TITLE = {
   "Growth Letter": "growth-letter",
 };
 
-const CV_SIDEBAR_IDS = ["cv-education", "cv-skills", "cv-achievements", "cv-languages"];
-const CV_SIDEBAR_CATEGORIES = ["education", "skill", "achievement", "language"];
 
 function localizedParagraphs(pairs) {
   const frText = pairs.map(([f]) => f).join("\n\n");
@@ -385,36 +383,6 @@ export function buildReferences() {
   });
 }
 
-export function buildCvEntries() {
-  const entries = [];
-
-  fr.cv.experiences.forEach((exp, index) => {
-    const enExp = en.cv.experiences[index];
-    entries.push({
-      id: `exp-${slugify(exp.organization)}`,
-      category: "experience",
-      title: L(exp.title, enExp.title),
-      organization: exp.organization,
-      period: L(exp.period, enExp.period),
-      highlights: localizedList(exp.bullets, enExp.bullets),
-    });
-  });
-
-  fr.cv.sidebar.forEach((section, index) => {
-    const enSection = en.cv.sidebar[index];
-    const [first, ...rest] = section.items;
-    const [enFirst, ...enRest] = enSection.items;
-    entries.push({
-      id: CV_SIDEBAR_IDS[index],
-      category: CV_SIDEBAR_CATEGORIES[index],
-      title: L(first, enFirst),
-      highlights: localizedList(rest, enRest),
-    });
-  });
-
-  return entries;
-}
-
 /** Singletons dont le texte doit suivre l'i18n à l'init et à la resync. */
 export const i18nSingletons = {
   homePage: buildHomePageContent,
@@ -432,8 +400,7 @@ export const i18nCollections = {
   community: { build: buildCommunities, matchKey: "slug" },
   book: { build: buildBooks, matchKey: "slug" },
   reference: { build: buildReferences, matchKey: "slug" },
-  cvEntry: { build: buildCvEntries, matchKey: "id" },
 };
 
 /** Types de collection où les slugs absents de l'i18n sont dépubliés. */
-export const i18nOrphanDepublishTypes = new Set(["service", "blogPost", "cvEntry", "testimonial"]);
+export const i18nOrphanDepublishTypes = new Set(["service", "blogPost", "testimonial"]);
