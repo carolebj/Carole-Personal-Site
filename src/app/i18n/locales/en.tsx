@@ -973,17 +973,20 @@ const en = {
 
   aboutEditorial: {
     journeyTitle: "My background",
-    journey: [
-      { title: "Je Veux Briller", description: "I helped create educational content and organise the Women’It programme." },
-      { title: "Light Innovation", description: "I wrote search-optimised articles and updated website content." },
-      { title: "Investir au Bénin and Wegal Space", description: "I contributed to the communications strategy for Investir au Bénin. At Wegal, I planned content and coordinated communications activities." },
-    ],
-    languagesTitle: "Working in French and English",
-    languagesBody: "I write, translate and adapt content for the audience, the channel and the brand’s voice.",
-    workTitle: "A selection of my work",
-    workBody: "See my video presentation for Women’It, my contribution to Investir au Bénin and the Slingshot logo published on Behance.",
+    first: "“You studied English.",
+    second: "How did you end up in communications?”",
+    story: "Read my story in French",
+    radio: "I created and hosted a radio show about women’s lives at home and at work. I recorded interviews on the streets of Parakou, played them on air and invited listeners to call in.",
+    women: "In 2020, I was teaching English when I joined Women’It to learn graphic design. A year later, I joined the Je Veux Briller team to help organise the training and support participants.",
+    intro: "While studying English in Parakou, I learned to interview people on the radio. Graphic design and writing for the web came next. Today I write in both French and English. It was at Wegal Space that I found my place in digital communications.",
+    wegalTitle: "Wegal Space, a turning point",
+    wegal: "At Wegal Space and Wegal Connect, I planned content, oversaw visual production and organised meetups and talks. I also managed social media for Investir au Bénin and applied Réseau Revia Afrique’s visual identity across its communications materials.",
+    afriCitizenTitle: "My work at AfriCitizen today",
+    afriCitizen: "As Digital Communications Officer at AfriCitizen, I manage our social media channels and cover events on civic participation and governance. One of my recent projects, the Open Dev Local Fellowship, gave me the chance to show what that work looks like in local communities.",
+    workTitle: "Two recent projects",
+    forum: "I coordinated the forum with Les Pros de la Comm. I visited schools to introduce students to careers in communications, then shared quotes and live summaries from the panel discussions.",
+    fellowship: "At AfriCitizen, I used carousel posts to explain the programme and told stories about local facilitators. Our 14 Facebook posts drew 18,735 views and our 16 LinkedIn posts generated 9,921 impressions.",
   },
-
   aboutPage: {
     hero: {
       title: "About",
