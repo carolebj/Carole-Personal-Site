@@ -85,7 +85,8 @@ export function resolveSeoMeta({
     ogImageWidth: usesDefaultSocialImage ? "1200" : undefined,
     ogImageHeight: usesDefaultSocialImage ? "630" : undefined,
     ogType: override?.ogType ?? "website",
-    robots: override?.robots,
+    robots: override?.robots ?? (/^\/services\/(?:orientation|[^/]+\/(?:devis|brief-client))\/?$/.test(pathname)
+      ? "noindex, nofollow" : undefined),
     pageKey: pageKey as SeoPageKey | null,
   };
 }

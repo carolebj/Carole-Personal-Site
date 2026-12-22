@@ -1,5 +1,6 @@
 import { ArrowLeftIcon, ArrowUpRightIcon } from "@heroicons/react/24/outline";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { ServiceState } from "../serviceJourney/ServiceState";
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { WorkCards } from "../components/WorkCards";
@@ -40,7 +41,8 @@ export function WorkIndex() {
 export function WorkDetail() {
   const { slug } = useParams();
   const { t, i18n } = useTranslation();
-  const { projects, loading } = useWork();
+  const [attempt, setAttempt] = useState(0);
+  const { projects, loading, error } = useWork(attempt);
   const { results } = useCvSections(i18n.language.startsWith("en") ? "en" : "fr");
   const project = resolveBySlug(projects, slug);
   const copy = project?.copy;
@@ -51,9 +53,9 @@ export function WorkDetail() {
     () => title ? { title: `${title} | Carole Tonoukouen`, description: summary } : notFoundSeo,
     [title, summary, notFoundSeo],
   );
-  useSeoOverride(meta);
+  useSeoOverride(loading || error ? null : meta);
 
-  if (loading) return <div className={workPage} aria-busy="true" />;
+  if (loading || error) return <ServiceState retry={error ? () => setAttempt(n => n + 1) : undefined} />;
   if (!project || !copy) return <NotFoundView />;
 
   const campaign = results.find(result => result.workSlug === project.slug);

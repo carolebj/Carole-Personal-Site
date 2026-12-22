@@ -264,8 +264,8 @@ export function buildSiteSettingsContent() {
           "Digital communication services | Carole Tonoukouen",
         ),
         description: L(
-          "Stratégie éditoriale, communication, contenus, identité visuelle et accompagnement IA pour clarifier votre communication.",
-          "Editorial strategy, communications, content, visual identity and AI advisory to clarify your communications.",
+          "Découvrez mes services au Bénin : stratégie éditoriale, communication et visibilité, création de contenu, identité visuelle et conseil en IA.",
+          "Explore my services in Benin: editorial strategy, communications and visibility, content creation, visual identity and AI advisory for communications.",
         ),
       },
       blog: {

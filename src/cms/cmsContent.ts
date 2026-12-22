@@ -46,7 +46,7 @@ async function fetchType(type: string, retry = false): Promise<unknown[]> {
       .select("doc_id, data, position, slug, published_at")
       .eq("type", type)
       .order("position", { ascending: true });
-    const { data, error } = await (type === "service"
+    const { data, error } = await (["service", "blogPost", "workProject"].includes(type)
       ? query.abortSignal(AbortSignal.timeout(15000))
       : query);
     if (error) {

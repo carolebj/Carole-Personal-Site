@@ -8,10 +8,10 @@ import { demoPortfolio } from "../cms/demoPortfolio";
 
 const defaults = buildWorkDocuments(fr.work.projects, en.work.projects);
 
-export function useWork() {
+export function useWork(attempt = 0) {
   const { i18n } = useTranslation();
-  const { data, loading } = useCmsCollection<WorkDocument>("workProject", defaults);
+  const { data, loading, error } = useCmsCollection<WorkDocument>("workProject", defaults, attempt);
   const rows = import.meta.env.DEV && !isSupabaseConfigured ? demoPortfolio() ?? data : data;
   const locale = i18n.language.startsWith("en") ? "en" : "fr";
-  return { loading, projects: rows.map(row => readWork(row, locale)) };
+  return { loading, error, projects: rows.map(row => readWork(row, locale)) };
 }
