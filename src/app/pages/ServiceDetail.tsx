@@ -57,8 +57,7 @@ export default function ServiceDetail() {
       serviceType: service?.name,
     },
   } : notFoundSeo, [title, description, notFoundSeo, service?.name]);
-  const pendingSeo = useMemo(() => ({ title: "Services | Carole Tonoukouen" }), []);
-  useSeoOverride(loading || error ? pendingSeo : seo);
+  useSeoOverride(loading || error ? null : seo);
 
   if (loading || error) return <ServiceState retry={error ? retry : undefined} />;
   if (!service) return <NotFoundView />;

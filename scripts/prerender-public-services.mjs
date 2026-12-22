@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { checkServices } from "./check-prerendered-services.mjs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildServices } from "./lib/cms-default-content.mjs";
+import { buildServices, buildSiteSettingsContent } from "./lib/cms-default-content.mjs";
 import { loadDataModule, loadI18nPair } from "./lib/load-i18n.mjs";
 import { normalizePublicServiceSlug, publicServiceSlugs as publicSlugs } from "./lib/public-service-routes.mjs";
 
@@ -26,7 +26,7 @@ const publicName = service => {
   const label = frLocale.services[labelKeys[service.slug]];
   return `${label?.title ?? fr(service.title)} ${label?.accent ?? fr(service.accent)}`.trim();
 };
-const publicDescription = service => frLocale.services[labelKeys[service.slug]]?.description ?? fr(service.description);
+const publicDescription = service => fr(service.description) || frLocale.services[labelKeys[service.slug]]?.description || "";
 
 async function publishedServices() {
   const url = process.env.VITE_SUPABASE_URL?.replace(/\/$/, "");
@@ -61,17 +61,17 @@ function head(html, { title, description, pathname, robots = "index, follow", st
     [/<title>.*?<\/title>/s, `<title>${escape(title)}</title>`],
     [/<meta\s+name="description"\s+content="[^"]*"\s*\/>/s, `<meta name="description" content="${escape(description)}" />`],
     [/<meta\s+name="robots"\s+content="[^"]*"\s*\/>/s, `<meta name="robots" content="${robots}" />`],
-    [/<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/s, `<link rel="canonical" href="${canonical}" />`],
     [/<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/s, `<meta property="og:title" content="${escape(title)}" />`],
     [/<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/s, `<meta property="og:description" content="${escape(description)}" />`],
-    [/<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/s, `<meta property="og:url" content="${canonical}" />`],
     [/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/s, `<meta name="twitter:title" content="${escape(title)}" />`],
     [/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/s, `<meta name="twitter:description" content="${escape(description)}" />`],
   ];
   let output = html;
-  for (const [pattern, replacement] of values) output = output.replace(pattern, replacement);
+  for (const [pattern, replacement] of values) output = output.replace(pattern, () => replacement);
   const json = JSON.stringify(structuredData).replace(/</g, "\\u003c");
-  return output.replace("</head>", `<script id="portfolio-structured-data" type="application/ld+json">${json}</script>\n  </head>`);
+  return output.replace("</head>", () => `<link rel="canonical" href="${canonical}" />
+    <meta property="og:url" content="${canonical}" />
+    <script id="portfolio-structured-data" type="application/ld+json">${json}</script>\n  </head>`);
 }
 
 function shell(content) {
@@ -79,7 +79,7 @@ function shell(content) {
 }
 
 function withShell(html, content) {
-  return html.replace('<div id="root"></div>', `<div id="root" data-prerendered="true">${shell(content)}</div>`);
+  return html.replace('<div id="root"></div>', () => `<div id="root" data-prerendered="true">${shell(content)}</div>`);
 }
 
 async function save(pathname, html) {
@@ -102,14 +102,17 @@ function advisoryBody(service) {
 }
 
 const services = await publishedServices();
-const listingDescription = `Services de Carole Tonoukouen : ${services.map(publicName).join(", ")}.`;
+const defaults = buildSiteSettingsContent().seoPages.services;
+const listingDescription = services.length === publicSlugs.length
+  ? defaults.description.fr
+  : `Services de Carole Tonoukouen : ${services.map(publicName).join(", ")}.`;
 const list = services.map(service => `<li><a href="/services/${escape(service.slug)}"><strong>${escape(publicName(service))}</strong></a><p>${escape(publicDescription(service))}</p></li>`).join("");
 const listingData = {
   "@context": "https://schema.org", "@type": "ItemList", name: "Services de communication",
   itemListElement: services.map((service, index) => ({ "@type": "ListItem", position: index + 1, url: `${siteUrl}/services/${service.slug}`, name: publicName(service) })),
 };
 await save("/services", withShell(head(template, {
-  title: "Services de communication | Carole Tonoukouen", description: listingDescription,
+  title: defaults.title.fr, description: listingDescription,
   pathname: "/services", structuredData: listingData,
 }), `<p>Services</p><h1>Une communication qui trouve sa direction.</h1><p>${escape(listingDescription)}</p><ul>${list}</ul>`));
 

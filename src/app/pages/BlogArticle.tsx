@@ -1,7 +1,8 @@
 import { MoreBlog } from "./MoreBlog";
 import { useParams } from "react-router";
 import { motion } from "motion/react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { ServiceState } from "../serviceJourney/ServiceState";
 import { useTranslation } from "react-i18next";
 import { toBlogPostViewModel } from "../../cms/adapters";
 import { cmsImageUrl, useCmsCollection } from "../../cms/cmsContent";
@@ -45,7 +46,8 @@ export default function BlogArticle() {
     [t]
   );
   const emptyCmsPosts = useMemo<CmsBlogPost[]>(() => [], []);
-  const { data: cmsPosts, usingCms } = useCmsCollection<CmsBlogPost>("blogPost", emptyCmsPosts);
+  const [attempt, setAttempt] = useState(0);
+  const { data: cmsPosts, usingCms, loading, error } = useCmsCollection<CmsBlogPost>("blogPost", emptyCmsPosts, attempt);
   const publishedCmsPosts = useMemo(() => cmsPosts.filter(isPublishedPost), [cmsPosts]);
   const posts = useMemo(
     () =>
@@ -75,8 +77,9 @@ export default function BlogArticle() {
         : notFoundSeo,
     [post, postImage, notFoundSeo],
   );
-  useSeoOverride(seoOverride);
+  useSeoOverride(loading || error ? null : seoOverride);
 
+  if (loading || error) return <ServiceState retry={error ? () => setAttempt(n => n + 1) : undefined} />;
   if (!post) {
     return <NotFoundView />;
   }

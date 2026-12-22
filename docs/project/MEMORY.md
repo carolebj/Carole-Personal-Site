@@ -4,7 +4,7 @@
 
 This file is the project-level memory for the Carole Personal Site repo. Keep it short, current, and useful for future agents working on the site.
 
-Last reviewed: 2026-12-21
+Last reviewed: 2026-12-22
 
 ## Current Branch Workflow
 
@@ -161,7 +161,10 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
   - bilingual editorial hero linking to Services. CMS-selected work cards follow Services and lead to the portfolio index at `/realisations` or individual project pages at `/realisations/:slug`. The workProject collection feeds the index, detail pages and home selection. Dashboard order is preserved within each group. headline promotes a project on the index, featured independently selects it for Home. Tone, icon and brick motif belong to the project. Locales seed the seven original projects and supply offline defaults. Before rollout the control center must initialise the collection once with CMS_ONLY=workProject npm run cms:seed and verify both working and published copies. An empty published collection is intentionally empty. The About narrative and CV metrics remain separate.
   - manifesto
   - about/presentation, with a bilingual editorial band before the contact CTA. Local aboutEditorial copy connects the published English studies story to Urban FM, Women’It, Wegal Space, AfriCitizen and two project links (Fellowship and Forum).
-  - services bento grid
+  - Home groups all published canonical offers into pairs, with three in the
+    last desktop row for an odd count above one. Style follows the service slug.
+    Services, articles and work detail pages wait for the public CMS response
+    before declaring a missing page. A network failure offers a retry instead.
   - Five CMS-backed offers at `/services` and `/services/:slug`: Stratégie
     éditoriale, Communication & visibilité, Création de contenus, Identité
     visuelle, and Conseil et accompagnement IA. The IA offer stays within

@@ -39,12 +39,12 @@ const fallbackByKey: Record<SeoPageKey, { fr: SeoCopy; en: SeoCopy }> = {
     fr: {
       title: "Services de communication digitale | Carole Tonoukouen",
       description:
-        "Stratégie éditoriale, communication, contenus, identité visuelle et accompagnement IA : découvrez les services de Carole Tonoukouen.",
+        "Découvrez mes services au Bénin : stratégie éditoriale, communication et visibilité, création de contenu, identité visuelle et conseil en IA.",
     },
     en: {
       title: "Digital communication services | Carole Tonoukouen",
       description:
-        "Explore Carole Tonoukouen’s services: editorial strategy, communications, content, visual identity and AI advisory for communications.",
+        "Explore my services in Benin: editorial strategy, communications and visibility, content creation, visual identity and AI advisory for communications.",
     },
   },
   blog: {
@@ -124,23 +124,11 @@ export function pathnameToSeoPageKey(pathname: string): SeoPageKey | null {
   return null;
 }
 
-const notFoundSeo: { fr: SeoCopy; en: SeoCopy } = {
-  fr: {
-    title: "Page introuvable | Carole Tonoukouen",
-    description:
-      "La page que vous recherchez n'existe pas ou a été déplacée. Vérifiez l'adresse ou revenez à l'accueil.",
-  },
-  en: {
-    title: "Page not found | Carole Tonoukouen",
-    description:
-      "The page you are looking for does not exist or has been moved. Check the address or return home.",
-  },
-};
-
 export function getFallbackSeo(pathname: string, lang: "fr" | "en"): SeoCopy {
   const key = pathnameToSeoPageKey(pathname);
   if (key) return fallbackByKey[key][lang];
-  // Detail routes (/blog/*, /services/*) rely on useSeoOverride for real meta.
-  // Without an override (soft-404), prefer not-found copy over section listing titles.
-  return notFoundSeo[lang];
+  // Only NotFoundView's route can establish absence, after a successful lookup.
+  if (pathname.startsWith("/blog/")) return fallbackByKey.blog[lang];
+  if (pathname.startsWith("/services/")) return fallbackByKey.services[lang];
+  return fallbackByKey.home[lang];
 }

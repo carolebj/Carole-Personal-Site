@@ -1,16 +1,15 @@
-import { useEffect, useLayoutEffect, useMemo, useState, type ComponentType } from "react";
+import { useEffect, useLayoutEffect, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { PAGE_MAIN } from "../components/layout/publicPage";
-import { useSeoOverride } from "../seo/SeoOverrideContext";
 
+// A pending request or a network failure cannot establish that a URL is missing.
+// The route owns its metadata, including any genuine not-found decision.
 export function ServiceState({ retry }: { retry?: () => void }) {
   const { i18n } = useTranslation();
   const en = i18n.language.startsWith("en");
   const message = retry
     ? en ? "The page couldn’t load." : "La page n’a pas pu se charger."
     : en ? "Loading…" : "Chargement…";
-  const meta = useMemo(() => ({ title: message + " | Carole Tonoukouen", robots: "noindex, nofollow" }), [message]);
-  useSeoOverride(meta);
   useLayoutEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, []);
   return <div className={PAGE_MAIN}>
     <div className="mx-auto max-w-[1120px]">
