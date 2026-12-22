@@ -286,7 +286,7 @@ const en = {
       "This brief frames the graphic need before creation: logo, brand guidelines, visual direction, assets, and usage constraints.",
     items: [
       {
-        slug: "editorial-strategy",
+        slug: "strategie-editoriale",
         title: "Editorial",
         accent: "Strategy",
         description:
@@ -320,7 +320,7 @@ const en = {
         ]
       },
       {
-        slug: "digital-communication",
+        slug: "communication-digitale",
         title: "Digital",
         accent: "Communication",
         description:
@@ -354,7 +354,7 @@ const en = {
         ]
       },
       {
-        slug: "content-creation",
+        slug: "creation-contenus",
         title: "Content",
         accent: "Creation",
         description:
