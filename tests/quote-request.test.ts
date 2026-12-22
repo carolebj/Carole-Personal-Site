@@ -16,7 +16,7 @@ function shortRequest() {
 
 test("a quote needs neither an estimate nor a full brief, but does need a real project and contact", () => {
   const input = shortRequest();
-  for (const serviceKey of [null, "visual-identity", "digital-communication", "editorial-strategy", "content-creation"]) {
+  for (const serviceKey of [null, "visual-identity", "digital-communication", "editorial-strategy", "content-creation", "ai-advisory"]) {
     const payload = validateClientBriefPayload({ ...input, serviceKey, price: 500, notification_sent_at: "forged" });
     assert.equal(payload.ok, true);
     assert.equal(payload.value.quote.service_key, serviceKey);

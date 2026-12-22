@@ -88,6 +88,7 @@ function IdentityStudy({ en }: { en: boolean }) {
 
 export function ServiceExamples({note,en}:{note:Note; en:boolean}) {
   if (note.image === "identite") return <IdentityStudy en={en} />;
+  if (!note.examples.length) return null;
   return <section className="mt-14 border-t border-current/25 pt-8">
     <h2 className="font-serif text-4xl tracking-tight lg:text-5xl">{note.examples.some(item=>!item.link) ? en ? "My approach in practice" : "Ma méthode en pratique" : en ? "Selected work" : "Quelques réalisations"}</h2>
     <div className="mt-7 grid gap-5 md:grid-cols-2">

@@ -23,6 +23,7 @@ export const challenge: Question = {
     ["production", "Des contenus prêts à publier", "Ready-to-publish content"],
     ["visibility", "Du temps pour gérer la diffusion", "Time to manage publishing"],
     ["identity", "Une image reconnaissable", "A recognisable visual identity"],
+    ["ai", "Une méthode claire pour utiliser l’IA", "A clear method for using AI"],
     ["diagnosis", "J’hésite encore", "I’m still unsure"],
   ],
 };
@@ -30,6 +31,7 @@ export const challenge: Question = {
 const byNeed: Record<string, OfferSlug> = {
   direction: "strategie-editoriale", visibility: "communication-digitale",
   production: "creation-contenus", identity: "identite-visuelle",
+  ai: "conseil-accompagnement-ia",
 };
 
 // A broad goal alone is not a service. Clarify the work when unsure.
@@ -38,9 +40,10 @@ export function clarification(goal: string): Question {
   const writing = ["creation-contenus", "Faire produire un contenu", "Get content made"] as const;
   const publishing = ["communication-digitale", "Organiser la diffusion", "Organise distribution"] as const;
   const brand = ["identite-visuelle", "Définir mes repères visuels", "Define my visual identity"] as const;
+  const ai = ["conseil-accompagnement-ia", "Structurer mes usages de l’IA", "Structure how I use AI"] as const;
   const options = goal === "publish-consistently" ? [planning, writing, publishing]
-    : goal === "prepare-launch" ? [brand, writing, publishing, planning]
-    : goal === "increase-visibility" ? [publishing, writing, planning, brand] : [planning, brand, writing, publishing];
+    : goal === "prepare-launch" ? [brand, writing, publishing, planning, ai]
+    : goal === "increase-visibility" ? [publishing, writing, planning, brand, ai] : [planning, brand, writing, publishing, ai];
   return {
     key: "clarification", kind: "single",
     label: ["Par quoi aimeriez-vous commencer ?", "What would you like to tackle first?"],

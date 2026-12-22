@@ -5,10 +5,12 @@ export const offers = {
   "communication-digitale": { id: "digital-communication" },
   "creation-contenus": { id: "content-creation" },
   "identite-visuelle": { id: "visual-identity" },
+  "conseil-accompagnement-ia": { id: "ai-advisory" },
 } as const;
 
 export type OfferSlug = keyof typeof offers;
-export type WritingSlug = Exclude<OfferSlug, "identite-visuelle">;
+export type WritingSlug = Exclude<OfferSlug, "identite-visuelle" | "conseil-accompagnement-ia">;
+export type AiAdvisorySlug = Extract<OfferSlug, "conseil-accompagnement-ia">;
 export const offerSlugs = Object.keys(offers) as OfferSlug[];
 export function isOffer(slug: unknown): slug is OfferSlug {
   return typeof slug === "string" && Object.prototype.hasOwnProperty.call(offers, slug);

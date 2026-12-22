@@ -9,6 +9,7 @@ const illustrations: Record<OfferSlug, string> = {
   "communication-digitale": "communication",
   "creation-contenus": "contenus",
   "identite-visuelle": "identite",
+  "conseil-accompagnement-ia": "conseil-ia",
 };
 
 // Supporting images for a service are not portfolio pages or home selections.
@@ -51,7 +52,8 @@ export const identityExamples = [
   },
 ];
 
-const french: Record<OfferSlug, Folio> = {
+type IllustratedFolios = Record<Exclude<OfferSlug, "conseil-accompagnement-ia">, Folio>;
+const french: IllustratedFolios = {
   "strategie-editoriale": {
     benefit: "Je vous aide à choisir les sujets, les mots et les formats qui répondent aux questions de vos clients. Votre équipe sait ensuite quoi publier et pourquoi.",
 
@@ -146,7 +148,7 @@ const french: Record<OfferSlug, Folio> = {
       "Applications à choisir : avatar, modèle de publication, couverture de dossier ou autre support défini au devis."
     ],
     examples: [],
-  }
+  },
 };
 
 const identityEn = {
@@ -157,7 +159,7 @@ const identityEn = {
   examples: [],
 };
 
-const english: Record<OfferSlug, Folio> = {
+const english: IllustratedFolios = {
   "strategie-editoriale": {
     benefit: "I help you choose topics, language and formats that answer your customers’ questions. Your team knows what to publish and why.",
 
@@ -217,7 +219,10 @@ const english: Record<OfferSlug, Folio> = {
 
 export function serviceFolio(slug: OfferSlug, language: string) {
   const en = language.startsWith("en");
-  const entry = (en ? english : french)[slug];
+  // AI advisory carries its complete editorial content in the service document.
+  const entry: Folio = slug === "conseil-accompagnement-ia"
+    ? { benefit: "", actions: [], deliveries: [], examples: [] }
+    : (en ? english : french)[slug];
   return {
     ...entry,
     image: illustrations[slug],

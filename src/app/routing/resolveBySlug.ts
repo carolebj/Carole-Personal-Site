@@ -12,6 +12,8 @@ export const SERVICE_SLUG_ALIASES: Record<string, string> = {
   "graphic-design": "identite-visuelle",
   "visual-identity": "identite-visuelle",
   "design-graphique": "identite-visuelle",
+  "ai-advisory": "conseil-accompagnement-ia",
+  "ai-advisory-for-communications": "conseil-accompagnement-ia",
 };
 
 export function normalizeSlug(

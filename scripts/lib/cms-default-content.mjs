@@ -221,8 +221,8 @@ export function buildSiteSettingsContent() {
           "Digital communication services | Carole Tonoukouen",
         ),
         description: L(
-          "Stratégie éditoriale, campagnes digitales, création de contenus et audit de présence en ligne pour clarifier votre communication.",
-          "Editorial strategy, digital campaigns, content creation, and online presence audits to clarify your communication.",
+          "Stratégie éditoriale, communication, contenus, identité visuelle et accompagnement IA pour clarifier votre communication.",
+          "Editorial strategy, communications, content, visual identity and AI advisory to clarify your communications.",
         ),
       },
       blog: {

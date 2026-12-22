@@ -25,12 +25,13 @@ type Props = {
   children?: ReactNode;
   briefFields?: AnswerPair[];
   summary?: (edit: (id: string) => void) => ReactNode;
+  briefKind?: "default" | "diagnostic";
 };
 
 const inputClass = "mt-2 block w-full rounded-xl border border-border-accent bg-transparent p-3 font-normal aria-[invalid=true]:border-rose-700";
 const textAction = "inline-flex min-h-12 items-center text-sm font-medium text-text-accent underline underline-offset-4";
 
-export function BriefFrame({ slug, step: requestedStep, onStep, steps = [], children, summary, briefFields = [] }: Props) {
+export function BriefFrame({ slug, step: requestedStep, onStep, steps = [], children, summary, briefFields = [], briefKind = "default" }: Props) {
   const { lang } = useLang();
   const en = lang === "en";
   const tw = (fr: string, english: string) => en ? english : fr;
@@ -87,7 +88,9 @@ export function BriefFrame({ slug, step: requestedStep, onStep, steps = [], chil
     if (sending) return;
     setFailure("");
     const target = path.findIndex(s => s.id === id);
-    const missing = [core, coordinates].find(s => path.indexOf(s) < target && s.required.includes(false));
+    const diagnosticStep = briefKind === "diagnostic" && target > 0 && !["contact", "review"].includes(path[target]?.id);
+    const missing = diagnosticStep ? undefined
+      : [core, coordinates].find(s => path.indexOf(s) < target && s.required.includes(false));
     setValidate(Boolean(missing));
     setExpanded(false);
     const next = missing?.id ?? id;
@@ -213,21 +216,29 @@ export function BriefFrame({ slug, step: requestedStep, onStep, steps = [], chil
                 }} />}
               {fields.map(field => <OfferQuestion key={field.key} field={field} en={en} validate={validate}
                 values={essentials[field.key]} onChange={values => updateCommon(field.key, values)} />)}
+              {slug === "conseil-accompagnement-ia" && <p className="text-sm text-text-secondary">
+                {tw("Ne partagez aucun contenu, nom de client ou donnée confidentielle dans cette demande.",
+                  "Do not share confidential content, client names or sensitive data in this request.")}
+              </p>}
               <div className="flex flex-wrap items-center gap-3 border-t border-border-accent pt-5">
                 <button className={primaryAction} onClick={() => move("contact")}>
                   {included ? tw("Continuer vers mes coordonnées", "Continue to contact details")
                     : tw("Continuer avec l’essentiel", "Continue with the essentials")}
                 </button>
                 {isOffer(slug) && <button className={secondaryAction} onClick={openBrief}>
-                  {included ? tw("Revoir mon brief", "Review my brief") : tw("Détailler mon projet", "Add project details")}
+                  {briefKind === "diagnostic"
+                    ? included ? tw("Revoir mon diagnostic", "Review my assessment") : tw("Faire le point sur mes usages", "Assess my current use")
+                    : included ? tw("Revoir mon brief", "Review my brief") : tw("Détailler mon projet", "Add project details")}
                 </button>}
               </div>
               {isOffer(slug) && <p className="text-sm text-text-secondary">
-                {tw("Le brief est facultatif. Il vous aide à préciser vos attentes et les livrables.", "The optional brief helps you specify your expectations and deliverables.")}
+                {briefKind === "diagnostic"
+                  ? tw("Le diagnostic est facultatif. Vous pouvez aussi demander directement un devis.", "The assessment is optional. You can also request a quote directly.")
+                  : tw("Le brief est facultatif. Il vous aide à préciser vos attentes et les livrables.", "The optional brief helps you specify your expectations and deliverables.")}
               </p>}
             </>}
             {brief && <>
-              {step === "start" && <fieldset>
+              {step === "start" && briefKind === "default" && <fieldset>
                 <legend className="font-medium">{tw("Comment souhaitez-vous préciser votre demande ?", "How would you like to describe your needs?")}</legend>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   {(["guided", "free"] as const).map(value => (
@@ -246,8 +257,11 @@ export function BriefFrame({ slug, step: requestedStep, onStep, steps = [], chil
                 </button>
               </div>
               <div className="flex flex-wrap justify-between gap-x-4">
-                {path[index + 1].id !== "contact" && <button className={textAction} onClick={() => move("contact")}>
-                  {tw("Terminer le brief ici", "Finish this brief here")}
+                {path[index + 1].id !== "contact" && <button className={textAction}
+                  onClick={() => move(briefKind === "diagnostic" ? "recommendation" : "contact")}>
+                  {briefKind === "diagnostic"
+                    ? tw("Voir ma recommandation", "View my recommendation")
+                    : tw("Terminer le brief ici", "Finish this brief here")}
                 </button>}
               </div>
             </>}

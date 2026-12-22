@@ -39,12 +39,12 @@ const fallbackByKey: Record<SeoPageKey, { fr: SeoCopy; en: SeoCopy }> = {
     fr: {
       title: "Services de communication digitale | Carole Tonoukouen",
       description:
-        "Stratégie éditoriale, communication et visibilité, création de contenus ou identité visuelle : découvrez les services de Carole Tonoukouen.",
+        "Stratégie éditoriale, communication, contenus, identité visuelle et accompagnement IA : découvrez les services de Carole Tonoukouen.",
     },
     en: {
       title: "Digital communication services | Carole Tonoukouen",
       description:
-        "Explore Carole Tonoukouen’s services: editorial strategy, communication and visibility, content creation and visual identity.",
+        "Explore Carole Tonoukouen’s services: editorial strategy, communications, content, visual identity and AI advisory for communications.",
     },
   },
   blog: {
