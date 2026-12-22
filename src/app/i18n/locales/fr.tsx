@@ -872,6 +872,7 @@ const fr = {
     caseStudyMethod: "Méthode",
     caseStudyOutput: "Livrable",
     back: "Retour aux services",
+    nextService: "Accompagnement suivant",
     cta: "Discutons de ce besoin",
   },
 

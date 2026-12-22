@@ -281,7 +281,7 @@ const en = {
     pageCta: "Talk about my need",
     items: [
       {
-        slug: "editorial-strategy",
+        slug: "strategie-editoriale",
         title: "Editorial",
         accent: "Strategy",
         description:
@@ -315,7 +315,7 @@ const en = {
         ]
       },
       {
-        slug: "digital-communication",
+        slug: "communication-digitale",
         title: "Digital",
         accent: "Communication",
         description:
@@ -349,7 +349,7 @@ const en = {
         ]
       },
       {
-        slug: "content-creation",
+        slug: "creation-contenus",
         title: "Content",
         accent: "Creation",
         description:
@@ -872,6 +872,7 @@ const en = {
     caseStudyMethod: "Method",
     caseStudyOutput: "Deliverable",
     back: "Back to services",
+    nextService: "Next offer",
     cta: "Let's discuss this need",
   },
 
