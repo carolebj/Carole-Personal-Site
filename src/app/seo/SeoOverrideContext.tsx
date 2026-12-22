@@ -16,6 +16,7 @@ export type SeoOverride = {
   ogType?: string;
   /** e.g. "noindex, nofollow" for NotFound / soft-404 */
   robots?: string;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
 };
 
 type SeoOverrideContextValue = {

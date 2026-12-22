@@ -1,5 +1,26 @@
 import type { WorkCopy, WorkProject } from "../../portfolioWork";
 
+const aiSupport = [
+  {
+    title: "Conseil personnalisé en IA",
+    need: "Comment rédiger avec l’IA sans perdre le ton qui vous distingue ?",
+    method: "Je compare un texte de référence avec un brouillon généré par l’IA. Ensemble, nous repérons les mots et les tournures à garder, puis nous testons de nouvelles consignes sur une publication LinkedIn ou une newsletter.",
+    result: "Vous repartirez avec un modèle de prompt adapté au ton recherché et une grille de relecture pour vos prochains textes.",
+  },
+  {
+    title: "Audit des usages de l’IA",
+    need: "Vous utilisez déjà l’IA. Pour quelles tâches vous aide-t-elle vraiment ?",
+    method: "J’examine comment vous préparez, adaptez et validez vos contenus. Je repère les tâches où l’IA vous aide, celles qui demandent trop de corrections et les étapes où une vérification humaine manque.",
+    result: "Vous recevrez un diagnostic des usages à conserver, à ajuster ou à écarter, avec une liste d’actions classées par priorité.",
+  },
+  {
+    title: "Accompagnement au changement",
+    need: "Comment intégrer l’IA à votre travail quotidien, en autonomie ou en équipe ?",
+    method: "Je vous aide à définir des règles d’utilisation responsable de l’IA. Nous les testons sur une campagne ou une newsletter : quelles tâches confier à l’IA, quelles sources vérifier et comment valider le contenu avant publication ?",
+    result: "Vous disposerez d’une méthode de travail et d’un plan de mise en œuvre. Si vous travaillez à plusieurs, une charte IA précisera aussi les responsabilités de chacun.",
+  },
+];
+
 const fr = {
   a11y: {
     skipToContent: "Aller au contenu principal",
@@ -202,6 +223,7 @@ const fr = {
     serviceDescriptionCommunication: "Piloter votre présence en ligne.",
     serviceDescriptionContent: "Transformer vos idées en contenus.",
     serviceDescriptionIdentity: "Construire une image cohérente.",
+    serviceDescriptionAiAdvisory: "Encadrer l’usage de l’IA en communication.",
     serviceDescriptionOther: "Découvrir cet accompagnement.",
     projectEstimator: "Estimer mon projet",
     comingSoon: "Bientôt",
@@ -250,6 +272,11 @@ const fr = {
   },
 
   services: {
+    strategy: {
+      title: "Stratégie",
+      accent: "éditoriale",
+      description: "Je clarifie votre ligne éditoriale, vos publics, votre voix et les sujets qui guideront vos prises de parole.",
+    },
     visibility: {
       title: "Communication",
       accent: "et visibilité",
@@ -259,6 +286,17 @@ const fr = {
       title: "Identité",
       accent: "visuelle",
       description: "Je conçois votre logo, votre palette et votre charte graphique, puis je les décline sur vos supports imprimés et numériques.",
+    },
+    content: {
+      title: "Création de",
+      accent: "contenus",
+      description: "Je transforme vos idées et vos ressources en textes, visuels, carrousels ou scripts adaptés à vos canaux.",
+    },
+    aiAdvisory: {
+      title: "Conseil et",
+      accent: "accompagnement IA",
+      description: "Conseil en IA générative pour votre communication, audit des usages et accompagnement au changement.",
+      formatsHeading: "Quel accompagnement IA choisir ?",
     },
     titleAccent: "Mes",
     titleRest: "Services",
@@ -456,6 +494,23 @@ const fr = {
           "Mini-charte graphique exploitable par l'équipe ou les prestataires",
           "Kit de démarrage visuel pour réseaux sociaux, présentation et site"
         ]
+      },
+      {
+        slug: "conseil-accompagnement-ia",
+        title: "Conseil et",
+        accent: "Accompagnement IA",
+        description: "Conseil en IA générative pour votre communication, audit des usages et accompagnement au changement.",
+        menuDescription: "Encadrer l’usage de l’IA en communication.",
+        detailIntro: "Je vous aide à intégrer l’IA générative à votre communication : choisir les bons usages, garder votre ton et vérifier vos contenus avant publication.",
+        metricValue: "3",
+        metricLabel: "formes d’accompagnement en communication",
+        projectTitle: "",
+        projectDescription: "",
+        presentation: "J’accompagne les particuliers, les indépendants, les entreprises, les associations et les institutions.",
+        bullets: aiSupport.map(item => item.title),
+        targetAudience: aiSupport.map(item => item.need),
+        whatIsIncluded: aiSupport.map(item => item.method),
+        concreteApplications: aiSupport.map(item => item.result),
       },
     ],
   },

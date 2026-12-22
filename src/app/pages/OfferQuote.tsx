@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useParams } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { useParams, useSearchParams } from "react-router";
 import NotFoundPage from "../components/NotFoundPage";
 import { ServiceState } from "../serviceJourney/ServiceState";
 import { IdentityBrief } from "../publicRouteModules";
@@ -11,6 +11,7 @@ import { OfferQuestion } from "../serviceJourney/OfferQuestion";
 import { useScope } from "../serviceJourney/useScope";
 import { describeAnswer, isOffer, type WritingSlug } from "../serviceJourney/offerModel";
 import { useDetail, type RequestSlug } from "../serviceJourney/ProjectDraft";
+import { AiAdvisoryBrief } from "../serviceJourney/AiAdvisoryBrief";
 
 export default function OfferQuote() {
   const { slug } = useParams();
@@ -27,9 +28,19 @@ export default function OfferQuote() {
 function Request({ slug }: { slug: RequestSlug }) {
   const detail = useDetail(slug);
   const [step, onStep] = useState<string>("request");
+  const [search] = useSearchParams();
+  const openedDiagnostic = useRef(false);
+  useEffect(() => {
+    if (!openedDiagnostic.current && slug === "conseil-accompagnement-ia" && search.get("diagnostic") === "1" && !detail.included) {
+      openedDiagnostic.current = true;
+      detail.update({ included: true, mode: "guided" });
+      onStep("start");
+    }
+  }, [slug, search, detail.included]);
   const frame = { step, onStep, slug };
-  if (!isOffer(slug) || !detail.included) return <BriefFrame {...frame} />;
+  if (!isOffer(slug) || !detail.included) return <BriefFrame {...frame} briefKind={slug === "conseil-accompagnement-ia" ? "diagnostic" : "default"} />;
   if (slug === "identite-visuelle") return <IdentityBrief step={step} onStep={onStep} />;
+  if (slug === "conseil-accompagnement-ia") return <AiAdvisoryBrief step={step} onStep={onStep} />;
   return <ServiceBrief step={step} onStep={onStep} slug={slug} />;
 }
 

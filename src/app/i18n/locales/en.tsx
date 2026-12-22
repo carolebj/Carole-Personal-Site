@@ -1,5 +1,26 @@
 import type { WorkCopy, WorkProject } from "../../portfolioWork";
 
+const aiSupport = [
+  {
+    title: "Personalised AI advice",
+    need: "How can you write with AI and keep a distinctive voice?",
+    method: "I compare a writing sample with an AI draft. Together we identify the words and phrases worth keeping, then test new instructions on a LinkedIn post or newsletter.",
+    result: "You’ll leave with a reusable prompt tailored to the voice you want and an editing checklist for your next drafts.",
+  },
+  {
+    title: "AI use assessment",
+    need: "You already use AI. Which tasks does it actually help with?",
+    method: "I review how you draft, adapt and approve content. I identify where AI helps, where it creates extra editing work and where a human review is missing.",
+    result: "You’ll receive an assessment of which practices to keep, change or stop, with a prioritised action list.",
+  },
+  {
+    title: "Change management support",
+    need: "How can you make AI part of your daily work, on your own or with a team?",
+    method: "I help you set guidelines for responsible AI use. We test them on a campaign or newsletter, deciding what to delegate to AI, which sources to check and how to approve each piece before publishing.",
+    result: "You’ll have a workflow and a plan to put it into practice. If you work with others, an AI use policy will also spell out who is responsible for what.",
+  },
+];
+
 const en = {
   a11y: {
     skipToContent: "Skip to main content",
@@ -202,6 +223,7 @@ const en = {
     serviceDescriptionCommunication: "Coordinate your digital presence.",
     serviceDescriptionContent: "Turn your ideas into content.",
     serviceDescriptionIdentity: "Build a consistent brand image.",
+    serviceDescriptionAiAdvisory: "Guide how you use AI in communications.",
     serviceDescriptionOther: "Explore this service.",
     projectEstimator: "Estimate my project",
     comingSoon: "Coming soon",
@@ -250,6 +272,11 @@ const en = {
   },
 
   services: {
+    strategy: {
+      title: "Editorial",
+      accent: "strategy",
+      description: "I clarify your editorial direction, audiences, voice and the topics that guide your communications.",
+    },
     visibility: {
       title: "Communications",
       accent: "and visibility",
@@ -259,6 +286,17 @@ const en = {
       title: "Visual",
       accent: "identity",
       description: "I design your logo, colour palette and brand guidelines, then apply them across print and digital materials.",
+    },
+    content: {
+      title: "Content",
+      accent: "creation",
+      description: "I turn your ideas and material into copy, visuals, carousels or scripts for your selected channels.",
+    },
+    aiAdvisory: {
+      title: "AI Advisory",
+      accent: "for Communications",
+      description: "Generative AI advice for communications, AI use assessments and change management support.",
+      formatsHeading: "What kind of AI support do you need?",
     },
     titleAccent: "My",
     titleRest: "Services",
@@ -456,6 +494,23 @@ const en = {
           "Mini brand guideline kit usable by the team or providers",
           "Visual starter kit for social media, presentations, and website"
         ]
+      },
+      {
+        slug: "conseil-accompagnement-ia",
+        title: "AI Advisory",
+        accent: "for Communications",
+        description: "Generative AI advice for communications, AI use assessments and change management support.",
+        menuDescription: "Guide how you use AI in communications.",
+        detailIntro: "I help you decide when to use generative AI in your communications, how to keep your voice and what to check before you publish.",
+        metricValue: "3",
+        metricLabel: "ways to support your communications",
+        projectTitle: "",
+        projectDescription: "",
+        presentation: "I work with individuals, freelancers, businesses, nonprofits and institutions.",
+        bullets: aiSupport.map(item => item.title),
+        targetAudience: aiSupport.map(item => item.need),
+        whatIsIncluded: aiSupport.map(item => item.method),
+        concreteApplications: aiSupport.map(item => item.result),
       },
     ],
   },

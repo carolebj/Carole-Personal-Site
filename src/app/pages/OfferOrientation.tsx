@@ -18,6 +18,7 @@ const reason: Record<OfferSlug, Copy> = {
   "communication-digitale": ["Je peux organiser les publications et les relais de votre équipe pour que vos messages arrivent au bon moment.", "I can coordinate your team’s schedule and publishing so your messages reach people at the right time."],
   "creation-contenus": ["Vous avez besoin de supports prêts à diffuser. Je peux transformer vos idées en textes, visuels ou scripts.", "You need pieces ready to publish. I can turn your ideas into copy, visuals or scripts."],
   "identite-visuelle": ["Je vous propose de travailler les repères qui font reconnaître votre marque, du logo aux supports du quotidien.", "I suggest working on what makes your brand recognisable, from the logo to everyday materials."],
+  "conseil-accompagnement-ia": ["Je vous propose de clarifier les usages de l’IA qui servent réellement votre communication, puis de poser une méthode et des limites adaptées.", "I suggest identifying the AI uses that genuinely support your communications, then defining a practical method and boundaries."],
 };
 
 export default function OfferOrientation() {

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { usePublicCatalogue } from "../usePublicOffers";
 import { serviceFolio } from "./serviceFolios";
 
-const illustrations = import.meta.glob<string>("../../assets/folio-*.webp", {
+const illustrations = import.meta.glob<string>(["../../assets/folio-*.webp", "!../../assets/folio-audit.webp"], {
   eager: true, import: "default",
 });
 
@@ -13,12 +13,13 @@ export function useServiceCatalogue() {
   const locale = i18n.language;
   const services = offers.map(item => {
     const note = serviceFolio(item.slug, locale);
+    const fromDocument = usingCms || item.slug === "conseil-accompagnement-ia";
     // A published empty list is intentional. Offline copy is for local data only.
     return {
       ...item,
-      summary: usingCms ? item.description : note.benefit,
-      introduction: usingCms ? item.detailIntro : note.benefit,
-      deliveries: usingCms ? item.whatIsIncluded ?? item.bullets ?? [] : note.deliveries,
+      summary: fromDocument ? item.description : note.benefit,
+      introduction: fromDocument ? item.detailIntro : note.benefit,
+      deliveries: fromDocument ? item.whatIsIncluded ?? item.bullets ?? [] : note.deliveries,
       note,
       art: illustrations[`../../assets/folio-${note.image}.webp`],
     };

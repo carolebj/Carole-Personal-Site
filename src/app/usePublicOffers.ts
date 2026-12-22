@@ -7,6 +7,13 @@ import { resolveBySlug, SERVICE_SLUG_ALIASES } from "./routing/resolveBySlug";
 import { offerSlugs } from "./serviceJourney/offerModel";
 
 const emptyServices: CmsService[] = [];
+const publicLabelKey = {
+  "strategie-editoriale": "services.strategy",
+  "communication-digitale": "services.visibility",
+  "creation-contenus": "services.content",
+  "identite-visuelle": "services.identity",
+  "conseil-accompagnement-ia": "services.aiAdvisory",
+} as const;
 type Entry = Pick<ReturnType<typeof toServiceViewModel>, "slug" | "title" | "accent" | "description">
   & Partial<ReturnType<typeof toServiceViewModel>>;
 
@@ -23,13 +30,12 @@ export function usePublicCatalogue() {
     return offerSlugs.flatMap(slug => {
       const item = resolveBySlug(catalogue, slug, SERVICE_SLUG_ALIASES);
       if (!item && (usingCms || slug !== "identite-visuelle")) return [];
-      const copy = slug === "communication-digitale" || slug === "identite-visuelle"
-        ? t(slug === "communication-digitale" ? "services.visibility" : "services.identity",
-          { returnObjects: true }) as Pick<Entry, "title" | "accent" | "description">
-        : undefined;
+      const copy = t(publicLabelKey[slug], { returnObjects: true }) as Pick<Entry, "title" | "accent" | "description">;
       const label = copy ?? item;
       if (!label) return [];
-      const accent = i18n.language.startsWith("fr") ? label.accent.toLocaleLowerCase("fr") : label.accent;
+      const accent = i18n.language.startsWith("fr")
+        ? label.accent.toLocaleLowerCase("fr").replace(/\bia\b/u, "IA")
+        : label.accent;
       return [{
         ...item, slug, title: label.title, accent, name: [label.title, accent].filter(Boolean).join(" "),
         description: usingCms && item ? item.description : label.description,

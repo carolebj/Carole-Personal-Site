@@ -69,6 +69,9 @@ export const startingQuestions: Record<OfferSlug, Question> = {
   "identite-visuelle": one("goal", ["Quel résultat souhaitez-vous obtenir ?", "What outcome are you looking for?"],
     ["Je pourrai distinguer une création, une évolution ou une déclinaison de ce que vous avez déjà.", "I can tell whether you need a new design, an update or adaptations."],
     [["launch", "Lancer ma marque", "Launch my brand"], ["clarify", "Clarifier mon image", "Clarify my image"], ["refresh", "Moderniser mon logo", "Refresh my logo"], ["adapt", "Harmoniser mes supports", "Unify my materials"], unsure]),
+  "conseil-accompagnement-ia": one("aiStartingPoint", ["Que souhaitez-vous améliorer avec l’IA ?", "What would you like to improve with AI?"],
+    ["Je m’en sers comme premier repère. Le diagnostic facultatif peut ensuite préciser la méthode, les risques ou l’organisation de l’équipe.", "This is a starting point. The optional assessment can then clarify methods, risks or team practices."],
+    [["quality", "La qualité de mes contenus", "Content quality"], ["method", "Ma méthode de travail", "My working method"], ["rules", "Les règles de mon équipe", "Team guidelines"], ["choices", "Le choix des usages utiles", "Choosing useful applications"], unsure]),
 };
 
 export const editorial = {

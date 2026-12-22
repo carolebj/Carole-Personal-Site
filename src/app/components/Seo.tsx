@@ -57,18 +57,24 @@ export default function Seo() {
   );
 
   const structuredData = useMemo(
-    () => ({
-      "@context": "https://schema.org",
+    () => {
+      const person = {
       "@type": "Person",
       name: meta.siteName,
       url: meta.siteUrl,
       jobTitle: meta.lang === "fr" ? "Chargée de communication digitale" : "Digital communications officer",
       knowsAbout:
         meta.lang === "fr"
-          ? ["Communication digitale", "Stratégie éditoriale", "Création de contenu", "SEO"]
-          : ["Digital communication", "Editorial strategy", "Content creation", "SEO"],
-    }),
-    [meta.lang, meta.siteName, meta.siteUrl],
+          ? ["Communication digitale", "Stratégie éditoriale", "Création de contenu", "Identité visuelle", "Usages de l’IA en communication", "SEO"]
+          : ["Digital communication", "Editorial strategy", "Content creation", "Visual identity", "AI use in communications", "SEO"],
+      };
+      const extra = override?.structuredData
+        ? Array.isArray(override.structuredData) ? override.structuredData : [override.structuredData]
+        : [];
+      return extra.length ? { "@context": "https://schema.org", "@graph": [person, ...extra] }
+        : { "@context": "https://schema.org", ...person };
+    },
+    [meta.lang, meta.siteName, meta.siteUrl, override?.structuredData],
   );
 
   useEffect(() => {

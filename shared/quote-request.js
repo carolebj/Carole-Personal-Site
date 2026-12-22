@@ -7,6 +7,7 @@ const services = {
   "digital-communication": ["Communication et visibilité", "Communication and visibility"],
   "content-creation": ["Création de contenu", "Content creation"],
   "visual-identity": ["Identité visuelle", "Visual identity"],
+  "ai-advisory": ["Conseil et accompagnement IA", "AI Advisory for Communications"],
 };
 const timing = {
   soon: ["Dès que possible", "As soon as possible"],

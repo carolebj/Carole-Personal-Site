@@ -9,14 +9,18 @@ import { offers, offerSlugs, isOffer, selectChoice, describeAnswer } from "../sr
 import { orient, orientationSummary } from "../src/app/serviceJourney/orientationRules.ts";
 import { common, editorial, startingQuestions } from "../src/app/serviceJourney/offerQuestions.ts";
 import { planBrief } from "../src/app/serviceJourney/offerBriefPlan.ts";
+import { aiDiagnosticPlan, recommendAiAdvisory } from "../src/app/serviceJourney/aiAdvisoryDiagnostic.ts";
 
 const fields = (plan: ReturnType<typeof planBrief>) => plan.sections.flatMap(s => s.fields);
 const keys = (plan: ReturnType<typeof planBrief>) => fields(plan).map(x => x.field.key);
 const filled = (plan: ReturnType<typeof planBrief>) => fields(plan).filter(x => x.filled).map(x => x.field.key);
 
-test("four stable public routes, without reassigning historical audit data", () => {
-  assert.equal(offerSlugs.length, 4);
-  for (const slug of offerSlugs) assert.equal(CLIENT_BRIEF_TEMPLATES[offers[slug].id].slug, slug);
+test("five stable public routes, without reassigning historical audit data", () => {
+  assert.equal(offerSlugs.length, 5);
+  for (const slug of offerSlugs.filter(slug => slug !== "conseil-accompagnement-ia")) {
+    assert.equal(CLIENT_BRIEF_TEMPLATES[offers[slug].id].slug, slug);
+  }
+  assert.equal(offers["conseil-accompagnement-ia"].id, "ai-advisory");
   for (const slug of ["audit-conseil", "audit-advice", "audit-consulting", "__proto__", "constructor"]) {
     assert.equal(isOffer(slug), false);
   }
@@ -29,11 +33,38 @@ test("orientation favours the concrete need; uncertainty does not become a defau
   assert.equal(orient(goal, "visibility"), "communication-digitale");
   assert.equal(orient(goal, "direction"), "strategie-editoriale");
   assert.equal(orient("prepare-launch", "identity"), "identite-visuelle");
+  assert.equal(orient(goal, "ai"), "conseil-accompagnement-ia");
   assert.equal(orient(goal, "diagnosis", "unknown"), undefined);
   assert.equal(orient(goal, "diagnosis", "audit-consulting"), undefined);
   assert.equal(orient(goal, "diagnosis", "creation-contenus"), "creation-contenus");
   assert.equal(orient(goal, "constructor"), undefined);
   assert.equal(orient("", "identity"), undefined);
+});
+
+test("AI diagnostic routes eight concrete cases without opaque scoring", () => {
+  const cases = [
+    [{ aiSetting: ["individual"], aiScope: ["communication"], aiHelp: ["method"], aiMaturity: ["none"] }, { kind: "ai", modality: "advice" }],
+    [{ aiSetting: ["independent"], aiScope: ["communication"], aiHelp: ["method"], aiFoundations: ["missing"], aiBlockers: ["voice"] }, { kind: "other", other: "strategie-editoriale" }],
+    [{ aiSetting: ["team"], aiScope: ["communication"], aiHelp: ["training"] }, { kind: "none" }],
+    [{ aiSetting: ["organisation"], aiScope: ["communication"], aiHelp: ["team-support"], aiSensitivity: ["often"], aiRules: ["none"] }, { kind: "ai", modality: "tailored" }],
+    [{ aiSetting: ["independent"], aiScope: ["communication"], aiHelp: ["production"] }, { kind: "other", other: "creation-contenus" }],
+    [{ aiSetting: ["team"], aiScope: ["communication"], aiHelp: ["team-support"], aiSensitivity: ["none"], aiRules: ["written"] }, { kind: "ai", modality: "tailored" }],
+    [{ aiSetting: ["organisation"], aiScope: ["operations"], aiHelp: ["method"] }, { kind: "none" }],
+    [{ aiSetting: ["individual"], aiScope: ["communication"], aiHelp: ["specific"], aiMaturity: ["structured"] }, { kind: "ai", modality: "advice" }],
+  ] as const;
+  for (const [answers, expected] of cases) {
+    const result = recommendAiAdvisory(answers);
+    for (const [key, value] of Object.entries(expected)) assert.equal(result[key as keyof typeof result], value);
+  }
+});
+
+test("AI diagnostic exits early for out-of-scope requests and adds team safeguards only when relevant", () => {
+  const early = aiDiagnosticPlan({ aiSetting: ["individual"], aiScope: ["operations"], aiHelp: ["method"] });
+  assert.deepEqual(early.sections.map(section => section.id), ["start", "recommendation"]);
+  const team = aiDiagnosticPlan({ aiSetting: ["team"], aiScope: ["communication"], aiHelp: ["assessment"] });
+  const solo = aiDiagnosticPlan({ aiSetting: ["individual"], aiScope: ["communication"], aiHelp: ["assessment"] });
+  assert.ok(team.sections.flatMap(section => section.fields).some(item => item.field.key === "aiRules"));
+  assert.ok(!solo.sections.flatMap(section => section.fields).some(item => item.field.key === "aiRules"));
 });
 
 test("carry orientation across languages only for the matching need", () => {

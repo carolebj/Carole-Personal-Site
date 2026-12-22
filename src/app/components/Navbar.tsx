@@ -44,11 +44,12 @@ type MobileAccordion = DesktopMenu | null;
 // Pale plum signals interaction or the current route, never a resting tool.
 const serviceToolStyle = "min-h-12 items-center border border-border-subtle bg-surface-page-muted text-text-primary transition-colors hover:border-border-accent hover:bg-surface-accent-muted hover:text-text-accent aria-[current=page]:border-border-accent aria-[current=page]:bg-surface-accent-muted aria-[current=page]:text-text-accent";
 
-type ServiceMenuKey = "editorial" | "audit" | "communication" | "content" | "identity" | "other";
+type ServiceMenuKey = "editorial" | "audit" | "communication" | "content" | "identity" | "aiAdvisory" | "other";
 
 const getServiceMenuKey = (slug: string, index: number): ServiceMenuKey => {
   const normalizedSlug = slug.toLowerCase();
 
+  if (normalizedSlug === "conseil-accompagnement-ia") return "aiAdvisory";
   if (normalizedSlug.includes("audit")) return "audit";
   if (normalizedSlug.includes("identite") || normalizedSlug.includes("visual-identity")) return "identity";
   if (normalizedSlug.includes("communication")) return "communication";
@@ -317,7 +318,7 @@ export default function Navbar() {
       {
         key: "strategy",
         label: t("nav.serviceCategoryStrategy"),
-        serviceKeys: ["editorial", "audit"],
+        serviceKeys: ["editorial", "aiAdvisory", "audit"],
       },
       {
         key: "content",

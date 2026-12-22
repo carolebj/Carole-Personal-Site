@@ -7,7 +7,7 @@ export function useScope(slug: RequestSlug) {
   const { identity, setIdentity } = useProject();
   const { answers, mode = "guided", adjustments, update } = useDetail(slug);
   const visual = slug === "identite-visuelle" ? identityPlan(answers, mode, identity) : undefined;
-  const writing = isOffer(slug) && slug !== "identite-visuelle"
+  const writing = isOffer(slug) && slug !== "identite-visuelle" && slug !== "conseil-accompagnement-ia"
     ? planBrief(slug, mode === "free", answers, adjustments[mode]) : undefined;
   const scopeKey = writing?.scopeKey ?? "visualScope";
   const scope = visual?.scope ?? adjustments[mode]?.items ?? (mode === "guided" ? writing?.suggestion.items : []) ?? [];
