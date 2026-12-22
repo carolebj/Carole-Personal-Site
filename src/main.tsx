@@ -3,5 +3,7 @@
   import App from "./app/App";
   import "./styles/index.css";
 
-  createRoot(document.getElementById("root")!).render(<App />);
-  
+  const root = document.getElementById("root")!;
+  if (root.dataset.prerendered === "true") root.replaceChildren();
+  createRoot(root).render(<App />);
+

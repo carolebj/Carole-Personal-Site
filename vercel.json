@@ -1,6 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
+    { "source": "/services/editorial-strategy", "destination": "/services/strategie-editoriale", "permanent": true },
+    { "source": "/services/digital-communication", "destination": "/services/communication-digitale", "permanent": true },
+    { "source": "/services/direction-social-media", "destination": "/services/communication-digitale", "permanent": true },
+    { "source": "/services/social-media-direction", "destination": "/services/communication-digitale", "permanent": true },
+    { "source": "/services/creation-contenu", "destination": "/services/creation-contenus", "permanent": true },
+    { "source": "/services/content-creation", "destination": "/services/creation-contenus", "permanent": true },
+    { "source": "/services/graphic-design", "destination": "/services/identite-visuelle", "permanent": true },
+    { "source": "/services/visual-identity", "destination": "/services/identite-visuelle", "permanent": true },
+    { "source": "/services/design-graphique", "destination": "/services/identite-visuelle", "permanent": true },
+    { "source": "/services/ai-advisory", "destination": "/services/conseil-accompagnement-ia", "permanent": true },
+    { "source": "/services/ai-advisory-for-communications", "destination": "/services/conseil-accompagnement-ia", "permanent": true },
     { "source": "/cv-carole-tonoukouen-fr.pdf", "destination": "/cv?pdf=fr", "permanent": false },
     { "source": "/cv-carole-tonoukouen-en.pdf", "destination": "/cv?pdf=en", "permanent": false },
     {
@@ -57,6 +68,12 @@
     }
   ],
   "rewrites": [
+    { "source": "/services", "destination": "/services/index.html" },
+    { "source": "/services/strategie-editoriale", "destination": "/services/strategie-editoriale/index.html" },
+    { "source": "/services/communication-digitale", "destination": "/services/communication-digitale/index.html" },
+    { "source": "/services/creation-contenus", "destination": "/services/creation-contenus/index.html" },
+    { "source": "/services/identite-visuelle", "destination": "/services/identite-visuelle/index.html" },
+    { "source": "/services/conseil-accompagnement-ia", "destination": "/services/conseil-accompagnement-ia/index.html" },
     {
       "source": "/(.*)",
       "destination": "/index.html"
