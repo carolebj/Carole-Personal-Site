@@ -8,6 +8,11 @@ strategie editoriale, contenus, campagnes et visibilite de marque.
 - [Accueil](https://www.carolebj.com/)
 - [A propos](https://www.carolebj.com/about)
 - [Services](https://www.carolebj.com/services)
+- [Strategie editoriale](https://www.carolebj.com/services/strategie-editoriale)
+- [Communication et visibilite](https://www.carolebj.com/services/communication-digitale)
+- [Creation de contenus](https://www.carolebj.com/services/creation-contenus)
+- [Identite visuelle](https://www.carolebj.com/services/identite-visuelle)
+- [Conseil et accompagnement IA](https://www.carolebj.com/services/conseil-accompagnement-ia)
 - [Blog](https://www.carolebj.com/blog)
 - [Outils & inspirations](https://www.carolebj.com/carnet/outils-inspirations)
 - [Lectures & references](https://www.carolebj.com/carnet/lectures-references)
@@ -20,5 +25,5 @@ strategie editoriale, contenus, campagnes et visibilite de marque.
 - Strategie editoriale et positionnement narratif
 - Communication digitale et campagnes
 - Ghostwriting, contenus longs et prises de parole
-- Audit de presence en ligne et conseil
+- Conseil et accompagnement des usages de l'IA generative appliques a la communication
 - Identite visuelle et accompagnement de marques personnelles

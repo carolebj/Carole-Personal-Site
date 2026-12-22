@@ -181,10 +181,18 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
   - manifesto
   - about/presentation, with a bilingual editorial band before the contact CTA. Local aboutEditorial copy connects the published English studies story to Urban FM, Women’It, Wegal Space, AfriCitizen and two project links (Fellowship and Forum).
   - services bento grid
-  - Four CMS-backed offers at `/services` and `/services/:slug`. The orientation
+  - Five CMS-backed offers at `/services` and `/services/:slug`: Stratégie
+    éditoriale, Communication & visibilité, Création de contenus, Identité
+    visuelle, and Conseil et accompagnement IA. The IA offer stays within
+    communication work, does not sell training, and makes no automated gain
+    promise. The orientation
     at `/services/orientation` carries the visitor's choices into one quote request
     at `/services/:slug/devis` (or `/services/orientation/devis` if undecided).
     The guided or free-form brief is optional. No pricing step or calculator link.
+    The IA quote can start with an optional, explainable diagnostic before contact
+    details. It can recommend one of three IA modalities, another existing offer,
+    or no current service; visitors can modify or decline the recommendation and
+    may always request a quote directly.
   - `/api/client-brief` saves `quote-v1` in `brief_submissions` before notifying
     Carole. Review in **Devis et briefs** alongside older submissions. Preserve
     idempotency on retry, use private signed images and verify email before sending
@@ -461,6 +469,14 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
 - Responsive breakpoints: mobile `<768px`, tablet `768px-1023px`, desktop `>=1024px`.
 - SEO metadata: `src/app/components/Seo.tsx` (supports `robots` via `SeoOverride`).
 - Public crawler files: `public/robots.txt` (`Disallow: /dashboard`), `public/sitemap.xml`, `public/llms.txt` (aligned to public routes).
+- The Services index and five canonical offer routes are pre-rendered after the
+  Vite build so their title, description, canonical, visible heading and JSON-LD
+  exist in the initial HTML. A Vercel build must have the public CMS variables;
+  it fails closed when they are absent. The generated snapshot, sitemap and
+  `llms.txt` contain only published canonical offers. Publishing or unpublishing
+  an offer in the CMS therefore requires a fresh build before deployment; a CMS
+  publication trigger remains a release prerequisite until the rendering model
+  changes.
 - Soft-404 guard: invalid blog/service slugs resolve via `src/app/routing/resolveBySlug.ts` and render `NotFoundView` with `noindex,nofollow`. SEO overrides are path-scoped in `SeoOverrideContext` (`useLayoutEffect` + clear only for the current pathname) so title/description/`robots` stay stable for wildcard and unknown blog/service slugs. This is a client UI state; the SPA host still returns HTTP 200 unless the edge is configured separately.
 - Dashboard fail-closed: production builds without `VITE_SUPABASE_*` refuse the demo login unless `VITE_ALLOW_DASHBOARD_DEMO=true` (Preview/local only). Admin shell sets `noindex,nofollow`.
 - Language selection: detected from browser, persisted in `localStorage` under `portfolio-lang`.

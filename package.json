@@ -4,7 +4,7 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "build": "node scripts/prepare-gesture-audio.mjs && vite build",
+    "build": "node scripts/prepare-gesture-audio.mjs && vite build && node scripts/prerender-public-services.mjs --local-fallback",
     "dev": "vite",
     "dev:site": "vite",
     "cms:seed": "node --env-file=.env.local scripts/seed-supabase.mjs",
