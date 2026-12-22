@@ -1,6 +1,8 @@
-import { usePublicOffers } from "../usePublicOffers";
+import { usePublicCatalogue } from "../usePublicOffers";
+import { offerSlugs, type OfferSlug } from "../serviceJourney/offerModel";
+import { serviceBentoRowSpans, serviceRows } from "./homeServiceGrid";
 import { MediaImage } from "../components/MediaImage";
-import { ArrowRightIcon, EnvelopeIcon, PaintBrushIcon, PlayIcon } from "@heroicons/react/24/outline";
+import { ArrowRightIcon, CpuChipIcon, EnvelopeIcon, PaintBrushIcon, PlayIcon } from "@heroicons/react/24/outline";
 import { ContactForm } from "../components/ContactForm";
 import { EditorialAsteriskIcon } from "../components/icons/EditorialAsteriskIcon";
 import { SectionEyebrow } from "../components/SectionEyebrow";
@@ -35,7 +37,7 @@ import { HomeTestimonials } from "./HomeTestimonials";
 import { homeServiceAccents, serviceIcons } from "../components/serviceStyle";
 
 type Service = {
-  slug: string;
+  slug: OfferSlug;
   name: string;
   description: string;
 };
@@ -167,7 +169,7 @@ const DEFAULT_VISUAL_TUNING: VisualTuning = {
   aboutLineRotate: -13,
 };
 const DEFAULT_SERVICE_BENTO_TUNING: ServiceBentoTuning = {
-  spans: [6, 6, 3, 5, 4],
+  spans: [6, 6, 4, 4, 4],
   order: [0, 1, 2, 3, 4],
   hoverFocus: false,
   hoverSpan: 8,
@@ -177,17 +179,6 @@ const DEFAULT_SERVICE_BENTO_TUNING: ServiceBentoTuning = {
   minHeight: 272,
   gap: 16,
 };
-const SERVICE_BENTO_HOVER_SPANS: Record<number, number[]> = {
-  0: [8, 4, 4, 4, 4],
-  1: [4, 8, 4, 4, 4],
-  2: [6, 6, 6, 3, 3],
-  3: [6, 6, 3, 6, 3],
-  4: [6, 6, 3, 3, 6],
-};
-const SERVICE_BENTO_ROWS = [
-  [0, 1],
-  [2, 3],
-] as const;
 const SERVICE_BENTO_DESKTOP_BREAKPOINT = 1024;
 const SERVICE_HOVER_DELAY_MS = 150;
 const DEFAULT_SERVICE_BENTO_TUNING_PANEL_POSITION: PanelPosition = {
@@ -419,15 +410,10 @@ function randomizeServiceBentoTuning(current: ServiceBentoTuning, serviceCount: 
   );
 }
 
-function serviceBentoRowSpans(row: readonly number[], baseSpans: number[], focusedIndex: number | null) {
-  const hoverSpans = focusedIndex === null ? undefined : SERVICE_BENTO_HOVER_SPANS[focusedIndex];
-  return row.map((index) => hoverSpans?.[index] ?? baseSpans[index] ?? 6);
-}
-
-function narrowestServiceBentoFractions(row: readonly number[], baseSpans: number[], visibleIndices: number[]) {
+function narrowestServiceBentoFractions(row: readonly number[], baseSpans: number[]) {
   // Track widths interpolate between these states. Reserve room for native text
   // wrapping at each card's narrowest width so no hover can grow the row.
-  const fractionsByState = [null, ...visibleIndices].map((focusedIndex) => {
+  const fractionsByState = [null, ...row].map((focusedIndex) => {
     const spans = serviceBentoRowSpans(row, baseSpans, focusedIndex);
     const total = spans.reduce((sum, span) => sum + span, 0);
     return spans.map((span) => span / total);
@@ -437,15 +423,18 @@ function narrowestServiceBentoFractions(row: readonly number[], baseSpans: numbe
 
 const serviceBentoCardBox = "relative min-w-0 rounded-lg border border-border-accent/25 p-6 dark:border-[#d8a4c7]/16 sm:p-7";
 
-function ServiceBentoCardContent({ service, index }: { service: Service; index: number }) {
+function ServiceBentoCardContent({ service }: { service: Service }) {
+  const index = offerSlugs.indexOf(service.slug);
+  const Icon = service.slug === "identite-visuelle" ? PaintBrushIcon
+    : service.slug === "conseil-accompagnement-ia" ? CpuChipIcon : null;
   const icon = (serviceIcons as readonly string[])[index] ?? brandFlagIcon;
   const accent = (homeServiceAccents as readonly (typeof homeServiceAccents)[number][])[index] ?? homeServiceAccents[0];
   return (
     <>
       <div className={`absolute right-0 top-0 size-28 -translate-y-24 translate-x-24 rounded-bl-full ${accent.corner} opacity-0 transition duration-500 ease-out group-hover:-translate-y-9 group-hover:translate-x-9 group-hover:opacity-100`} />
       <span className={`relative flex size-11 items-center justify-center rounded-full ${accent.icon}`}>
-        {service.slug === "identite-visuelle" || service.slug === "visual-identity"
-          ? <PaintBrushIcon aria-hidden="true" className={`size-5 ${accent.glyph}`} />
+        {Icon
+          ? <Icon aria-hidden="true" className={`size-5 ${accent.glyph}`} />
           : <InlineIcon src={icon} className={`size-5 ${accent.glyph}`} />}
       </span>
       <h3 className="relative mt-6 font-serif text-[24px] leading-7 text-text-primary dark:text-text-primary">
@@ -1041,7 +1030,8 @@ export default function Home() {
       ? localized(contactSectionData?.meetingLink, locale)
       : t("contactSection.meetingLink");
 
-  const services = usePublicOffers();
+  const catalogue = usePublicCatalogue();
+  const services = catalogue.loading ? [] : catalogue.services;
 
   const traits = t("about.traits", { returnObjects: true }) as Trait[];
 
@@ -1054,7 +1044,7 @@ export default function Home() {
 
   const [visualTuning, setVisualTuning] = useState(DEFAULT_VISUAL_TUNING);
   const [serviceBentoTuning, setServiceBentoTuning] = useState(() =>
-    readStoredServiceBentoTuning(5)
+    readStoredServiceBentoTuning(offerSlugs.length)
   );
   const [aboutPreviewMode, setAboutPreviewMode] = useState<AboutPreviewMode>("auto");
   const [aboutVideoMode, setAboutVideoMode] = useState<AboutVideoMode>("idle");
@@ -1655,10 +1645,7 @@ export default function Home() {
     setServiceBentoTuning(normalizeServiceBentoTuning(DEFAULT_SERVICE_BENTO_TUNING, services.length));
   };
 
-  const serviceBentoRows = SERVICE_BENTO_ROWS
-    .map((row) => row.filter((index) => services[index]))
-    .filter((row) => row.length > 0);
-  const visibleServiceIndices = serviceBentoRows.flat();
+  const serviceBentoRows = serviceRows(services.length);
 
   return (
     <div className="overflow-hidden bg-surface-page text-text-primary dark:bg-surface-page dark:text-text-primary">
@@ -2088,13 +2075,13 @@ export default function Home() {
           >
             {serviceBentoRows.map((row) => {
               const spans = serviceBentoRowSpans(row, serviceBentoTuning.spans, focusedServiceIndex);
-              const narrowestFractions = narrowestServiceBentoFractions(row, serviceBentoTuning.spans, visibleServiceIndices);
+              const narrowestFractions = narrowestServiceBentoFractions(row, serviceBentoTuning.spans);
               const totalGap = serviceBentoTuning.gap * (row.length - 1);
 
               return (
                 <div key={row[0]} className="grid grid-cols-1">
                   <div
-                    className="service-bento-row col-start-1 row-start-1 grid min-w-0 grid-cols-1 sm:grid-cols-2 lg:grid-cols-none"
+                    className="service-bento-row col-start-1 row-start-1 grid min-w-0 grid-cols-1 sm:grid-cols-2 sm:max-lg:[&>a:last-child:nth-child(odd)]:col-span-2 lg:grid-cols-none"
                     style={{
                       "--service-bento-columns": spans.map((span) => `minmax(0, ${span}fr)`).join(" "),
                       gap: `${serviceBentoTuning.gap}px`,
@@ -2119,7 +2106,7 @@ export default function Home() {
                               : undefined,
                           }}
                         >
-                          <ServiceBentoCardContent service={service} index={index} />
+                          <ServiceBentoCardContent service={service} />
                         </Link>
                       );
                     })}
@@ -2133,7 +2120,7 @@ export default function Home() {
                         className={`${serviceBentoCardBox} service-bento-height-probe pointer-events-none invisible col-start-1 row-start-1 self-start justify-self-start`}
                         style={{ width: `calc(${fraction * 100}% - ${fraction * totalGap}px)` }}
                       >
-                        <ServiceBentoCardContent service={services[index]} index={index} />
+                        <ServiceBentoCardContent service={services[index]} />
                       </div>
                     );
                   })}
