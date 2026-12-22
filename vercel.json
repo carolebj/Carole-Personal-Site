@@ -27,6 +27,11 @@
   ],
   "headers": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "preview.carolebj.com" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "preview.carolebj.com" }],
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]

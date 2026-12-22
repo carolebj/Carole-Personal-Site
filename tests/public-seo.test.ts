@@ -8,8 +8,10 @@ test("only the preview host and the request routes carry a robots exclusion head
   const { headers } = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
   const rules = headers.filter(rule => rule.headers.some(header =>
     header.key === "X-Robots-Tag" && header.value === "noindex, nofollow"));
-  assert.ok(rules.some(rule => rule.source === "/:path*" &&
-    rule.has?.some(condition => condition.type === "host" && condition.value === "preview.carolebj.com")));
+  for (const source of ["/", "/:path*"]) {
+    assert.ok(rules.some(rule => rule.source === source &&
+      rule.has?.some(condition => condition.type === "host" && condition.value === "preview.carolebj.com")));
+  }
   assert.deepEqual(rules.filter(rule => !rule.has).map(rule => rule.source), [
     "/services/orientation", "/services/:slug/:action(devis|brief-client)",
   ]);
