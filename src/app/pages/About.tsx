@@ -2,12 +2,13 @@ import { MediaImage } from "../components/MediaImage";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useMemo, useRef } from "react";
-import { Link } from "react-router";
+import { Link } from "../routing/LocalizedLink";
 import { useTranslation } from "react-i18next";
 import { WORK_PATH, workHref } from "../portfolioWork";
 import { toAboutPageViewModel } from "../../cms/adapters";
-import { cmsImageUrl, useCmsSingleton } from "../../cms/cmsContent";
-import type { CmsAboutPage } from "../../cms/types";
+import { useWork } from "../useWork";
+import { cmsImageUrl, useCmsCollection, useCmsSingleton } from "../../cms/cmsContent";
+import type { CmsAboutPage, CmsBlogPost } from "../../cms/types";
 import aboutPortrait from "../../assets/carole-about-portrait.avif";
 import { SectionEyebrow } from "../components/SectionEyebrow";
 import { PAGE_SCROLL_MARGIN } from "../components/layout/publicPage";
@@ -114,6 +115,9 @@ export default function About() {
     [t("aboutEditorial.wegalTitle"), t("aboutEditorial.wegal")],
     [t("aboutEditorial.afriCitizenTitle"), t("aboutEditorial.afriCitizen")],
   ];
+  const { data: articles } = useCmsCollection<CmsBlogPost>("blogPost", []);
+  const story = articles.find(post => post.slug === "anglais-communication-parcours");
+  const { projects, loading, error } = useWork();
   const cases = [
     ["fellowship-open-dev-local", "Fellowship Open Dev Local", t("aboutEditorial.fellowship")],
     ["forum-metiers-communication", t("work.projects.forum-metiers-communication.title"), t("aboutEditorial.forum")],
@@ -208,10 +212,10 @@ export default function About() {
             </div>
             <div className="md:self-center">
               <p className="leading-7 text-text-secondary lg:text-lg lg:leading-8">{t("aboutEditorial.intro")}</p>
-              <a href="https://www.carolebj.com/blog/anglais-communication-parcours" className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-text-accent underline-offset-4 hover:underline">
+              {story && <Link to={`/blog/${story.slug}`} className="mt-4 inline-flex min-h-11 items-center gap-2 font-semibold text-text-accent underline-offset-4 hover:underline">
                 {t("aboutEditorial.story")}
                 <ArrowRightIcon className="size-4" aria-hidden="true" />
-              </a>
+              </Link>}
             </div>
             <ol className="grid gap-x-8 gap-y-7 md:col-span-2 md:grid-cols-2 md:gap-y-10 lg:gap-x-16">
               {journey.map(([title, description], index) => (
@@ -234,15 +238,18 @@ export default function About() {
               </Link>
             </div>
             <div className="mt-6 grid gap-5 md:grid-cols-2">
-              {cases.map(([slug, title, body]) => (
-                <Link key={slug} to={workHref(slug)} className="group rounded-3xl border border-border-accent-muted bg-surface-page p-6 transition-colors hover:border-border-accent sm:p-8">
-                  <h3 className="flex items-start justify-between gap-4 font-serif text-2xl leading-tight">
-                    {title}
-                    <ArrowRightIcon aria-hidden="true" className="mt-1 size-5 shrink-0 -rotate-45 text-text-accent motion-safe:transition-transform group-hover:rotate-0" />
-                  </h3>
-                  <p className="mt-4 leading-7 text-text-secondary">{body}</p>
-                </Link>
-              ))}
+              {!loading && !error && cases.map(([id, title, body]) => {
+                const project = projects.find(item => item.id === id);
+                return project && (
+                  <Link key={id} to={workHref(project.slug)} className="group rounded-3xl border border-border-accent-muted bg-surface-page p-6 transition-colors hover:border-border-accent sm:p-8">
+                    <h3 className="flex items-start justify-between gap-4 font-serif text-2xl leading-tight">
+                      {project.copy.title || title}
+                      <ArrowRightIcon aria-hidden="true" className="mt-1 size-5 shrink-0 -rotate-45 text-text-accent motion-safe:transition-transform group-hover:rotate-0" />
+                    </h3>
+                    <p className="mt-4 leading-7 text-text-secondary">{body}</p>
+                  </Link>
+                );
+              })}
             </div>
           </section>
         </div>

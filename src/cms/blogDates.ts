@@ -1,6 +1,26 @@
-// Editorial dates describe the story. They never change publication status or ordering.
+type StoryDates = { originDate?: unknown; revisionDate?: unknown; publishedAt?: unknown };
+
+function day(value: unknown) {
+  if (typeof value !== "string" || !/^\d{4}-\d\d-\d\d(?:T|$)/.test(value)) return "";
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value.slice(0, 10)
+    ? value.slice(0, 10) : "";
+}
+
+// Never infer a publication or a revision from the dashboard's last save.
+export function articleDates(source: StoryDates) {
+  const published = day(source.publishedAt);
+  const origin = day(source.originDate);
+  const revision = day(source.revisionDate);
+  return {
+    published,
+    origin: origin && (!published || origin < published) ? origin : "",
+    revision: revision > (published || origin) ? revision : "",
+  };
+}
+
 export function blogDates(
-  source: { originDate?: unknown; revisionDate?: unknown; publishedAt?: unknown },
+  source: StoryDates,
   locale: string,
 ) {
   const english = locale.startsWith("en");
@@ -12,10 +32,10 @@ export function blogDates(
     const date = new Date(value);
     return Number.isFinite(date.getTime()) ? formatter.format(date) : "";
   }
-  const origin = format(source.originDate);
-  const revision = format(source.revisionDate);
+  const dates = articleDates(source);
+  const revision = format(dates.revision);
   return {
-    date: origin ? (english ? "Origin · " : "Origine · ") + origin : format(source.publishedAt),
+    date: format(dates.published || dates.origin),
     revision: revision ? (english ? "Updated " : "Mis à jour le ") + revision : "",
   };
 }

@@ -1,3 +1,4 @@
+import { SiteLink } from "../routing/LocalizedLink";
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
@@ -74,11 +75,11 @@ function IdentityStudy({ en }: { en: boolean }) {
               className="inline-flex min-h-12 items-center gap-2 rounded-full border border-current/50 px-5 py-2 font-semibold text-text-accent hover:bg-surface-panel">
               {detail ? en ? "Back to first image" : "Revoir le visuel" : en ? "See detail" : "Voir le détail"}
             </button>
-            <a className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-text-accent hover:underline"
+            <SiteLink className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-text-accent hover:underline"
               href={source} aria-label={(en ? "View on Behance" : "Voir sur Behance") + " · " + title}>
               {en ? "View on Behance" : "Voir sur Behance"}
               <ArrowUpRightIcon className="size-4 shrink-0" aria-hidden="true" />
-            </a>
+            </SiteLink>
           </div>
         </div>
       </div>
@@ -96,7 +97,7 @@ export function ServiceExamples({note,en}:{note:Note; en:boolean}) {
         <strong className="text-sm text-text-accent">{label}</strong>
         <h3 className="mt-3 font-serif text-3xl">{title}</h3>
         <p className="mb-4 mt-3 max-w-[50ch] leading-relaxed text-text-secondary">{body}</p>
-        {link && <a className="mt-auto inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text-accent hover:underline" aria-label={link[0]+" · "+title} href={link[1]}>{link[0]}<ArrowUpRightIcon className="size-4"/></a>}
+        {link && <SiteLink className="mt-auto inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text-accent hover:underline" aria-label={link[0]+" · "+title} href={link[1]}>{link[0]}<ArrowUpRightIcon className="size-4"/></SiteLink>}
       </article>)}
     </div>
   </section>;

@@ -1,4 +1,4 @@
-import { blogDates } from "../cms/blogDates";
+import { articleDates, blogDates } from "../cms/blogDates";
 import type { AnyDoc } from "./store";
 import { BlogArticleContent } from "../app/pages/BlogArticleContent";
 
@@ -31,6 +31,7 @@ export default function BlogPreview({ doc, locale = "fr" }: { doc: AnyDoc; local
             category: read(doc.category) || "Catégorie",
             readingTime: read(doc.readingTime) || "5 min",
             ...blogDates({ originDate, revisionDate, publishedAt }, locale),
+            dates: articleDates({ originDate, revisionDate, publishedAt }),
             takeaways,
             body: read(doc.body),
             english: locale === "en",

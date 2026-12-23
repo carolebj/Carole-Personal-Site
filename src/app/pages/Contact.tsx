@@ -75,81 +75,83 @@ export default function Contact() {
           </p>
         </div>
 
-        <div className="mt-9 grid max-w-[790px] gap-5 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => selectMode("form")}
-            aria-pressed={mode === "form"}
-            className={`min-h-[124px] rounded-[16px] border p-5 text-left transition ${
-              mode === "form"
-                ? "border-[#854d63]/55 bg-[#ffd9e4]/60 text-text-accent dark:border-[#f0adc4]/55 dark:bg-[#854d63]/28 dark:text-text-accent"
-                : "border-border-subtle bg-white text-text-secondary hover:border-[#854d63]/35 dark:border-white/10 dark:bg-white/5 dark:text-text-secondary"
-            }`}
-          >
-            <span className="flex items-center gap-3 text-[13px] font-semibold uppercase tracking-[3px]">
-              <PaperAirplaneIcon className="size-5 shrink-0" />
-              {t("contactPage.formOption")}
-            </span>
-            <span className="mt-4 block max-w-[24rem] text-[15px] leading-7 text-text-secondary dark:text-text-secondary">
-              {t("contactPage.formOptionDescription")}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => selectMode("meeting")}
-            aria-pressed={mode === "meeting"}
-            className={`min-h-[124px] rounded-[16px] border p-5 text-left transition ${
-              mode === "meeting"
-                ? "border-[#854d63]/55 bg-[#ffd9e4]/60 text-text-accent dark:border-[#f0adc4]/55 dark:bg-[#854d63]/28 dark:text-text-accent"
-                : "border-border-subtle bg-white text-text-secondary hover:border-[#854d63]/35 dark:border-white/10 dark:bg-white/5 dark:text-text-secondary"
-            }`}
-          >
-            <span className="flex items-center gap-3 text-[13px] font-semibold uppercase tracking-[3px]">
-              <CalendarDaysIcon className="size-5 shrink-0" />
-              {t("contactPage.meetingOption")}
-            </span>
-            <span className="mt-4 block max-w-[24rem] text-[15px] leading-7 text-text-secondary dark:text-text-secondary">
-              {t("contactPage.meetingOptionDescription")}
-            </span>
-          </button>
-        </div>
-
-        <div
-          ref={contentPanelRef}
-          id="contact-panel"
-          className={`mt-16 ${PAGE_SCROLL_MARGIN} rounded-[28px] border border-border-subtle/90 bg-surface-panel p-5 shadow-[0_34px_96px_rgba(28,27,27,0.09)] dark:border-white/10 sm:p-8`}
-        >
-          <div
-            className="t-page-slide min-h-[800px] rounded-[20px] border border-border-subtle/85 bg-surface-panel p-4 dark:border-white/10 sm:p-6"
-            data-page={mode === "form" ? "1" : "2"}
-          >
-              <ContactForm
-                initialSubject={initialSubject}
-                variant="page"
-                showTitle
-                className="t-page t-panel-slide mx-auto grid max-w-[780px] gap-5 py-4 sm:py-8"
-                formProps={{
-                  "data-page-id": "1",
-                  "data-open": mode === "form" ? "true" : "false",
-                }}
-              />
-            <div
-              className="t-page t-panel-slide w-full overflow-y-auto"
-              data-page-id="2"
-              data-open={mode === "meeting" ? "true" : "false"}
+        {import.meta.env.SSR ? <ContactForm variant="page" /> : <>
+          <div className="mt-9 grid max-w-[790px] gap-5 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => selectMode("form")}
+              aria-pressed={mode === "form"}
+              className={`min-h-[124px] rounded-[16px] border p-5 text-left transition ${
+                mode === "form"
+                  ? "border-[#854d63]/55 bg-[#ffd9e4]/60 text-text-accent dark:border-[#f0adc4]/55 dark:bg-[#854d63]/28 dark:text-text-accent"
+                  : "border-border-subtle bg-white text-text-secondary hover:border-[#854d63]/35 dark:border-white/10 dark:bg-white/5 dark:text-text-secondary"
+              }`}
             >
-              <div className="mx-auto w-full max-w-[1100px] py-1 sm:py-2">
-                <Suspense
-                  fallback={
-                    <div className="mx-auto min-h-[760px] w-full max-w-[1080px] rounded-2xl border border-border-subtle/80 bg-white dark:border-white/10 dark:bg-surface-panel" />
-                  }
-                >
-                  <CalMeetingEmbed />
-                </Suspense>
+              <span className="flex items-center gap-3 text-[13px] font-semibold uppercase tracking-[3px]">
+                <PaperAirplaneIcon className="size-5 shrink-0" />
+                {t("contactPage.formOption")}
+              </span>
+              <span className="mt-4 block max-w-[24rem] text-[15px] leading-7 text-text-secondary dark:text-text-secondary">
+                {t("contactPage.formOptionDescription")}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => selectMode("meeting")}
+              aria-pressed={mode === "meeting"}
+              className={`min-h-[124px] rounded-[16px] border p-5 text-left transition ${
+                mode === "meeting"
+                  ? "border-[#854d63]/55 bg-[#ffd9e4]/60 text-text-accent dark:border-[#f0adc4]/55 dark:bg-[#854d63]/28 dark:text-text-accent"
+                  : "border-border-subtle bg-white text-text-secondary hover:border-[#854d63]/35 dark:border-white/10 dark:bg-white/5 dark:text-text-secondary"
+              }`}
+            >
+              <span className="flex items-center gap-3 text-[13px] font-semibold uppercase tracking-[3px]">
+                <CalendarDaysIcon className="size-5 shrink-0" />
+                {t("contactPage.meetingOption")}
+              </span>
+              <span className="mt-4 block max-w-[24rem] text-[15px] leading-7 text-text-secondary dark:text-text-secondary">
+                {t("contactPage.meetingOptionDescription")}
+              </span>
+            </button>
+          </div>
+
+          <div
+            ref={contentPanelRef}
+            id="contact-panel"
+            className={`mt-16 ${PAGE_SCROLL_MARGIN} rounded-[28px] border border-border-subtle/90 bg-surface-panel p-5 shadow-[0_34px_96px_rgba(28,27,27,0.09)] dark:border-white/10 sm:p-8`}
+          >
+            <div
+              className="t-page-slide min-h-[800px] rounded-[20px] border border-border-subtle/85 bg-surface-panel p-4 dark:border-white/10 sm:p-6"
+              data-page={mode === "form" ? "1" : "2"}
+            >
+                <ContactForm
+                  initialSubject={initialSubject}
+                  variant="page"
+                  showTitle
+                  className="t-page t-panel-slide mx-auto grid max-w-[780px] gap-5 py-4 sm:py-8"
+                  formProps={{
+                    "data-page-id": "1",
+                    "data-open": mode === "form" ? "true" : "false",
+                  }}
+                />
+              <div
+                className="t-page t-panel-slide w-full overflow-y-auto"
+                data-page-id="2"
+                data-open={mode === "meeting" ? "true" : "false"}
+              >
+                <div className="mx-auto w-full max-w-[1100px] py-1 sm:py-2">
+                  <Suspense
+                    fallback={
+                      <div className="mx-auto min-h-[760px] w-full max-w-[1080px] rounded-2xl border border-border-subtle/80 bg-white dark:border-white/10 dark:bg-surface-panel" />
+                    }
+                  >
+                    <CalMeetingEmbed />
+                  </Suspense>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </>}
       </section>
     </div>
   );

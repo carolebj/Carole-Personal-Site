@@ -1,4 +1,5 @@
-import { createBrowserRouter, Navigate } from "react-router";
+import type { RouteObject } from "react-router";
+import { Navigate } from "./routing/LocalizedLink";
 import Layout from "./Layout";
 import ErrorPage from "./components/ErrorPage";
 import RouteErrorBoundary from "./components/RouteErrorBoundary";
@@ -34,9 +35,9 @@ function RouteHydrateFallback() {
   );
 }
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
-    path: "/",
+    path: "en?",
     Component: Layout,
     HydrateFallback: RouteHydrateFallback,
     ErrorBoundary: ErrorPage,
@@ -52,12 +53,12 @@ export const router = createBrowserRouter([
         ErrorBoundary: RouteErrorBoundary,
       },
       {
-        path: WORK_PATH,
+        path: WORK_PATH.slice(1),
         lazy: async () => ({ Component: (await loadWorkPages()).WorkIndex }),
         ErrorBoundary: RouteErrorBoundary,
       },
       {
-        path: `${WORK_PATH}/:slug`,
+        path: `${WORK_PATH.slice(1)}/:slug`,
         lazy: async () => ({ Component: (await loadWorkPages()).WorkDetail }),
         ErrorBoundary: RouteErrorBoundary,
       },
@@ -133,4 +134,4 @@ export const router = createBrowserRouter([
     HydrateFallback: RouteHydrateFallback,
     ErrorBoundary: RouteErrorBoundary,
   },
-]);
+];

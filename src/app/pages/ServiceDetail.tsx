@@ -1,7 +1,8 @@
 import { ServiceState } from "../serviceJourney/ServiceState";
 import { ArrowLeftIcon, ArrowRightIcon, EnvelopeIcon } from "@heroicons/react/24/outline";
 import { useMemo } from "react";
-import { Link, useParams } from "react-router";
+import { Link } from "../routing/LocalizedLink";
+import { useParams } from "react-router";
 import { NotFoundView, useNotFoundSeo } from "../components/NotFoundPage";
 import { ServiceExamples } from "./ServiceExamples";
 import { PAGE_MAIN } from "../components/layout/publicPage";
@@ -9,6 +10,30 @@ import { resolveBySlug, SERVICE_SLUG_ALIASES } from "../routing/resolveBySlug";
 import { useSeoOverride } from "../seo/SeoOverrideContext";
 import { ServiceArt, primaryAction, secondaryAction, useServiceCatalogue } from "./ServiceCatalogue";
 import { advisoryFormats } from "./advisoryFormats";
+import { useCmsCollection } from "../../cms/cmsContent";
+import { localized, type CmsBlogPost } from "../../cms/types";
+import { workHref } from "../portfolioWork";
+import { useWork } from "../useWork";
+import { readingByService } from "./serviceFolios";
+
+function ServiceReferences({ ids, en }: { ids: { article: string; work: string }; en: boolean }) {
+  const { data: posts } = useCmsCollection<CmsBlogPost>("blogPost", []);
+  const { projects, error, loading } = useWork();
+  const article = posts.find(item => item.id === ids.article);
+  const project = !error && !loading && projects.find(item => item.id === ids.work);
+  if (!article && !project) return null;
+  const linkClass = "inline-flex min-h-11 items-center font-medium text-text-accent underline decoration-current/40 underline-offset-4 hover:decoration-current";
+  return <div className="mt-7 grid gap-x-8 gap-y-3 border-t border-border-subtle pt-6 text-text-secondary md:grid-cols-2">
+    {article && <div>
+      <p className="text-sm">{en ? "From the blog" : "À lire sur le blog"}</p>
+      <Link className={linkClass} to={"/blog/" + article.slug}>{localized(article.title, en ? "en" : "fr")}</Link>
+    </div>}
+    {project && <div>
+      <p className="text-sm">{en ? "My role on the project" : "Mon rôle sur le projet"}</p>
+      <Link className={linkClass} to={workHref(project.slug)}>{project.copy.title}</Link>
+    </div>}
+  </div>;
+}
 
 function AdvisorySupport({ heading, audience, formats }: {
   heading: string;
@@ -49,6 +74,9 @@ export default function ServiceDetail() {
   const seo = useMemo(() => title ? {
     title,
     description,
+    bilingual: service?.bilingual,
+    image: service?.art,
+    imageAlt: service?.name,
     structuredData: {
       "@type": "Service",
       name: service?.name,
@@ -56,7 +84,7 @@ export default function ServiceDetail() {
       provider: { "@type": "Person", name: "Carole Tonoukouen" },
       serviceType: service?.name,
     },
-  } : notFoundSeo, [title, description, notFoundSeo, service?.name]);
+  } : notFoundSeo, [title, description, notFoundSeo, service?.name, service?.art, service?.bilingual]);
   useSeoOverride(loading || error ? null : seo);
 
   if (loading || error) return <ServiceState retry={error ? retry : undefined} />;
@@ -64,6 +92,7 @@ export default function ServiceDetail() {
 
   const { note, art, deliveries } = service;
   const advisory = service.slug === "conseil-accompagnement-ia";
+  const references = readingByService[service.slug];
   const formats = advisory ? advisoryFormats(service) : [];
   const next = services.length > 1 && services[(services.indexOf(service) + 1) % services.length];
   const row = advisory
@@ -128,6 +157,22 @@ export default function ServiceDetail() {
         </section>}
 
         <ServiceExamples key={service.slug} note={note} en={en} />
+        {references && <ServiceReferences ids={references} en={en} />}
+        {advisory && <section className="mt-12 max-w-[72ch] border-t border-border-subtle pt-8">
+          <h2 className="text-balance font-serif text-3xl tracking-tight sm:text-4xl">
+            {en ? "Does my team need AI training?" : "Mon équipe a‑t‑elle besoin d’une formation à l’IA ?"}
+          </h2>
+          <p className="mt-4 leading-7 text-text-secondary">
+            {en
+              ? "Not necessarily. If everyone rewrites each newsletter draft, I start with an example you can share without sensitive information. We compare it with the original report. Are the figures accurate? Does the tone fit your readers? Who checks the final version?"
+              : "Pas forcément. Si votre équipe reprend chaque newsletter de zéro après un premier essai avec l’IA, je pars d’un exemple que vous pouvez partager sans données sensibles. On le compare au rapport d’origine. Les chiffres sont-ils exacts ? Le ton convient-il aux lecteurs ? Qui valide la version finale ?"}
+          </p>
+          <p className="mt-3 leading-7 text-text-secondary">
+            {en
+              ? "A shared checklist may be all you need. If each person works differently, we can review the team’s practices together. I offer advice and practical support, not a training course."
+              : "Une grille de relecture commune peut suffire. Si chacun travaille différemment, un audit des usages peut être plus utile. Je propose du conseil et un accompagnement sur vos cas concrets, pas de cursus de formation."}
+          </p>
+        </section>}
         <section className={`mt-14 rounded-3xl bg-surface-accent-muted ${advisory
           ? "p-4 sm:p-8 lg:grid lg:grid-cols-2 lg:items-center lg:gap-6 lg:p-10"
           : "p-7 md:flex md:items-center md:justify-between md:gap-8 md:p-10"}`}>

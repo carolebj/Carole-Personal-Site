@@ -1,5 +1,5 @@
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
-import { Link } from "react-router";
+import { Link } from "../routing/LocalizedLink";
 import { useTranslation } from "react-i18next";
 import { toBlogPostViewModel } from "../../cms/adapters";
 import { useCmsCollection } from "../../cms/cmsContent";

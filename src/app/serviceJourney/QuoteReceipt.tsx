@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link } from "../routing/LocalizedLink";
 import { primaryAction, secondaryAction } from "../pages/ServiceCatalogue";
 import { useProject } from "./ProjectDraft";
 import { quoteApi } from "./quoteRequest";

@@ -1,3 +1,5 @@
+import { siteDestination } from "../routing/publicPath";
+import { SiteLink } from "../routing/LocalizedLink";
 import { MediaImage } from "../components/MediaImage";
 import { ArrowUpRightIcon, CheckIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { motion } from "motion/react";
@@ -163,6 +165,8 @@ const motionProps = (index: number) => ({
   transition: { duration: 0.42, delay: index * 0.055, ease: [0.16, 1, 0.3, 1] as const },
 });
 
+const ResourceLink = motion.create(SiteLink);
+
 function ResourceCard({
   item,
   index,
@@ -177,13 +181,13 @@ function ResourceCard({
   const imageUrl = item.imageUrl || resourceImages[item.title] || leDepotImage;
   const [isEngaged, setIsEngaged] = useState(false);
 
+  const link = siteDestination(item.link);
+  const Card = link ? ResourceLink : motion.article;
+
   return (
-    <motion.a
+    <Card
       {...motionProps(index)}
-      href={item.link}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={`${item.title} — ${linkLabel}`}
+      {...(link ? { href: item.link, "aria-label": `${item.title} · ${linkLabel}` } : {})}
       onMouseEnter={() => setIsEngaged(true)}
       onMouseLeave={() => setIsEngaged(false)}
       onFocus={() => setIsEngaged(true)}
@@ -203,13 +207,13 @@ function ResourceCard({
           <span className="flex h-10 w-fit items-center justify-center rounded-full border border-white/50 bg-black/20 px-3 text-[10px] font-semibold uppercase tracking-[1.2px] text-white/95 backdrop-blur-sm">
             {item.type}
           </span>
-          <span className="flex size-10 items-center justify-center rounded-full border border-white/55 bg-black/16 text-white backdrop-blur-sm transition-transform duration-300 [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:-translate-y-0.5" aria-hidden="true">
+          {link && <span className="flex size-10 items-center justify-center rounded-full border border-white/55 bg-black/16 text-white backdrop-blur-sm transition-transform duration-300 [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:-translate-y-0.5" aria-hidden="true">
             <ArrowUpRightIcon className="size-4" />
-          </span>
+          </span>}
         </div>
 
         <div className="absolute inset-x-6 bottom-6">
-          <div className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:group-hover:-translate-y-[9.25rem] group-focus-visible:-translate-y-[9.25rem] [@media(hover:none)]:-translate-y-[9.25rem] motion-reduce:transition-none">
+          <div className="resource-card__title transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:group-hover:-translate-y-[9.25rem] group-focus-visible:-translate-y-[9.25rem] [@media(hover:none)]:-translate-y-[9.25rem] motion-reduce:transition-none">
             <h3 className="line-clamp-2 font-serif text-[1.7rem] font-bold leading-[1.02] tracking-[-0.02em] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)] md:text-[1.95rem]">
               {item.title}
             </h3>
@@ -229,7 +233,7 @@ function ResourceCard({
           </div>
         </div>
       </div>
-    </motion.a>
+    </Card>
   );
 }
 

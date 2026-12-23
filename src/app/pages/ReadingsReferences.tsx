@@ -1,3 +1,4 @@
+import { SiteLink } from "../routing/LocalizedLink";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -81,10 +82,8 @@ function BookCard({ item, index }: { item: ReadingItem; index: number }) {
         <p className="mt-2.5 text-[14px] leading-6 text-text-secondary dark:text-text-secondary">
           {item.desc}
         </p>
-        <a
+        {item.link && <SiteLink
           href={item.link}
-          target="_blank"
-          rel="noopener noreferrer"
           aria-label={t("carnetPage.discoverBookLabel", { title: item.title })}
           className="mt-3 inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-md bg-[#22201f] px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[1px] text-white transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-[#8f4f68] hover:shadow-[0_8px_18px_rgba(143,79,104,0.18)] active:translate-y-0 active:scale-[0.97] dark:bg-[#f8f1ec] dark:text-[#171312] dark:hover:bg-[#8f4f68] dark:hover:text-white"
         >
@@ -94,7 +93,7 @@ function BookCard({ item, index }: { item: ReadingItem; index: number }) {
             <polyline points="15 3 21 3 21 9" />
             <line x1="10" y1="14" x2="21" y2="3" />
           </svg>
-        </a>
+        </SiteLink>}
       </div>
     </motion.article>
   );
@@ -112,6 +111,9 @@ function ReferenceCard({
   const label = item.typeLabel ?? fallbackLabel;
   const normalizedLabel = label.toLocaleLowerCase();
   const isNewsletter = normalizedLabel.includes("newsletter");
+  const title = <SiteLink href={item.link} className="rounded-sm underline decoration-current/40 underline-offset-4 hover:decoration-current">
+    {item.title}
+  </SiteLink>;
 
   if (isNewsletter) {
     return (
@@ -137,7 +139,7 @@ function ReferenceCard({
             {label}
           </p>
           <h2 className="mt-4 font-serif text-[32px] leading-9 tracking-[-0.02em]">
-            {item.title}
+            {title}
           </h2>
           <p className="mt-5 text-[15px] leading-8 text-text-secondary dark:text-text-secondary">
             {item.desc}
@@ -165,7 +167,7 @@ function ReferenceCard({
           {label}
         </p>
         <h2 className="mt-4 font-serif text-[30px] leading-9 tracking-[-0.02em]">
-          {item.title}
+          {title}
         </h2>
         <p className="mt-5 text-[15px] leading-7 text-[#594b2d] dark:text-[#332a19]">
           {item.desc}
@@ -222,12 +224,6 @@ export default function ReadingsReferences() {
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const booksSection = content.readingsSections[0];
   const referencesSection = content.readingsSections[1];
-  const activeSection = content.readingsSections[activeSectionIndex] ?? booksSection;
-  const isBooks = activeSectionIndex === 0;
-  const itemCountLabel =
-    i18n.language === "fr"
-      ? `${activeSection.items.length} élément${activeSection.items.length > 1 ? "s" : ""}`
-      : `${activeSection.items.length} item${activeSection.items.length > 1 ? "s" : ""}`;
   const referenceLabels =
     i18n.language === "fr"
       ? ["Newsletter", "Contenu cité"]
@@ -262,7 +258,7 @@ export default function ReadingsReferences() {
           />
         </motion.div>
 
-        <div className="mx-auto mt-8 grid max-w-[670px] grid-cols-2 rounded-[18px] border border-[#ded7cf] bg-[#f2ede7]/80 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),inset_0_-10px_24px_rgba(54,38,28,0.05),0_12px_30px_rgba(54,38,28,0.07)] dark:border-white/10 dark:bg-[#211b19] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_30px_rgba(0,0,0,0.22)]">
+        {typeof window !== "undefined" && <div className="mx-auto mt-8 grid max-w-[670px] grid-cols-2 rounded-[18px] border border-[#ded7cf] bg-[#f2ede7]/80 p-1.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.92),inset_0_-10px_24px_rgba(54,38,28,0.05),0_12px_30px_rgba(54,38,28,0.07)] dark:border-white/10 dark:bg-[#211b19] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_12px_30px_rgba(0,0,0,0.22)]">
           {[booksSection, referencesSection].map((section, index) => {
             const isActive = activeSectionIndex === index;
             return (
@@ -270,6 +266,7 @@ export default function ReadingsReferences() {
                 key={section.title}
                 type="button"
                 onClick={() => setActiveSectionIndex(index)}
+                aria-pressed={isActive}
                 aria-label={section.title}
                 className={`relative isolate min-h-14 rounded-[13px] px-4 py-2 text-[11px] font-semibold uppercase tracking-[1.35px] transition-colors duration-300 active:scale-[0.99] sm:text-[12px] ${
                   isActive
@@ -297,45 +294,56 @@ export default function ReadingsReferences() {
               </button>
             );
           })}
-        </div>
+        </div>}
       </section>
 
-      <section className="mx-auto mt-10 max-w-[1120px]">
-        <div className="mb-7 grid gap-5 border-y border-border-subtle py-6 md:grid-cols-[0.9fr_1fr] md:items-end dark:border-white/10">
-          <div>
-            <p className="font-mono text-[12px] uppercase tracking-[1.4px] text-text-muted">
-              {itemCountLabel}
-            </p>
-            <h2 className="mt-3 font-serif text-[38px] leading-[42px] tracking-[-0.02em] text-text-primary dark:text-text-primary">
-              {activeSection.title}
-            </h2>
-          </div>
-          <p className="max-w-[520px] text-[15px] leading-7 text-text-secondary md:justify-self-end dark:text-text-secondary">
-            {isBooks
-              ? content.readingsSection1Desc
-              : content.readingsSection2Desc}
-          </p>
-        </div>
+      {/* Both lists remain readable if the interactive switcher cannot run. */}
+      {content.readingsSections.map((activeSection, sectionIndex) => {
+        if (typeof window !== "undefined" && activeSectionIndex !== sectionIndex) return null;
+        const isBooks = sectionIndex === 0;
+        const itemCountLabel =
+          i18n.language === "fr"
+            ? `${activeSection.items.length} élément${activeSection.items.length > 1 ? "s" : ""}`
+            : `${activeSection.items.length} item${activeSection.items.length > 1 ? "s" : ""}`;
+        return (
+          <section key={activeSection.title} className="mx-auto mt-10 max-w-[1120px]">
+            <div className="mb-7 grid gap-5 border-y border-border-subtle py-6 md:grid-cols-[0.9fr_1fr] md:items-end dark:border-white/10">
+              <div>
+                <p className="font-mono text-[12px] uppercase tracking-[1.4px] text-text-muted">
+                  {itemCountLabel}
+                </p>
+                <h2 className="mt-3 font-serif text-[38px] leading-[42px] tracking-[-0.02em] text-text-primary dark:text-text-primary">
+                  {activeSection.title}
+                </h2>
+              </div>
+              <p className="max-w-[520px] text-[15px] leading-7 text-text-secondary md:justify-self-end dark:text-text-secondary">
+                {isBooks
+                  ? content.readingsSection1Desc
+                  : content.readingsSection2Desc}
+              </p>
+            </div>
 
-        {isBooks ? (
-          <div className="grid gap-5 sm:grid-cols-2">
-            {activeSection.items.map((item, index) => (
-              <BookCard key={item.title} item={item} index={index} />
-            ))}
-          </div>
-        ) : (
-          <div className="grid gap-5 md:grid-cols-2">
-            {activeSection.items.map((item, index) => (
-              <ReferenceCard
-                key={item.title}
-                item={item}
-                index={index}
-                fallbackLabel={referenceLabels[index % referenceLabels.length]}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+            {isBooks ? (
+              <div className="grid gap-5 sm:grid-cols-2">
+                {activeSection.items.map((item, index) => (
+                  <BookCard key={item.title + index} item={item} index={index} />
+                ))}
+              </div>
+            ) : (
+              <div className="grid gap-5 md:grid-cols-2">
+                {activeSection.items.map((item, index) => (
+                  <ReferenceCard
+                    key={item.title + index}
+                    item={item}
+                    index={index}
+                    fallbackLabel={referenceLabels[index % referenceLabels.length]}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }

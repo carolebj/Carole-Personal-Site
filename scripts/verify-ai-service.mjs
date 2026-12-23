@@ -1,18 +1,13 @@
 // Run against a local Vite preview with the five demo services. Never submit a quote.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const origin = process.argv[2] ?? "http://127.0.0.1:5205";
 assert.match(origin, /^http:\/\/(127\.0\.0\.1|localhost):\d+$/);
-const route = "/services/conseil-accompagnement-ia";
-// Vite preview serves its SPA fallback at clean URLs, not Vercel's rewrite.
-const { rewrites } = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
-const target = rewrites.find(({ source }) => source === route)?.destination;
-assert.equal(target, route + "/index.html");
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
   for (const lang of ["fr", "en"]) {
+    const route = (lang === "en" ? "/en" : "") + "/services/conseil-accompagnement-ia";
     const page = await browser.newPage({ locale: lang, reducedMotion: "reduce" });
     page.setDefaultTimeout(10000);
     const errors = [];
@@ -27,6 +22,7 @@ try {
     assert.equal(response?.status(), 200);
     const main = page.locator("#main-content");
     const hero = main.locator("header");
+    await page.waitForFunction(() => !document.querySelector("#root[data-prerendered]"));
     await hero.locator("img").waitFor();
     await page.evaluate(() => document.fonts.ready);
     assert.match(await hero.locator("img").getAttribute("src"), /folio-conseil-ia/);
@@ -34,9 +30,7 @@ try {
     assert.equal(await main.locator('a[href*="diagnostic=1"]').count(), 1);
     assert.equal(await main.locator("h1").innerText().then(text => text.replace(/\s+/g, " ")),
       lang === "fr" ? "Conseil et accompagnement IA" : "AI Advisory for Communications");
-    if (lang === "fr") {
-      const initial = await page.request.get(origin + target, { maxRedirects: 0 });
-      assert.equal(initial.status(), 200);
+    {
       const { before, after } = await page.evaluate(html => {
         const extract = doc => ({
           title: doc.title,
@@ -45,7 +39,7 @@ try {
           articles: [...doc.querySelectorAll("main article h3, main article p")].map(item => item.textContent),
         });
         return { before: extract(new DOMParser().parseFromString(html, "text/html")), after: extract(document) };
-      }, await initial.text());
+      }, await response.text());
       assert.equal(before.articles.length, 12);
       assert.deepEqual(after, before);
     }
@@ -68,7 +62,7 @@ try {
             }
           }
         }
-        const footer = root.querySelector('a[href^="/contact?"]').closest("section");
+        const footer = root.querySelector('a[href*="/contact?"]').closest("section");
         for (const section of [root.querySelector("header"), footer]) {
           const links = [...section.querySelectorAll("a")];
           const [a, b] = links.map(link => link.getBoundingClientRect());

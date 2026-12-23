@@ -1,15 +1,11 @@
-import { Link } from "react-router";
+import { Link } from "../routing/LocalizedLink";
 import { useTranslation } from "react-i18next";
 import { motion } from "motion/react";
 import { useMemo } from "react";
 import { HomeIcon, MapIcon } from "@heroicons/react/24/outline";
 import { useSeoOverride } from "../seo/SeoOverrideContext";
 
-/**
- * Client-side "not found" UI. The SPA host still serves index.html with HTTP 200;
- * crawlers should honour the noindex robots meta rather than treat this as a
- * real HTTP 404 unless the edge/adapter is configured separately.
- */
+/** Same view for in-app misses and the public server's HTTP 404 response. */
 export function NotFoundView() {
   const { t } = useTranslation();
 

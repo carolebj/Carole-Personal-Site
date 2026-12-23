@@ -1,5 +1,6 @@
 import { ProjectDraftProvider } from "./serviceJourney/ProjectDraft";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
+import { languageAt, routePath } from "./routing/publicPath";
 import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import Navbar from "./components/Navbar";
@@ -13,14 +14,19 @@ import "./i18n/i18n";
 import { preloadPublicRoutes, warmService } from "./publicRouteModules";
 
 export default function Layout() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const location = useLocation();
+  const pathname = routePath(location.pathname);
+  const language = languageAt(location.pathname);
+  useLayoutEffect(() => {
+    if (language !== i18n.language) void i18n.changeLanguage(language);
+  }, [i18n, language]);
 
-  const { pathname } = useLocation();
   useEffect(() => {
     warmService(pathname);
     const onIntent = (event: Event) => {
-      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="/services"]') : null;
-      if (link) warmService(link.pathname);
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="/services"],a[href^="/en/services"]') : null;
+      if (link) warmService(routePath(link.pathname));
     };
     document.addEventListener("pointerover", onIntent);
     document.addEventListener("focusin", onIntent);
@@ -69,7 +75,9 @@ export default function Layout() {
               </ProjectDraftProvider>
             </main>
             <Footer />
-            <ScrollRestoration />
+            <ScrollRestoration getKey={({ key, pathname, hash }) =>
+              key === "default" ? key + ":" + pathname + (/^#[a-z0-9-]{1,64}$/i.test(hash) ? hash : "") : key
+            } />
           </SeoOverrideProvider>
         </div>
       </HapticProvider>

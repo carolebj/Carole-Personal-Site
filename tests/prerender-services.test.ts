@@ -1,10 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkServices } from "../scripts/check-prerendered-services.mjs";
+import { checkOutboundLinks, checkServices } from "../scripts/check-prerendered-services.mjs";
 import { loadI18nPair } from "../scripts/lib/load-i18n.mjs";
 import { normalizePublicServiceSlug, publicServiceSlugs } from "../scripts/lib/public-service-routes.mjs";
 import { advisoryFormats } from "../src/app/pages/advisoryFormats.ts";
 import { aiModalityChoices } from "../src/app/serviceJourney/aiAdvisoryDiagnostic.ts";
+
+test("public HTML retains the original tab when a person opens a source", () => {
+  const link = '<a href="https://www.instagram.com/p/example" target="_blank" rel="noopener noreferrer" aria-description="Nouvel onglet">Source</a>';
+  checkOutboundLinks(link + '<a href="/cv">CV</a><a href="mailto:test@example.com">Contact</a>', "/");
+  for (const marker of [' target="_blank"', "noopener", "noreferrer", ' aria-description="Nouvel onglet"']) {
+    assert.throws(() => checkOutboundLinks(link.replace(marker, ""), "/"), /Unsafe external link/);
+  }
+  assert.throws(() => checkOutboundLinks('<a href="//www.behance.net/xxx">Source</a>', "/cv"), /Unsafe external link/);
+});
 
 test("the bilingual AI page, diagnostic and client outcomes agree", () => {
   for (const [lang, { services }] of Object.entries(loadI18nPair())) {

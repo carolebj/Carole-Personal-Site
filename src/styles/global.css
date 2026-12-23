@@ -1,3 +1,20 @@
+/* Motion entrance animations only run once JS starts. Keep the server copy readable. */
+[data-prerendered="true"] main [style^="opacity:0;transform:translateY("],
+[data-prerendered="true"] #home [style^="opacity:0;transform:scale("] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Without JS the resource description must not require a pointer event. */
+[data-prerendered="true"] .resource-card__overview.t-panel-slide {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+[data-prerendered="true"] .resource-card__title {
+  transform: translateY(-9.25rem);
+}
+
 [data-media-placeholder] {
   --paper: #f1e5de;
   --ink: #74304b20;

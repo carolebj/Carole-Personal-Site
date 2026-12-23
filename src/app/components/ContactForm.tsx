@@ -1,6 +1,9 @@
 import { useHaptics } from "../interactions/HapticContext";
 import { PaperAirplaneIcon } from "@heroicons/react/24/outline";
-import { useId, useState, type FormHTMLAttributes } from "react";
+import { useContext, useId, useState, type FormHTMLAttributes } from "react";
+import { InitialContent } from "../../cms/cmsContent";
+import type { CmsSiteSettings } from "../../cms/types";
+import { SiteLink } from "../routing/LocalizedLink";
 import { useTranslation } from "react-i18next";
 import { getContactFieldError, shakeInvalidField } from "./contactFormUtils";
 import { isSuccessfulContactResponse } from "./contactResponse";
@@ -40,7 +43,8 @@ export function ContactForm({
   formProps,
 }: ContactFormProps) {
   const { playSuccess } = useHaptics();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const settings = useContext(InitialContent)?.siteSettings?.[0] as CmsSiteSettings | undefined;
   const formId = useId();
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [submitState, setSubmitState] = useState<"idle" | "submitting" | "success" | "error">("idle");
@@ -144,6 +148,17 @@ export function ContactForm({
     );
   };
 
+  // Without JS there is no submit handler. Never allow a native GET of private fields.
+  if (import.meta.env.SSR) {
+    const email = settings?.contactEmail?.trim();
+    return <p className="mt-6 break-words leading-relaxed text-text-secondary">
+      {i18n.language === "en" ? "Enable JavaScript to use the contact form." : "Activez JavaScript pour utiliser le formulaire."}
+      {email && /^[^\s@?#]+@[^\s@?#]+$/.test(email) && <>
+        {" "}{i18n.language === "en" ? "You can also email me at " : "Vous pouvez aussi m’écrire à "}
+        <SiteLink className="underline" href={"mailto:" + email}>{email}</SiteLink>.
+      </>}
+    </p>;
+  }
   return (
     <form
       id={formId}

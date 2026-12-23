@@ -15,7 +15,7 @@ function DecodedImage({ src, alt, className, style, onLoad, onError, ...props }:
       data-media-placeholder="" />;
   }
   return <img {...props} src={src} alt={alt} style={style} className={className}
-    data-media-placeholder={state === "pending" ? "" : undefined}
+    data-media-placeholder={!import.meta.env.SSR && state === "pending" ? "" : undefined}
     onLoad={(event) => {
       const image = event.currentTarget;
       const reveal = () => setState(image.naturalWidth ? "ready" : "failed");

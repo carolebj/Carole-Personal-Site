@@ -2,6 +2,10 @@ import { defineConfig } from 'vite'
 import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { cp } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+
+const onVercel = process.env.VERCEL === '1'
 
 const readJsonBody = async (request: import('node:http').IncomingMessage) => {
   const chunks: Buffer[] = []
@@ -15,6 +19,41 @@ const readJsonBody = async (request: import('node:http').IncomingMessage) => {
 
 export default defineConfig({
   plugins: [
+    {
+      name: 'carole-preview-documents',
+      configurePreviewServer(server) {
+        // Match clean URLs to the generated snapshot in a local static build.
+        // Unlisted routes (including forms) use the app shell, never the home HTML.
+        const out = path.resolve(server.config.root, server.config.build.outDir)
+        server.middlewares.use((request, _response, next) => {
+          const url = new URL(request.url ?? '/', 'http://localhost')
+          if (/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/?$/.test(url.pathname)) {
+            const file = url.pathname.replace(/\/$/, '') + '/index.html'
+            request.url = (existsSync(path.join(out, file)) ? file : '/app-shell.html') + url.search
+          }
+          next()
+        })
+      },
+    },
+    {
+      name: 'carole-public-shell',
+      apply: 'build',
+      // On Vercel, static files win over rewrites. Reserve the home page and
+      // discovery files for the live reader, never the generic SPA document.
+      generateBundle: {
+        order: 'post',
+        handler(_, bundle) {
+          if (onVercel && bundle['index.html']) bundle['index.html'].fileName = 'app-shell.html'
+        },
+      },
+      async writeBundle() {
+        if (!onVercel) return
+        await cp('public', 'dist', {
+          recursive: true,
+          filter: source => !['sitemap.xml', 'llms.txt'].includes(path.relative('public', source)),
+        })
+      },
+    },
     {
       name: 'carole-admin-dev-redirect',
       configureServer(server) {
@@ -69,6 +108,7 @@ export default defineConfig({
     },
   },
   build: {
+    copyPublicDir: !onVercel,
     rollupOptions: {
       output: {
         manualChunks(id) {

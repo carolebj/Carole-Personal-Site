@@ -1,7 +1,9 @@
 import { usePublicOffers } from "../usePublicOffers";
+import { routePath } from "../routing/publicPath";
 import { MediaImage } from "./MediaImage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, useLocation, useNavigation } from "react-router";
+import { Link, NavLink } from "../routing/LocalizedLink";
+import { useLocation, useNavigation } from "react-router";
 import {
   Bars3Icon,
   RectangleStackIcon,
@@ -423,7 +425,8 @@ export default function Navbar() {
     { id: "carnet", name: t("nav.carnet"), href: "/carnet/outils-inspirations", hasCarnetMenu: true },
     { id: "blog", name: t("nav.blog"), href: "/blog" },
   ];
-  const getNavId = ({ pathname, hash }: Pick<typeof location, "pathname" | "hash">) => {
+  const getNavId = ({ pathname: path, hash }: Pick<typeof location, "pathname" | "hash">) => {
+    const pathname = routePath(path);
     if (pathname === "/") return hash === "#realisations" ? "profile" : "home";
     if (pathname === "/cv" || pathname === WORK_PATH || pathname.startsWith(`${WORK_PATH}/`)) return "profile";
     return navLinks.find((link) => {
@@ -630,7 +633,7 @@ export default function Navbar() {
                             <li key={item.href} className={item.icon ? "last:border-t last:border-border-subtle" : "row-span-2"}>
                               <Link
                                 to={item.href}
-                                aria-current={location.pathname + location.hash === item.href ? "location" : undefined}
+                                aria-current={routePath(location.pathname) + location.hash === item.href ? "location" : undefined}
                                 onClick={() => {
                                   updateDesktopMenu(null);
                                   clearDesktopNavLink(link.id);
@@ -996,7 +999,7 @@ export default function Navbar() {
                           <Link
                             key={item.href}
                             to={item.href}
-                            aria-current={location.pathname + location.hash === item.href ? "location" : undefined}
+                            aria-current={routePath(location.pathname) + location.hash === item.href ? "location" : undefined}
                             onClick={() => {
                               setIsMobileMenuOpen(false);
                               setOpenMobileAccordion(null);

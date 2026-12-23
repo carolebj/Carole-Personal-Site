@@ -36,6 +36,7 @@ export type CmsService = {
 export type PublishStatus = "draft" | "published";
 
 export type CmsBlogPost = {
+  id?: string;
   slug: string;
   title: LocalizedValue;
   excerpt?: LocalizedValue;

@@ -1,8 +1,8 @@
 import { BlogBody } from "./BlogBody";
 import { MediaImage } from "../components/MediaImage";
 import { ArrowLeftIcon, BookOpenIcon, ClockIcon } from "@heroicons/react/24/outline";
-import { PortableText } from "@portabletext/react";
-import { Link } from "react-router";
+import { PortableText, type PortableTextComponents } from "@portabletext/react";
+import { Link, SiteLink } from "../routing/LocalizedLink";
 import type React from "react";
 import type { PortableTextBlock } from "@portabletext/types";
 
@@ -18,6 +18,7 @@ export type BlogArticleContentModel = {
   category: string;
   readingTime: string;
   date?: string;
+  dates?: ReturnType<typeof import("../../cms/blogDates").articleDates>;
   revision?: string;
   takeaways: string[];
   /** Plain-text body (paragraphs separated by blank lines) or rich PortableText blocks. */
@@ -45,6 +46,16 @@ const DEFAULT_LABELS: BlogArticleLabels = {
   coverPlaceholder: "Image de couverture",
   emptyBody:
     "Le contenu de l'article apparaîtra ici. Reviens à l'édition pour rédiger le texte.",
+};
+
+const articleComponents: PortableTextComponents = {
+  marks: {
+    link: ({ children, value }) => (
+      <SiteLink className="blog-link" href={typeof value?.href === "string" ? value.href : undefined}>
+        {children}
+      </SiteLink>
+    ),
+  },
 };
 
 function isPortableBlocks(body: unknown): body is PortableTextBlock[] {
@@ -111,9 +122,7 @@ export function BlogArticleContent({
               <ClockIcon className="size-4" />
               {post.readingTime}
             </span>
-            {post.date ? <span>{post.date}</span> : null}
           </div>
-          {post.revision && <p className="mt-2 text-sm text-text-secondary">{post.revision}</p>}
           <h1
             className="mt-5 font-serif text-text-primary dark:text-text-primary"
             style={
@@ -124,6 +133,21 @@ export function BlogArticleContent({
           >
             {post.title.replace(/([«])\s+|\s+(?=[?!»])/g, (_, mark) => (mark ?? "") + "\u00a0")}
           </h1>
+          <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm leading-relaxed text-text-secondary">
+            {interactive
+              ? <Link to="/about" rel="author" className="font-medium text-text-accent underline-offset-4 hover:underline">Carole Tonoukouen</Link>
+              : <span>Carole Tonoukouen</span>}
+            {post.date && <time dateTime={post.dates?.published || post.dates?.origin || undefined}>
+              {post.dates?.published && (post.english ? "Published " : "Publié le ")}{post.date}
+            </time>}
+            {post.revision && <time dateTime={post.dates?.revision}>{post.revision}</time>}
+          </div>
+          {post.dates?.origin && post.dates.published && <p className="mt-1 text-sm text-text-secondary">
+            {post.english ? "Adapted from a text dated " : "Adapté d’un texte du "}
+            <time dateTime={post.dates.origin}>{new Intl.DateTimeFormat(post.english ? "en" : "fr", {
+              day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+            }).format(new Date(post.dates.origin))}</time>.
+          </p>}
           {post.excerpt ? (
             <p className="mt-6 text-[19px] leading-8 text-text-secondary dark:text-text-secondary">
               {post.excerpt}
@@ -156,9 +180,9 @@ export function BlogArticleContent({
           {post.caption}
           {post.credit && <>
             {post.caption && " · "}
-            <a className="blog-link" href={post.credit.source.startsWith("https://commons.wikimedia.org/") ? post.credit.source : undefined}>{post.credit.author}</a>
+            <SiteLink className="blog-link" href={post.credit.source.startsWith("https://commons.wikimedia.org/") ? post.credit.source : undefined}>{post.credit.author}</SiteLink>
             {" · "}
-            <a className="blog-link" href={post.credit.licenseUrl.startsWith("https://creativecommons.org/") ? post.credit.licenseUrl : undefined}>{post.credit.license}</a>
+            <SiteLink className="blog-link" href={post.credit.licenseUrl.startsWith("https://creativecommons.org/") ? post.credit.licenseUrl : undefined}>{post.credit.license}</SiteLink>
           </>}
         </figcaption>}
         </figure>
@@ -168,7 +192,7 @@ export function BlogArticleContent({
         <div className="space-y-11">
           {hasPortable ? (
             <div className="space-y-6 text-[17px] leading-8 text-text-secondary dark:text-text-secondary">
-              <PortableText value={post.body as PortableTextBlock[]} />
+              <PortableText components={articleComponents} value={post.body as PortableTextBlock[]} />
             </div>
           ) : paragraphs.length > 0 ? (
             <div className={interactive ? "blog-live" : ""}><BlogBody paragraphs={paragraphs} english={post.english} /></div>

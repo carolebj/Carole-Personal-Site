@@ -16,7 +16,8 @@ import {
 } from "@heroicons/react/24/outline";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link, SiteLink } from "../routing/LocalizedLink";
+import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import portrait from "../../assets/carole-about-portrait.avif";
 import { WORK_PATH } from "../portfolioWork";
@@ -235,13 +236,13 @@ export default function Cv() {
             );
 
             return contact.href ? (
-              <a
+              <SiteLink
                 key={contact.label}
                 href={contact.href}
                 className="flex items-center gap-3 rounded-2xl py-2 sm:px-2 transition hover:bg-[#ffd9e4]/30 dark:hover:bg-white/8"
               >
                 {content}
-              </a>
+              </SiteLink>
             ) : (
               <div key={contact.label} className="flex items-center gap-3 rounded-2xl py-2 sm:px-2">
                 {content}
@@ -338,7 +339,7 @@ export default function Cv() {
             {volunteering.map(({ name, detail, href }) => (
               <li key={name} className="grid gap-2 py-5 md:grid-cols-[32%_1fr]">
                 <h3 className="font-semibold text-text-accent">
-                  {href ? <a href={href} className="underline decoration-current/40 underline-offset-4 hover:decoration-current">{name}</a> : name}
+                  {href ? <SiteLink href={href} className="underline decoration-current/40 underline-offset-4 hover:decoration-current">{name}</SiteLink> : name}
                 </h3>
                 <p className="text-text-secondary">{detail}</p>
               </li>

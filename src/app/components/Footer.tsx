@@ -1,3 +1,4 @@
+import { useSeoOverrideState } from "../seo/SeoOverrideContext";
 import { usePublicOffers } from "../usePublicOffers";
 import {
   ArrowUpIcon,
@@ -8,7 +9,7 @@ import {
 import { animate, motion, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, SiteLink } from "../routing/LocalizedLink";
 import { langLabels, useLang } from "../i18n/LanguageContext";
 import { useHaptics } from "../interactions/HapticContext";
 import { useTheme } from "../theme/ThemeContext";
@@ -29,7 +30,6 @@ const CAROLE_LINKEDIN_URL = "https://www.linkedin.com/in/caroletonoukouen/";
 type SocialLink = {
   label: string;
   href: string;
-  external: boolean;
 };
 
 const FOOTER_FOCUS_RING =
@@ -54,50 +54,15 @@ function FooterColumn({
   );
 }
 
-function FooterLink({
-  to,
-  href,
-  external,
-  children,
-}: {
-  to?: string;
-  href?: string;
-  external?: boolean;
-  children: ReactNode;
-}) {
+function FooterLink({ to, children }: { to: string; children: ReactNode }) {
   const className =
     `flex min-h-12 items-center break-words text-[15px] leading-7 text-text-secondary transition-colors hover:text-text-accent ${FOOTER_FOCUS_RING}`;
 
-  if (to) {
-    return (
-      <Link to={to} className={className}>
-        {children}
-      </Link>
-    );
-  }
-
-  return (
-    <a
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noreferrer" : undefined}
-      className={className}
-    >
-      {children}
-    </a>
-  );
+  return <Link to={to} className={className}>{children}</Link>;
 }
 
-function SocialRow({
-  href,
-  to,
-  external,
-  icon,
-  label,
-}: {
-  href?: string;
-  to?: string;
-  external?: boolean;
+function SocialRow({ href, icon, label }: {
+  href: string;
   icon: ReactNode;
   label: string;
 }) {
@@ -113,24 +78,7 @@ function SocialRow({
     </>
   );
 
-  if (to) {
-    return (
-      <Link to={to} className={className}>
-        {content}
-      </Link>
-    );
-  }
-
-  return (
-    <a
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noreferrer" : undefined}
-      className={className}
-    >
-      {content}
-    </a>
-  );
+  return <SiteLink href={href} className={className}>{content}</SiteLink>;
 }
 
 function socialIconForLabel(label: string) {
@@ -434,6 +382,7 @@ function FooterShaderCanvas({
 export default function Footer() {
   const { t } = useTranslation();
   const { lang, setLang } = useLang();
+  const canSwitchLanguage = useSeoOverrideState()?.bilingual !== false;
   const { enabled: hapticsEnabled, toggleEnabled: toggleHaptics } = useHaptics();
   const { resolvedTheme } = useTheme();
   const shouldReduceMotion = useReducedMotion();
@@ -460,7 +409,6 @@ export default function Footer() {
     const contactLink: SocialLink = {
       label: t("footer.contactEmail"),
       href: "/contact",
-      external: false,
     };
 
     const cmsLinks: SocialLink[] =
@@ -469,7 +417,6 @@ export default function Footer() {
         .map((link) => ({
           label: link.label!,
           href: link.url!,
-          external: true,
         })) ?? [];
 
     if (cmsLinks.length > 0) {
@@ -478,14 +425,12 @@ export default function Footer() {
       ) ?? {
         label: t("footer.linkedin"),
         href: siteData?.linkedin || CAROLE_LINKEDIN_URL,
-        external: true,
       };
       const behanceLink = cmsLinks.find((link) =>
         link.label.toLowerCase().includes("behance"),
       ) ?? {
         label: t("footer.behance"),
         href: siteData?.behance || CAROLE_BEHANCE_URL,
-        external: true,
       };
       const otherLinks = cmsLinks.filter((link) => {
         const label = link.label.toLowerCase();
@@ -503,12 +448,10 @@ export default function Footer() {
       {
         label: t("footer.linkedin"),
         href: siteData?.linkedin || CAROLE_LINKEDIN_URL,
-        external: true,
       },
       {
         label: t("footer.behance"),
         href: siteData?.behance || CAROLE_BEHANCE_URL,
-        external: true,
       },
     ].filter((link): link is SocialLink => link !== null);
 
@@ -797,9 +740,10 @@ export default function Footer() {
                       key={language}
                       type="button"
                       lang={language}
+                      disabled={!canSwitchLanguage && lang !== language}
                       onClick={() => setLang(language)}
                       aria-pressed={lang === language}
-                      className={`inline-flex min-h-11 items-center justify-center px-3 text-xs font-semibold transition-colors first:rounded-l-full last:rounded-r-full focus-visible:z-10 ${FOOTER_FOCUS_RING} ${lang === language
+                      className={`inline-flex min-h-11 items-center justify-center px-3 text-xs font-semibold transition-colors disabled:opacity-50 first:rounded-l-full last:rounded-r-full focus-visible:z-10 ${FOOTER_FOCUS_RING} ${lang === language
                         ? "bg-surface-accent text-text-accent"
                         : "text-text-secondary hover:bg-surface-accent-muted hover:text-text-accent"}`}
                     >
@@ -883,9 +827,7 @@ export default function Footer() {
                 {socialLinks.map((link) => (
                   <li key={`${link.label}-${link.href}`}>
                     <SocialRow
-                      href={link.external ? link.href : undefined}
-                      to={link.external ? undefined : link.href}
-                      external={link.external}
+                      href={link.href}
                       icon={socialIconForLabel(link.label)}
                       label={link.label}
                     />

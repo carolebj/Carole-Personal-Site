@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCmsCollection } from "../cms/cmsContent";
+import { supportsLanguage } from "../cms/publishedDocuments";
 import { toServiceViewModel } from "../cms/adapters";
 import type { CmsService } from "../cms/types";
 import { resolveBySlug, SERVICE_SLUG_ALIASES } from "./routing/resolveBySlug";
@@ -36,7 +37,9 @@ export function usePublicCatalogue() {
       const accent = i18n.language.startsWith("fr")
         ? label.accent.toLocaleLowerCase("fr").replace(/\bia\b/u, "IA")
         : label.accent;
+      const source = resolveBySlug(data, slug, SERVICE_SLUG_ALIASES);
       return [{
+        bilingual: supportsLanguage(source, i18n.language.startsWith("en") ? "fr" : "en"),
         ...item, slug, title: label.title, accent, name: [label.title, accent].filter(Boolean).join(" "),
         description: usingCms && item ? item.description : label.description,
       }];

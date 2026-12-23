@@ -2,10 +2,15 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import fr from "./locales/fr";
 import en from "./locales/en";
+import { languageAt } from "../routing/publicPath";
 
 const STORAGE_KEY = "portfolio-lang";
 
 function detectLanguage(): string {
+  if (typeof window === "undefined") return "fr";
+  if (!/^\/dashboard(?:\/|$)/.test(window.location.pathname)) {
+    return languageAt(window.location.pathname);
+  }
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "fr" || stored === "en") return stored;

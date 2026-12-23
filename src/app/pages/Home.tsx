@@ -17,7 +17,8 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { Link, useLocation } from "react-router";
+import { Link } from "../routing/LocalizedLink";
+import { useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useCmsSingleton } from "../../cms/cmsContent";
 import { localized, type CmsHomePage } from "../../cms/types";
@@ -1037,8 +1038,8 @@ export default function Home() {
 
   const { hash, key } = useLocation();
   useEffect(() => {
-    if (hash === "#realisations") {
-      document.getElementById("realisations")?.focus({ preventScroll: true });
+    if (hash === "#realisations" || hash === "#services") {
+      document.getElementById(hash.slice(1))?.focus({ preventScroll: true });
     }
   }, [hash, key]);
 
@@ -1239,15 +1240,6 @@ export default function Home() {
   useEffect(() => {
     setServiceBentoTuning((current) => normalizeServiceBentoTuning(current, services.length));
   }, [services.length]);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || window.location.hash !== "#services") {
-      return;
-    }
-
-    window.history.replaceState(null, "", window.location.pathname);
-    window.scrollTo({ top: 0, behavior: "auto" });
-  }, []);
 
   useEffect(() => {
     if (!isDev || typeof window === "undefined") {
@@ -2054,8 +2046,9 @@ export default function Home() {
 
       <motion.section
         id="services"
+        tabIndex={-1}
         {...sectionRevealProps(0.2)}
-        className="bg-[#f6f3f2]/80 px-5 py-16 dark:bg-[#1f1716] sm:px-8 lg:py-24"
+        className="scroll-mt-24 bg-[#f6f3f2]/80 px-5 py-16 dark:bg-[#1f1716] sm:px-8 lg:py-24"
       >
         <div className="mx-auto max-w-[1200px]">
           <div className="mx-auto mb-10 max-w-[40rem] text-center">

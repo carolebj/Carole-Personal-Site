@@ -1,7 +1,7 @@
 import { ServiceState } from "../serviceJourney/ServiceState";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { useMemo } from "react";
-import { Link } from "react-router";
+import { Link } from "../routing/LocalizedLink";
 import { PAGE_MAIN } from "../components/layout/publicPage";
 import { useLang } from "../i18n/LanguageContext";
 import { useSeoOverride } from "../seo/SeoOverrideContext";
