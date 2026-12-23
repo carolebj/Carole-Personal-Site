@@ -82,7 +82,7 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
 - Carnet sidebar uses **exclusive accordions**: `Ressources & communautés` and `Lectures & références`. Opening one collapses the other; first click lands on the default child (`Ressources` / `Ouvrages recommandés`).
 - Save affordances follow Nielsen-style visibility: **Enregistrer** disabled when nothing changed, active when dirty, spinner while saving, toast on success/error, `Modifications non enregistrées` label, confirm before leaving with unsaved edits.
 - Initial content load uses skeleton placeholders instead of a blank wait state.
-- Carnet visuals are seeded from existing site assets (`public/cms/resources/` + Supabase Storage upload in `scripts/seed-supabase.mjs`). Book covers use Google Books image URLs.
+- Shared Carnet illustrations live once in `public/cms/resources/`. The public site, dashboard and Storage seed use the same files. Do not duplicate them as bundled imports. Book covers use Google Books image URLs.
 
 ### Workflow éditorial (2026-06-10)
 - Migration appliquée au projet client `ztrcnlirfbmjnzcovpgj` : 30 documents

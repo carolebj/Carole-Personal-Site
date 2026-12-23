@@ -31,7 +31,7 @@ import {
 } from "./lib/cms-default-content.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ASSETS_DIR = join(__dirname, "../src/assets/resources");
+const ASSETS_DIR = join(__dirname, "../public/cms/resources");
 const BUCKET = "media";
 
 const url = process.env.VITE_SUPABASE_URL;
