@@ -223,7 +223,7 @@ Styles and assets:
 - `src/styles/fonts.css`
 - `src/assets/`
 - `src/assets/carole-home-portrait-light.webp` + `src/assets/carole-home-portrait-dark.webp` : portraits hero optimisés avec fond intégré pour thèmes clair/sombre ; `carole-about-static.png` + `carole-about-motion.mp4` pour le teaser about de la home
-- `src/assets/resources/` + miroir `public/cms/resources/` : visuels carnet (seed Supabase + URLs statiques dashboard)
+- `public/cms/resources/` : source unique des images partagées par le Carnet, le dashboard et le seed Supabase. Ne pas les recopier dans `src/assets/resources/`, réservé aux imports propres au site.
 
 Project guidance (all under `docs/`, entry point `AGENTS.md` at repo root):
 

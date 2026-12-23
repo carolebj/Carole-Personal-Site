@@ -8,13 +8,7 @@ import { localized } from "../../cms/types";
 import { useCmsCollection } from "../../cms/cmsContent";
 import { PageHero } from "../components/PageHero";
 import { PAGE_MAIN_SPACIOUS } from "../components/layout/publicPage";
-import calendrierCm229Image from "../../assets/resources/calendrier-cm229.webp";
-import laveiyeImage from "../../assets/resources/laveiye.webp";
-import leDepotImage from "../../assets/resources/le-depot.webp";
 import lesProsImage from "../../assets/resources/les-pros-de-la-comm.webp";
-import socialMediaRoomImage from "../../assets/resources/social-media-room.webp";
-import womenInTechBeninImage from "../../assets/resources/women-in-tech-benin.webp";
-import womenTechmakersImage from "../../assets/resources/women-techmakers-abomey-calavi.webp";
 
 type ResourceItem = {
   title: string;
@@ -143,14 +137,16 @@ function TypeScopeSelect({
   );
 }
 
+// Keep the same stable URLs as the dashboard and CMS seed, including in offline mode.
+const leDepotImage = "/cms/resources/le-depot.webp";
 const resourceImages: Record<string, string> = {
   "LE DÉPÔT": leDepotImage,
-  LAVEIYE: laveiyeImage,
-  "Calendrier du CM 229": calendrierCm229Image,
-  "Social Media Room": socialMediaRoomImage,
+  LAVEIYE: "/cms/resources/laveiye.webp",
+  "Calendrier du CM 229": "/cms/resources/calendrier-cm229.webp",
+  "Social Media Room": "/cms/resources/social-media-room.webp",
   "Les Pros de la Comm": lesProsImage,
-  "WOMEN IN TECH BENIN": womenInTechBeninImage,
-  "Women Techmakers Abomey-Calavi": womenTechmakersImage,
+  "WOMEN IN TECH BENIN": "/cms/resources/women-in-tech-benin.webp",
+  "Women Techmakers Abomey-Calavi": "/cms/resources/women-techmakers-abomey-calavi.webp",
 };
 
 const SOCIAL_MEDIA_CATEGORY = "Social media";
