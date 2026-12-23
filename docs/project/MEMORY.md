@@ -25,13 +25,10 @@ Last reviewed: 2026-12-22
 ## Current Branch Workflow
 
 - Main production history lives on `main`.
-- Redesign work should happen on `dev`, which tracks `origin/dev`.
-- On 2026-06-21, `dev` was reconciled with the latest `main` brief-design/admin
-  workflow changes while preserving the full services pages on `dev`.
-- Use `npm run build` and `npm run typecheck` as regression checks (no formal test or lint scripts yet).
-- Vercel should keep `main` as the production branch and use `dev` as the review/preview branch until Carole validates the redesign.
+- Start isolated work on a dedicated task branch based on the current `dev`. Only the centre publishes with explicit approval, first to `dev`, then to `main` after testing the preview. Keep the estimator and pricing separate.
+- Check with `npm run typecheck`, `npm run test:unit`, `npm run build`, `npm run security:scan`, and the relevant browser flows. Use an isolated database for `cms:verify`: it writes test data.
 - Vercel build settings: framework `Vite`, build command `npm run build`, output directory `dist`.
-- `vercel.json` rewrites all routes to `/index.html` so React Router deep links can load correctly on Vercel.
+- See [public delivery contract](PUBLIC_SEARCH.md). The public reader in this branch uses the published CMS for initial HTML, sitemap and discovery links. Dashboard and forms remain isolated, non-indexable app-shell routes. Until deployment is verified, the existing static Services snapshot still requires a rebuild.
 - Vercel project `carole-personal-site` belongs to **Carole’s Team**. The canonical public domain is `https://www.carolebj.com`, with `https://carolebj.com` redirected to it; public documentation and links must use the canonical domain rather than a technical `.vercel.app` alias.
 - Vercel GitHub integration is connected to `carolebj/Carole-Personal-Site`.
 - When the GitHub repository is private, the Vercel Hobby workflow requires
@@ -43,7 +40,7 @@ Last reviewed: 2026-12-22
   created after the visibility change. If the repository becomes private
   again, contributors must return to a dedicated branch and Carole must merge
   into `main` with **Create a merge commit** so the release ends with her commit.
-- Current production points to the `main` deployment. Use the branch deployment listed by Vercel for `dev` reviews instead of persisting a generated preview URL in documentation.
+- Use only `https://preview.carolebj.com` for review of `dev`. Verify remote SHA, Vercel status and the rendered pages separately.
 - Vercel Authentication is disabled for the project; both production and `dev` preview URLs are publicly reachable without login.
 - The Supabase Free project was restored from an inactivity pause on 2026-07-11. Production runs a secured daily Vercel Cron keepalive (`/api/supabase-keepalive`, 06:17 UTC) that performs three minimal public CMS reads; `CRON_SECRET` must remain configured only on Vercel Production.
 - Vercel must define `VITE_SUPABASE_URL` and
@@ -159,9 +156,8 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
 
 ### Public Site Data Layer
 - Hook file: `src/cms/cmsContent.ts` — exports `useCmsCollection(type, fallback)`, `useCmsSingleton(type, fallback)`, and `cmsImageUrl(image)`.
-- Ces hooks lisent les snapshots publiés. Une collection vide réussie reste
-  vide ; une erreur réseau ou de schéma déclenche le fallback i18n et expose
-  également un champ `error`.
+- The page URL dictates its language: French without prefix, English under `/en`. Locale changes keep search, hash and navigation state. Public links use the existing localized router or `SiteLink` for dynamic URLs. External web links open in a new tab with `noopener noreferrer` and an accessible hint. Keep internal routes in the same tab, and preserve native email, phone and download actions.
+- Hooks revalidate published snapshots without erasing server content on temporary failure; a successful empty result is authoritative. Never embed private tables. Publication and language availability are checked before building discovery links.
 - **All** public pages now read from Supabase: `Home`, `About`, `Services`, `ServiceDetail`, `Blog`, `BlogArticle`, `Cv` (header + entries), `Navbar`, `Footer`, `ToolsInspirations`, `ReadingsReferences`.
 - Images are flat public URLs (`CmsImage = { url, alt }`); resolve with `cmsImageUrl()`.
 - `i18n` locales (`fr.tsx`, `en.tsx`) are now **fallback only**, not the primary source of truth.

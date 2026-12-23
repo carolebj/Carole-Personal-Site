@@ -23,7 +23,7 @@ Ajouter l’offre bilingue « Conseil et accompagnement IA » / « AI Advisory f
 - Les trois modalités sont le conseil personnalisé en IA, l’audit des usages de l’IA et l’accompagnement au changement. Elles s’adressent aux particuliers, aux indépendants et aux organisations, y compris pour communiquer au nom de clients.
 - Aucune question ne demande de contenu confidentiel, de nom d’outil ou de donnée personnelle tierce.
 - Le CMS publié reste la frontière de visibilité en production ; le code local ne publie pas un brouillon.
-- Le pré-rendu de production échoue si le CMS public n’est pas configuré. Une publication ou dépublication CMS doit déclencher un nouveau build avant mise en ligne ; l’automatisation de ce déclencheur reste un prérequis de publication.
+- Le build Vercel exige les paramètres publics du CMS. La version statique nécessite un nouveau build après publication ou retrait. Avec le [lecteur public dynamique](PUBLIC_SEARCH.md), le catalogue, les fiches et les index lisent le même ensemble de publications à la requête. Vérifier le déploiement du lecteur avant de lever la règle de rebuild.
 
 ## Chantiers
 
@@ -52,7 +52,7 @@ Sur la page Services, espacer l’introduction, le choix des offres, l’aperçu
 
 Dans le document bilingue du service, garder le même ordre dans les quatre listes : intitulés (`bullets`), situations (`targetAudience`), interventions (`whatIsIncluded`) et résultats au futur (`concreteApplications`). L’association en trois rubriques exige trois lignes renseignées par liste. Vérifier leur ordre dans chaque langue avant publication. En cas de liste incomplète, la fiche affiche les interventions seules sans reconstituer de promesse.
 
-Recette locale : après le build de démonstration, lancer `node scripts/verify-ai-service.mjs http://127.0.0.1:5205` contre un serveur Vite Preview. Le script contrôle la page interactive et le fichier HTML ciblé par la réécriture de `vercel.json`, que Vite ne simule pas aux URL sans barre finale. `OFFLINE_FONTS=1` vérifie les polices de secours.
+Recette locale : après le build de démonstration, lancer `node scripts/verify-ai-service.mjs http://127.0.0.1:5205` contre un serveur Vite Preview. Le script compare le HTML initial au rendu interactif sur les deux URL de la fiche puis ouvre le diagnostic au clavier, sans envoi. `OFFLINE_FONTS=1` vérifie les polices de secours. Ce test ne remplace pas une recette de la fonction sur la Preview Vercel.
 
 <details>
 <summary>Visuel de la fiche et du catalogue : source et prompt</summary>

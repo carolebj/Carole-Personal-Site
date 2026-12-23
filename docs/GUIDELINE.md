@@ -7,7 +7,7 @@ Canonical implementation guide for the Carole Personal Site repo. Use this file 
 Carole Personal Site is Carole Tonoukouen's bilingual professional website, built with React, Vite, TypeScript, and Tailwind CSS v4.
 It renders a single-page editorial social media direction experience for Carole Tonoukouen with sections for hero content, manifesto, about/presentation, services, testimonials, and contact/newsletter footer.
 Routing is handled with `react-router` in data-router style, even though the current public surface is effectively a single home page plus error and fallback routes.
-Translations are managed with `react-i18next` and support French and English, with browser/localStorage-based language selection.
+Translations use `react-i18next`. Public URLs select French (original paths) or English (`/en` prefix).
 
 ## Stack Summary
 
@@ -106,12 +106,13 @@ If you add any of the following, update this file:
 
 ## Boot Flow
 
-1. `src/main.tsx` mounts the React app and imports global CSS.
+1. For public reading routes on Vercel, `api/public-document.js` uses the server bundle from `src/server/publicSite.tsx` and an anonymous published snapshot. The dashboard and forms use the isolated app shell. See [public delivery contract](project/PUBLIC_SEARCH.md).
+   `src/main.tsx` keeps the initial page visible while loading the matching route, then mounts the app and imports global CSS.
 2. `src/app/App.tsx` renders `RouterProvider`.
 3. `src/app/routes.tsx` defines the browser router.
 4. `src/app/Layout.tsx` initializes i18n, renders `Navbar`, `Outlet`, `Footer`, and `ScrollRestoration`.
 5. `src/app/pages/Home.tsx` composes the landing page sections in order.
-6. Public pages fetch content via `src/cms/cmsContent.ts` (`useCmsCollection` / `useCmsSingleton`) which reads from Supabase. Local i18n data is used only when Supabase is unavailable, misconfigured, or returns an error; a successful empty result remains authoritative.
+6. `src/cms/cmsContent.ts` initializes from the response and revalidates public collections in the browser. Preserve a valid snapshot on transient errors; a successful empty result remains authoritative. A server-side read failure must not publish demo data or pretend an article was deleted.
 7. `/dashboard/*` is a separate lazy-loaded route outside `Layout`; it loads `src/admin/AdminApp.tsx` which handles its own auth and content management.
 
 ## Routing Model
@@ -126,10 +127,13 @@ If you add any of the following, update this file:
 
 Any new route should include `ErrorBoundary: RouteErrorBoundary`.
 
+- Use `Link` / `NavLink` from `src/app/routing/LocalizedLink.tsx` for application routes. Use `SiteLink` for web links, CMS URLs, citations and credits. Every third-party web destination opens a new tab with `noopener noreferrer` and a translated accessibility hint. Never rely on JavaScript to open the new tab.
+- Same-site URLs, fragments, native email and telephone actions and local downloads keep their normal behavior. Test keyboard and touch activation with a real anchor; verify both the new tab and the original page state. No form contents or contact details may be added to external URLs.
+
 ## Internationalization Model
 
 - `src/app/i18n/i18n.tsx` initializes i18next
-- Language is detected from `localStorage` first, then browser language
+- The public URL wins over browser preferences. Preserve the current path, search, hash and draft state when switching languages. Do not advertise missing translations.
 - Supported locales live in:
   - `src/app/i18n/locales/fr.tsx`
   - `src/app/i18n/locales/en.tsx`

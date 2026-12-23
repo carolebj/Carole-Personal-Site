@@ -1,6 +1,6 @@
 # Carole Personal Site — Centre de contrôle
 
-Last reviewed: 2026-08-12 WAT
+Last reviewed: 2026-12-22 WAT
 
 ## Identité et frontière
 
@@ -25,6 +25,11 @@ la décision finale.
 Sans autorisation explicite, le centre ne committe, ne pousse, ne déploie, ne
 publie, ne communique à l'extérieur, ne crée pas de worktree et ne supprime pas
 de données. Il préserve toujours les modifications préexistantes.
+
+Seul le centre exécute les publications autorisées (push, Preview, alias et
+production), dans l’ordre dev, contrôle sur `preview.carolebj.com`, puis
+reprise sélective sur main et contrôle sur `www.carolebj.com`. Les autres
+chantiers livrent du travail local. Ne pas fusionner les branches en bloc.
 
 ## Règles pour les tâches Carole
 
@@ -84,19 +89,13 @@ jour le registre et la mémoire seulement si un fait durable change. Les preuves
 distinguent toujours : produit, vérifié, décidé, validé par le client, local,
 committé, poussé et réellement publié.
 
-## Photographie initiale
-
-État observé le 2026-08-12 : branche `dev`, cinq commits devant `origin/dev`.
-Un diff non committé préexistant touche `src/app/components/Footer.tsx`. Quatre
-rapports HTML d'audit sont non suivis, dont le cahier d'exécution
-`docs/project/CURSOR_AUDIT_IMPLEMENTATION_BRIEF.html`. Aucun push ni déploiement
-n'a été vérifié pendant l'installation du centre.
+## État de référence
 
 ### Actives ou à reprendre
 
 | Tâche | Identifiant | Statut réel | Rôle | Dernier résultat vérifiable | Attente suivante |
 |---|---|---|---|---|---|
-| Centre de contrôle | `019ff632-f77f-7a33-be83-d9723b32e8f6` | DÉCISION REQUISE — production | Coordination exclusive | `dev` et `main` poussés avec périmètres distincts ; déploiement Vercel `main` bloqué avant build | Faire relancer/autoriser le déploiement depuis Carole's Team, puis vérifier la production |
+| Centre de contrôle | `019ff632-f77f-7a33-be83-d9723b32e8f6` | P0 vérifié sur les deux domaines | Coordination exclusive | Cinq offres sur l’accueil, traitement des lectures lentes et exclusion des parcours privés. `dev` 32b52d9 ; `main` d143abb | [Visibilité et liens sortants](PUBLIC_SEARCH.md) sur `codex/feat/public-search-visibility`, local uniquement. Recette Vercel après autorisation. |
 | Intégrer les correctifs de l'audit | `019fa0d2-33a8-7a51-ac90-36be8d4ba280` | TERMINÉ — poussé sur dev | Audit et validation des correctifs | D3-A public, footer final, correctifs audit et documentation poussés sur `dev` à `e1d0b96` | Rester disponible ; aucune reprise sans nouvelle mission |
 
 ### Arbitrages remontés au centre
@@ -126,17 +125,7 @@ n'a été vérifié pendant l'installation du centre.
 3. **Suite du chantier** — choisir entre l'inspection sécurité live en lecture
    seule (Lots 2/2B, recommandée avant toute mutation distante) et les restes
    évidents du design system (Lot 3).
-4. **Décisions séparées** — architecture SEO/deep-links, règle de publication
-   bilingue du CMS et cadre légal/confidentialité restent soumis à validation
-   humaine avant implémentation.
-5. **Git et production du 2026-08-12** — `dev` poussé à `257fe3b`. `main`
-   poussé sélectivement à `8c58cf3`, sans chemin Services, ServiceDetail,
-   services-dev, Client Brief ou estimateur/pricing. Le premier déploiement a
-   été bloqué pendant que le dépôt était privé. Après son retour en public, le
-   commit vide de relance `c5d2fe0` a produit un déploiement Vercel réussi.
-   Production vérifiée sur `www.carolebj.com` : D3-A à 16 px dans le hero,
-   shader footer en section relative, page Services d'attente conservée, route
-   estimateur en Page introuvable, aucune erreur console ni overflow observé.
+4. **Décisions séparées** : validation du déploiement du lecteur public, accès aux outils de mesure, règles de confidentialité et d’entraînement. Aucun prix ni envoi réel dans la recette du référencement.
 
 ### Backlog opérationnel TickTick
 
