@@ -1,6 +1,8 @@
 import { ArrowLeftIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "../routing/LocalizedLink";
+import { publicPath } from "../routing/publicPath";
+import { useNavigate } from "react-router";
 import { PAGE_MAIN } from "../components/layout/publicPage";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { useLang } from "../i18n/LanguageContext";
@@ -110,7 +112,7 @@ export function BriefFrame({ slug, step: requestedStep, onStep, steps = [], chil
   const invalid = validate && active.required.includes(false) && !brief;
   const toggleService = (next: string) => {
     if (!isOffer(next) && next !== "orientation") return;
-    navigate(`/services/${next}/devis`);
+    navigate(publicPath(`/services/${next}/devis`, lang));
   };
   const statement = [guide, start && hasStart ? describeAnswer(start, answers[start.key], en) : ""].filter(Boolean).join(" · ");
   const submit = async () => {

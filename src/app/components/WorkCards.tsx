@@ -1,6 +1,6 @@
 import { workIcons } from "../workIcons";
 import { ArrowRightIcon, SparklesIcon } from "@heroicons/react/24/outline";
-import { Link } from "react-router";
+import { Link } from "../routing/LocalizedLink";
 import { useTranslation } from "react-i18next";
 import { workHref, type PublishedWork } from "../portfolioWork";
 

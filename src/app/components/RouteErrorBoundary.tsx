@@ -1,4 +1,5 @@
-import { useRouteError, isRouteErrorResponse, useNavigate, Link } from "react-router";
+import { Link } from "../routing/LocalizedLink";
+import { useRouteError, isRouteErrorResponse, useNavigate } from "react-router";
 import { plumCtaClasses } from "./ui/plumCta";
 import { useTranslation } from "react-i18next";
 import { motion } from "motion/react";

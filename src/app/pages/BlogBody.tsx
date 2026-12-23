@@ -1,13 +1,14 @@
 import { MediaImage } from "../components/MediaImage";
+import { SiteLink } from "../routing/LocalizedLink";
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { mountGallery } from "./blogGallery";
 import { useEffect, useRef } from "react";
 import "./blogBody.css";
 
 function inline(text: string) {
-  return text.split(/(\[[^\]\n]+\]\((?:https:\/\/|\/blog\/)[^\s)]+\))/g).map((part,i) => {
+  return text.split(/(\[[^\]\n]+\]\((?:https?:\/\/|\/|#|mailto:|tel:)[^\s)]+\))/gi).map((part,i) => {
     const link = part.match(/^\[([^\]]+)\]\((.+)\)$/);
-    return link && /^(?:https:\/\/|\/blog\/)/.test(link[2]) ? <a className="blog-link" key={i} href={link[2]}>{link[1]}</a> : part;
+    return link ? <SiteLink className="blog-link" key={i} href={link[2]}>{link[1]}</SiteLink> : part;
   });
 }
 

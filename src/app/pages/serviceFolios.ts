@@ -232,3 +232,12 @@ export function serviceFolio(slug: OfferSlug, language: string) {
     })),
   };
 }
+
+// Stable document IDs, not public slugs. Resolve titles and current URLs only
+// from published content: a renamed or retired article cannot leave an old URL.
+export const readingByService: Partial<Record<OfferSlug, { article: string; work: string }>> = {
+  "strategie-editoriale": { article: "calendrier-editorial-campagne-lancement", work: "investir-au-benin" },
+  "communication-digitale": { article: "cas-client-coworking-cotonou", work: "wegal-space" },
+  "creation-contenus": { article: "audit-linkedin-instagram-message", work: "women-it" },
+  "identite-visuelle": { article: "brief-identite-visuelle-logo-charte", work: "slingshot" },
+};

@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link } from "../routing/LocalizedLink";
 import { useLang } from "../i18n/LanguageContext";
 import { primaryAction } from "../pages/ServiceCatalogue";
 import { aiDiagnosticPlan, aiModalityChoices, type AiRecommendation } from "./aiAdvisoryDiagnostic";

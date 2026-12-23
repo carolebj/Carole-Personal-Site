@@ -1,23 +1,30 @@
 import { ServiceState } from "../serviceJourney/ServiceState";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link } from "../routing/LocalizedLink";
 import { EditorialAsteriskIcon } from "../components/icons/EditorialAsteriskIcon";
 import { PAGE_MAIN_SPACIOUS } from "../components/layout/publicPage";
 import { ServiceArt, primaryAction, secondaryAction, useServiceCatalogue } from "./ServiceCatalogue";
 import { useSeoOverride } from "../seo/SeoOverrideContext";
+import { publicPath } from "../routing/publicPath";
+import { offerSlugs } from "../serviceJourney/offerModel";
 
 export default function Services() {
   const { services, loading, error, retry, en, t } = useServiceCatalogue();
   const [preview, setPreview] = useState<string | null>(null);
   const serviceSeoSignature = services.map(service => `${service.slug}:${service.name}`).join("|");
   const structuredData = useMemo(() => ({
+    ...(services.length < offerSlugs.length ? {
+      description: (en ? "Services by Carole Tonoukouen: " : "Services de Carole Tonoukouen : ") +
+        services.map(service => service.name).join(", ") + ".",
+    } : {}),
     structuredData: {
       "@type": "ItemList",
       name: en ? "Communication services" : "Services de communication",
       itemListElement: services.map((service, index) => ({
         "@type": "ListItem", position: index + 1,
-        item: { "@type": "Service", name: service.name, url: `https://www.carolebj.com/services/${service.slug}` },
+        item: { "@type": "Service", name: service.name,
+          url: "https://www.carolebj.com" + publicPath(`/services/${service.slug}`, en ? "en" : "fr") },
       })),
     },
   }), [serviceSeoSignature, en]);

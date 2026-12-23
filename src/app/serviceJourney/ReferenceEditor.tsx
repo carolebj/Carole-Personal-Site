@@ -72,6 +72,11 @@ export function ReferenceNotes({ label, initial, onChange, tw, readOnly = false,
       const link = document.createElement("a"); link.href = href; link.textContent = href;
       document.execCommand("insertHTML", false, ` ${link.outerHTML} `);
     }
+    // createLink only sets href. Protect the current form even before the saved notes are reopened.
+    editor.current?.querySelectorAll("a").forEach(anchor => {
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+    });
     sync(); capture(); setLink(false); setUrl(""); setError(false);
   };
   const tools = [

@@ -1,6 +1,6 @@
 import { MediaImage } from "../components/MediaImage";
 import { ArrowRightIcon, BookOpenIcon, ClockIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { Link } from "react-router";
+import { Link } from "../routing/LocalizedLink";
 import { motion } from "motion/react";
 import type React from "react";
 import { useMemo, useState } from "react";

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import { useCmsSingleton } from "../../cms/cmsContent";
 import type { CmsSiteSettings } from "../../cms/types";
+import { pageGraph, pageTags } from "../seo/pageMetadata";
 import { resolveSeoMeta } from "../seo/resolveSeo";
 import { useSeoOverrideState } from "../seo/SeoOverrideContext";
 
@@ -42,7 +43,7 @@ export default function Seo() {
   const { i18n } = useTranslation();
   const { pathname } = useLocation();
   const override = useSeoOverrideState();
-  const { data: siteSettings, usingCms } = useCmsSingleton<CmsSiteSettings | null>("siteSettings", null);
+  const { data: siteSettings, usingCms, loading } = useCmsSingleton<CmsSiteSettings | null>("siteSettings", null);
 
   const meta = useMemo(
     () =>
@@ -56,61 +57,30 @@ export default function Seo() {
     [pathname, i18n.language, siteSettings, usingCms, override],
   );
 
-  const structuredData = useMemo(
-    () => {
-      const person = {
-      "@type": "Person",
-      name: meta.siteName,
-      url: meta.siteUrl,
-      jobTitle: meta.lang === "fr" ? "Chargée de communication digitale" : "Digital communications officer",
-      knowsAbout:
-        meta.lang === "fr"
-          ? ["Communication digitale", "Stratégie éditoriale", "Création de contenu", "Identité visuelle", "Usages de l’IA en communication", "SEO"]
-          : ["Digital communication", "Editorial strategy", "Content creation", "Visual identity", "AI use in communications", "SEO"],
-      };
-      const extra = override?.structuredData
-        ? Array.isArray(override.structuredData) ? override.structuredData : [override.structuredData]
-        : [];
-      return extra.length ? { "@context": "https://schema.org", "@graph": [person, ...extra] }
-        : { "@context": "https://schema.org", ...person };
-    },
-    [meta.lang, meta.siteName, meta.siteUrl, override?.structuredData],
-  );
-
   useEffect(() => {
+    if (loading && document.querySelector('link[rel="canonical"]')?.getAttribute("href") === meta.canonicalUrl) return;
     document.documentElement.lang = meta.lang;
     document.title = meta.title;
-    setMeta("description", meta.description);
-    setMeta("og:type", meta.ogType, "property");
-    setMeta("og:site_name", meta.siteName, "property");
-    setMeta("og:locale", meta.lang === "fr" ? "fr_FR" : "en_US", "property");
-    setMeta("og:locale:alternate", meta.lang === "fr" ? "en_US" : "fr_FR", "property");
-    setMeta("og:title", meta.title, "property");
-    setMeta("og:description", meta.description, "property");
-    setMeta("og:url", meta.canonicalUrl, "property");
-    setOptionalMeta("og:image", meta.ogImage, "property");
-    setOptionalMeta("og:image:secure_url", meta.ogImage, "property");
-    setOptionalMeta("og:image:type", meta.ogImageType, "property");
-    setOptionalMeta("og:image:width", meta.ogImageWidth, "property");
-    setOptionalMeta("og:image:height", meta.ogImageHeight, "property");
-    setOptionalMeta("og:image:alt", meta.ogImageAlt, "property");
-    setMeta("twitter:card", meta.ogImage ? "summary_large_image" : "summary");
-    setMeta("twitter:title", meta.title);
-    setMeta("twitter:description", meta.description);
-    setOptionalMeta("twitter:image", meta.ogImage);
-    setOptionalMeta("twitter:image:alt", meta.ogImageAlt);
-    setOptionalMeta("robots", meta.robots);
-    setCanonical(meta.canonicalUrl);
-
-    let script = document.getElementById("portfolio-structured-data") as HTMLScriptElement | null;
-    if (!script) {
-      script = document.createElement("script");
-      script.id = "portfolio-structured-data";
-      script.type = "application/ld+json";
-      document.head.appendChild(script);
+    const tags = pageTags(meta, override);
+    for (const attribute of ["name", "property"] as const) {
+      for (const [name, value] of Object.entries(tags[attribute])) setOptionalMeta(name, value, attribute);
     }
-    script.text = JSON.stringify(structuredData);
-  }, [meta, structuredData]);
+    setCanonical(meta.canonicalUrl);
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(link => link.remove());
+    for (const {code, href} of meta.alternates) {
+      const link = document.createElement("link");
+      Object.assign(link, { rel: "alternate", hreflang: code, href });
+      document.head.appendChild(link);
+    }
+    const graph = pageGraph(meta, siteSettings, override);
+    const existing = document.getElementById("portfolio-structured-data");
+    if (!graph) return existing?.remove();
+    const script = existing ?? document.createElement("script");
+    script.id = "portfolio-structured-data";
+    script.setAttribute("type", "application/ld+json");
+    script.textContent = JSON.stringify(graph);
+    if (!existing) document.head.appendChild(script);
+  }, [meta, override, siteSettings, loading]);
 
   return null;
 }

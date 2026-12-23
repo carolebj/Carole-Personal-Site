@@ -1,11 +1,13 @@
 import { ArrowLeftIcon, ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import { useMemo, useState } from "react";
 import { ServiceState } from "../serviceJourney/ServiceState";
-import { Link, useParams } from "react-router";
+import { Link, SiteLink } from "../routing/LocalizedLink";
+import { useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { WorkCards } from "../components/WorkCards";
 import { PAGE_MAIN } from "../components/layout/publicPage";
 import { NotFoundView, useNotFoundSeo } from "../components/NotFoundPage";
+import { supportsLanguage } from "../../cms/publishedDocuments";
 import { useCvSections } from "../../cms/useCvSections";
 import { useWork } from "../useWork";
 import { WORK_PATH } from "../portfolioWork";
@@ -48,10 +50,16 @@ export function WorkDetail() {
   const copy = project?.copy;
   const notFoundSeo = useNotFoundSeo();
   const title = copy?.title;
+  const discipline = copy?.discipline;
   const summary = copy?.summary;
+  const bilingual = supportsLanguage(project, i18n.language.startsWith('en') ? 'fr' : 'en');
   const meta = useMemo(
-    () => title ? { title: `${title} | Carole Tonoukouen`, description: summary } : notFoundSeo,
-    [title, summary, notFoundSeo],
+    () => title ? {
+      title: [title, discipline, "Carole Tonoukouen"].filter(Boolean).join(" | "),
+      description: summary, bilingual,
+      structuredData: { "@type": "CreativeWork", name: title, description: summary },
+    } : notFoundSeo,
+    [title, discipline, summary, notFoundSeo, bilingual],
   );
   useSeoOverride(loading || error ? null : meta);
 
@@ -112,10 +120,10 @@ export function WorkDetail() {
           </div>
           {/^https?:\/\//i.test(project.source) && <aside className="self-start rounded-2xl border border-border-subtle bg-surface-panel p-5">
             <h2 className="font-serif text-xl text-text-primary">{t("work.reference")}</h2>
-            <a href={project.source} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-text-accent underline-offset-4 hover:underline">
+            <SiteLink href={project.source} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-text-accent underline-offset-4 hover:underline">
               {copy.sourceLabel || t("work.reference")}
               <ArrowUpRightIcon className="size-4 shrink-0" aria-hidden="true" />
-            </a>
+            </SiteLink>
           </aside>}
         </div>
       </article>

@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { ServiceState } from "../serviceJourney/ServiceState";
 import { useTranslation } from "react-i18next";
 import { toBlogPostViewModel } from "../../cms/adapters";
+import { supportsLanguage } from "../../cms/publishedDocuments";
+import { articleDates } from "../../cms/blogDates";
 import { cmsImageUrl, useCmsCollection } from "../../cms/cmsContent";
 import { isPublishedPost, localized, type CmsBlogPost, type CmsImage } from "../../cms/types";
 import type { PortableTextBlock } from "@portabletext/types";
@@ -13,6 +15,9 @@ import { PAGE_MAIN } from "../components/layout/publicPage";
 import { resolveBySlug } from "../routing/resolveBySlug";
 import { useSeoOverride } from "../seo/SeoOverrideContext";
 import { BlogArticleContent } from "./BlogArticleContent";
+import { Link } from "../routing/LocalizedLink";
+import { usePublicOffers } from "../usePublicOffers";
+import { readingByService } from "./serviceFolios";
 
 type BlogPost = {
   slug: string;
@@ -57,6 +62,9 @@ export default function BlogArticle() {
     [usingCms, publishedCmsPosts, i18n.language, legacyPosts]
   );
   const post = resolveBySlug(posts, slug);
+  const source = resolveBySlug(publishedCmsPosts, slug);
+  const related = usePublicOffers().find(item =>
+    source?.id && readingByService[item.slug]?.article === source.id);
   const postIndex = post ? Math.max(0, posts.findIndex((item) => item.slug === post.slug)) : -1;
   const cmsImage = cmsImageUrl(post?.coverImage);
   const postImage = post
@@ -72,10 +80,13 @@ export default function BlogArticle() {
             title: `${post.title} | Carole Tonoukouen`,
             description: post.excerpt,
             image: postImage,
+            bilingual: supportsLanguage(source, i18n.language.startsWith("en") ? "fr" : "en"),
+            imageAlt: localized(post.coverImage?.alt, i18n.language),
             ogType: "article",
+            article: { headline: post.title, category: post.category, ...articleDates(source ?? {}) },
           }
         : notFoundSeo,
-    [post, postImage, notFoundSeo],
+    [post, postImage, notFoundSeo, source, i18n.language],
   );
   useSeoOverride(loading || error ? null : seoOverride);
 
@@ -102,6 +113,7 @@ export default function BlogArticle() {
             category: post.category,
             readingTime: post.readingTime,
             date: post.date,
+            dates: articleDates(source ?? {}),
             revision: post.revision,
             takeaways: post.takeaways,
             body: post.body,
@@ -116,6 +128,12 @@ export default function BlogArticle() {
             takeawaysTitle: t("blog.takeawaysTitle"),
           }}
         />
+        {related && <p className="mt-10 text-base leading-7 text-text-secondary">
+          {i18n.language.startsWith("en") ? "Related service: " : "Service associé : "}
+          <Link to={"/services/" + related.slug} className="font-semibold text-text-accent underline underline-offset-4">
+            {related.name}
+          </Link>
+        </p>}
         <MoreBlog english={i18n.language.startsWith("en")} stories={posts
           .filter(item => item.slug !== post.slug)
           .sort((a,b) => Number(b.category === post.category) - Number(a.category === post.category))

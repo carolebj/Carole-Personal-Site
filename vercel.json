@@ -13,7 +13,7 @@
     { "source": "/services/ai-advisory", "destination": "/services/conseil-accompagnement-ia", "permanent": true },
     { "source": "/services/ai-advisory-for-communications", "destination": "/services/conseil-accompagnement-ia", "permanent": true },
     { "source": "/cv-carole-tonoukouen-fr.pdf", "destination": "/cv?pdf=fr", "permanent": false },
-    { "source": "/cv-carole-tonoukouen-en.pdf", "destination": "/cv?pdf=en", "permanent": false },
+    { "source": "/cv-carole-tonoukouen-en.pdf", "destination": "/en/cv?pdf=en", "permanent": false },
     {
       "source": "/admin",
       "destination": "/dashboard",
@@ -44,6 +44,15 @@
       "source": "/services/:slug/:action(devis|brief-client)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
+    { "source": "/en/services/orientation", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/en/services/:slug/:action(devis|brief-client)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/dashboard/:path*", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/dashboard", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/app-shell.html", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/estimer-mon-projet", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/en/estimer-mon-projet", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/services/brief-design", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/en/services/brief-design", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
     {
       "source": "/(.*)",
       "headers": [
@@ -89,16 +98,21 @@
       "schedule": "47 2 * * *"
     }
   ],
+  "functions": {
+    "api/public-document.js": { "includeFiles": "output/public-render/*" }
+  },
   "rewrites": [
-    { "source": "/services", "destination": "/services/index.html" },
-    { "source": "/services/strategie-editoriale", "destination": "/services/strategie-editoriale/index.html" },
-    { "source": "/services/communication-digitale", "destination": "/services/communication-digitale/index.html" },
-    { "source": "/services/creation-contenus", "destination": "/services/creation-contenus/index.html" },
-    { "source": "/services/identite-visuelle", "destination": "/services/identite-visuelle/index.html" },
-    { "source": "/services/conseil-accompagnement-ia", "destination": "/services/conseil-accompagnement-ia/index.html" },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/dashboard", "destination": "/app-shell.html" },
+    { "source": "/dashboard/:path*", "destination": "/app-shell.html" },
+    { "source": "/services/orientation", "destination": "/app-shell.html" },
+    { "source": "/services/:slug/:action(devis|brief-client)", "destination": "/app-shell.html" },
+    { "source": "/en/services/orientation", "destination": "/app-shell.html" },
+    { "source": "/en/services/:slug/:action(devis|brief-client)", "destination": "/app-shell.html" },
+    { "source": "/estimer-mon-projet", "destination": "/app-shell.html" },
+    { "source": "/en/estimer-mon-projet", "destination": "/app-shell.html" },
+    { "source": "/services/brief-design", "destination": "/app-shell.html" },
+    { "source": "/en/services/brief-design", "destination": "/app-shell.html" },
+    { "source": "/", "destination": "/api/public-document?__ctPath=/" },
+    { "source": "/:path*", "destination": "/api/public-document?__ctPath=/:path*" }
   ]
 }

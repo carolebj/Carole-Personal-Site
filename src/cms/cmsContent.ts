@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { publishedDocument, supportsLanguage, type PublicRow } from "./publishedDocuments";
 import { getSupabase, isSupabaseConfigured } from "../lib/supabase";
 import { cmsFallback, cmsSuccess, type CmsState } from "./cmsState";
 
@@ -9,14 +11,11 @@ import { cmsFallback, cmsSuccess, type CmsState } from "./cmsState";
 
 const TABLE = "cms_public_documents";
 
-type Row = {
-  doc_id: string;
-  data: Record<string, unknown>;
-  position: number;
-  slug?: string | null;
-  published_at?: string;
-};
+type Row = Omit<PublicRow, "type">;
 
+// Per response, never global: concurrent requests may use different publications.
+export type PublishedSnapshot = Record<string, unknown[]>;
+export const InitialContent = createContext<PublishedSnapshot | null>(null);
 const cache = new Map<string, unknown[]>();
 const inflight = new Map<string, Promise<unknown[]>>();
 const CMS_FAILURE_COOLDOWN_MS = 30_000;
@@ -45,20 +44,17 @@ async function fetchType(type: string, retry = false): Promise<unknown[]> {
       .from(TABLE)
       .select("doc_id, data, position, slug, published_at")
       .eq("type", type)
-      .order("position", { ascending: true });
+      .order("position", { ascending: true })
+      .order("doc_id", { ascending: true });
     const { data, error } = await (["service", "blogPost", "workProject"].includes(type)
       ? query.abortSignal(AbortSignal.timeout(15000))
       : query);
     if (error) {
       throw new Error(error.message);
     }
-    const rows = ((data ?? []) as Row[]).map((row) => ({
-      ...(row.data ?? {}),
-      id: row.doc_id,
-      position: row.position,
-      slug: row.slug ?? row.data?.slug,
-      publishedAtMeta: row.published_at,
-    }));
+    const rows = ((data ?? []) as Row[])
+      .map(row => publishedDocument({ ...row, type }))
+      .filter(row => row !== null);
     cache.set(type, rows);
     inflight.delete(type);
     cmsUnavailableUntil = 0;
@@ -91,12 +87,13 @@ export function clearCmsCache(type?: string) {
 type CollectionState<T> = CmsState<T[]>;
 
 export function useCmsCollection<T>(type: string, fallback: T[], attempt = 0): CollectionState<T> {
-  const [state, setState] = useState<CollectionState<T>>({
+  const published = useContext(InitialContent)?.[type] as T[] | undefined;
+  const [state, setState] = useState<CollectionState<T>>(() => published ? cmsSuccess(published) : ({
     data: fallback,
     loading: isSupabaseConfigured,
     usingCms: false,
     error: null,
-  });
+  }));
   const fallbackRef = useRef(fallback);
   fallbackRef.current = fallback;
 
@@ -117,7 +114,9 @@ export function useCmsCollection<T>(type: string, fallback: T[], attempt = 0): C
       })
       .catch((error: unknown) => {
         if (!cancelled) {
-          setState(cmsFallback(fallbackRef.current, error));
+          // Content already served in the published document survives a failed
+          // revalidation. A successful empty response is still authoritative.
+          setState(previous => previous.usingCms ? previous : cmsFallback(fallbackRef.current, error));
         }
       });
 
@@ -126,18 +125,23 @@ export function useCmsCollection<T>(type: string, fallback: T[], attempt = 0): C
     };
   }, [type, attempt]);
 
-  return state;
+  const { i18n } = useTranslation();
+  const language = i18n.language.startsWith("en") ? "en" : "fr";
+  return useMemo(() => state.usingCms
+    ? { ...state, data: state.data.filter(row => supportsLanguage(row, language)) }
+    : state, [state, language]);
 }
 
 type SingletonState<T> = CmsState<T>;
 
 export function useCmsSingleton<T>(type: string, fallback: T): SingletonState<T> {
-  const [state, setState] = useState<SingletonState<T>>({
+  const published = useContext(InitialContent)?.[type]?.[0] as T | undefined;
+  const [state, setState] = useState<SingletonState<T>>(() => published ? cmsSuccess(published) : ({
     data: fallback,
     loading: isSupabaseConfigured,
     usingCms: false,
     error: null,
-  });
+  }));
   const fallbackRef = useRef(fallback);
   fallbackRef.current = fallback;
 
@@ -160,7 +164,7 @@ export function useCmsSingleton<T>(type: string, fallback: T): SingletonState<T>
       })
       .catch((error: unknown) => {
         if (!cancelled) {
-          setState(cmsFallback(fallbackRef.current, error));
+          setState(previous => previous.usingCms ? previous : cmsFallback(fallbackRef.current, error));
         }
       });
 

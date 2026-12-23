@@ -13,6 +13,9 @@ export type SeoOverride = {
   title?: string;
   description?: string;
   image?: string;
+  imageAlt?: string;
+  bilingual?: boolean;
+  article?: { headline: string; category: string; published: string; revision: string; origin: string };
   ogType?: string;
   /** e.g. "noindex, nofollow" for NotFound / soft-404 */
   robots?: string;
@@ -30,6 +33,9 @@ type PathScopedOverride = {
 };
 
 const SeoOverrideContext = createContext<SeoOverrideContextValue | null>(null);
+
+/** Effects don't run during server rendering. Collect only this response's page override. */
+export const ServerSeo = createContext<{ current: SeoOverride | null } | null>(null);
 
 /**
  * Path-scoped SEO overrides.
@@ -69,6 +75,8 @@ export function SeoOverrideProvider({ children }: { children: ReactNode }) {
 
 export function useSeoOverride(meta: SeoOverride | null) {
   const context = useContext(SeoOverrideContext);
+  const server = useContext(ServerSeo);
+  if (server) server.current = meta;
   if (!context) {
     throw new Error("useSeoOverride must be used within SeoOverrideProvider");
   }
