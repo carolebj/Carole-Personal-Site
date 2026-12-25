@@ -102,6 +102,11 @@ export type CmsSeoPageMeta = {
 };
 
 export type CmsSiteSettings = {
+  seasonalFooter?: {
+    mode?: "auto" | "christmas" | "standard";
+    line1?: LocalizedValue;
+    line2?: LocalizedValue;
+  };
   title?: LocalizedValue;
   description?: LocalizedValue;
   siteUrl?: string;

@@ -1,5 +1,6 @@
 import { demoCv, saveDemoCv } from "../cms/demoCv";
 import { demoPortfolio, saveDemoPortfolio } from "../cms/demoPortfolio";
+import { saveDemoFooter } from "../cms/seasonalFooter";
 import { seedContent } from "./mockData";
 import { getSupabase } from "../lib/supabase";
 import { clearCmsCache } from "../cms/cmsContent";
@@ -445,6 +446,7 @@ export async function publishDoc(type: string, docId: string): Promise<AnyDoc> {
     const published = markPublished(doc);
     updateDemo(type, published);
     updateCvSnapshot(type, docId, published);
+    if (type === "siteSettings") saveDemoFooter(published.seasonalFooter);
     if (type === "workProject") updateWorkSnapshot(docId, published);
     clearCmsCache(type);
     return published;
@@ -465,6 +467,7 @@ export async function unpublishDoc(type: string, docId: string): Promise<AnyDoc>
     const draft = markUnpublished(doc);
     updateDemo(type, draft);
     updateCvSnapshot(type, docId);
+    if (type === "siteSettings") saveDemoFooter();
     if (type === "workProject") updateWorkSnapshot(docId);
     clearCmsCache(type);
     return draft;

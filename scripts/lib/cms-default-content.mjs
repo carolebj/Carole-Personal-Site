@@ -242,6 +242,7 @@ export function buildSiteSettingsContent() {
 
   return {
     id: "siteSettings",
+    seasonalFooter: { mode: "auto" },
     title: L("Carole Tonoukouen", "Carole Tonoukouen"),
     description: siteDescription,
     siteUrl: "https://www.carolebj.com",

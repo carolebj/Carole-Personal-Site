@@ -64,12 +64,13 @@ Notes:
 
 ## Test and Quality Commands
 
-There is no formal test runner, lint script, or formatter script configured in `package.json`.
+There is no lint or formatter script configured in `package.json`.
 
 Current practical checks:
 
 - `npm run build`: primary regression check
 - `npm run typecheck`: TypeScript strict check (`src/`)
+- `npm run test:unit`: Node test suite, including the seasonal calendar and explicit mode overrides in `tests/seasonal-footer.test.ts`
 - Manual browser verification through the Vite dev server
 
 If you add any of the following, update this file:

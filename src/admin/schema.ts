@@ -34,6 +34,8 @@ export type FieldDef = {
   help?: string;
   placeholder?: string;
   options?: SelectOption[];
+  /** Non-empty selection used when an older document omits this field. */
+  defaultOption?: string;
   fields?: FieldDef[];
   required?: boolean;
   validation?: "slug" | "url" | "email" | "date";
@@ -602,6 +604,30 @@ export const contentTypes: ContentType[] = [
     preview: "page",
     fields: [
       requiredLocalizedString("title", "Nom du site"),
+      {
+        name: "seasonalFooter",
+        label: "Second volet du pied de page",
+        type: "group",
+        fields: [
+          {
+            name: "mode",
+            type: "select",
+            label: "Décor",
+            defaultOption: "auto",
+            options: [
+              { value: "auto", label: "Automatique" },
+              { value: "christmas", label: "Cotonou sous la neige" },
+              { value: "standard", label: "Vagues habituelles" },
+            ],
+            help: "Ce choix s’applique au second volet du pied de page et aux décorations du site. En mode automatique, Noël apparaît du 15 décembre au 1er janvier inclus, à l’heure de Cotonou.",
+          },
+          localizedString("line1", "Message de Noël : première ligne", { placeholder: "Un peu de magie." }),
+          localizedString("line2", "Message de Noël : suite", {
+            placeholder: "Beaucoup de belles choses à venir.",
+            help: "Privilégiez deux phrases courtes. Une ligne vide reprend le texte par défaut dans la langue de la page.",
+          }),
+        ],
+      },
       { name: "description", label: "Description par défaut (SEO)", type: "localizedText" },
       {
         name: "siteUrl",

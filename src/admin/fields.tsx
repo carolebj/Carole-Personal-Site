@@ -11,6 +11,7 @@ import {
   ArrowPathIcon,
 } from "@heroicons/react/24/outline";
 import { cn } from "../app/components/ui/utils";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../app/components/ui/select";
 import type { FieldDef } from "./schema";
 import { uploadImage } from "./data";
 import type { ValidationIssue } from "./validation";
@@ -452,6 +453,29 @@ export function FieldRenderer({
       );
     }
     case "select":
+      if (field.defaultOption) {
+        return (
+          <FieldShell id={fieldId} label={field.label} help={field.help} issues={ownIssues}>
+            <Select name={fieldId} value={(value as string) || field.defaultOption} onValueChange={onChange}>
+              <SelectTrigger
+                id={fieldId}
+                size="sm"
+                className="rounded-md border-border-subtle bg-surface-panel-muted"
+                aria-describedby={issueId}
+                aria-invalid={invalid || undefined}
+                aria-required={field.required || undefined}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-surface-panel text-text-primary" collisionPadding={12}>
+                {field.options?.map(opt => (
+                  <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FieldShell>
+        );
+      }
       return (
         <FieldShell id={fieldId} label={field.label} help={field.help} issues={ownIssues}>
           <select

@@ -7,6 +7,7 @@
 
 import { saveDemoCv } from "../cms/demoCv";
 import { saveDemoPortfolio } from "../cms/demoPortfolio";
+import { saveDemoFooter } from "../cms/seasonalFooter";
 import { contentTypes } from "./schema";
 import { seedContent } from "./mockData";
 
@@ -70,6 +71,7 @@ export function resetContent(): ContentStore {
   saveDemoCv("cvSection", null);
   saveDemoCv("cvPage", null);
   saveDemoPortfolio(seedContent.workProject);
+  saveDemoFooter();
   writeJson(REVISIONS_KEY, []);
   return seeded;
 }
