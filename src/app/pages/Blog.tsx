@@ -1,4 +1,5 @@
 import { MediaImage } from "../components/MediaImage";
+import { ChristmasTrim } from "../components/ChristmasTrim";
 import { ArrowRightIcon, BookOpenIcon, ClockIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { Link } from "../routing/LocalizedLink";
 import { motion } from "motion/react";
@@ -97,6 +98,7 @@ export default function Blog() {
           aria-label={t("blog.readArticleLabel", { title: featuredPost.title })}
           className="group relative mx-auto block w-full max-w-[560px] overflow-hidden rounded-lg border border-border-accent/32 bg-white p-4 shadow-[0_24px_70px_rgba(28,27,27,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_90px_rgba(28,27,27,0.12)] dark:border-white/10 dark:bg-surface-panel"
         >
+          <ChristmasTrim motif="ribbon" className="right-0 top-0 z-10 w-[25%] max-w-36" />
           <div
             className="relative h-[25rem] overflow-hidden rounded-md bg-[#ffd9e4]"
             style={{ viewTransitionName: `blog-image-${featuredPost.slug}` } as React.CSSProperties}

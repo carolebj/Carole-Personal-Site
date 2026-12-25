@@ -1,4 +1,5 @@
 import { MediaImage } from "../components/MediaImage";
+import { ChristmasTrim } from "../components/ChristmasTrim";
 import { useTranslation } from "react-i18next";
 import { usePublicCatalogue } from "../usePublicOffers";
 import { serviceFolio } from "./serviceFolios";
@@ -29,13 +30,16 @@ export function useServiceCatalogue() {
 
 export function ServiceArt({ src }: { src: string }) {
   return (
-    <MediaImage
-      src={src}
-      alt=""
-      width={1200}
-      height={800}
-      className="aspect-[3/2] w-full object-cover"
-    />
+    <div className="relative">
+      <MediaImage
+        src={src}
+        alt=""
+        width={1200}
+        height={800}
+        className="aspect-[3/2] w-full object-cover"
+      />
+      <ChristmasTrim motif="ribbon" className="right-0 top-0 w-[22%] max-w-36" />
+    </div>
   );
 }
 

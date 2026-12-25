@@ -1,4 +1,5 @@
 import { CalendarDaysIcon, PaperAirplaneIcon } from "@heroicons/react/24/outline";
+import { ChristmasTrim } from "../components/ChristmasTrim";
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
@@ -63,7 +64,8 @@ export default function Contact() {
 
   return (
     <div className={PAGE_MAIN_SPACIOUS}>
-      <section className="mx-auto max-w-[1160px]">
+      <section className="relative mx-auto max-w-[1160px]">
+        <ChristmasTrim motif="parcels" className="bottom-full right-0 w-24 lg:bottom-auto lg:top-0 lg:w-[17%]" />
         <div className="max-w-[860px]">
           <SectionEyebrow className="tracking-[4px]">{t("contactPage.eyebrow")}</SectionEyebrow>
           <h1 className="mt-4 max-w-[820px] font-serif text-[clamp(3.15rem,6.2vw,5.85rem)] leading-[0.92] lg:max-w-[760px]">

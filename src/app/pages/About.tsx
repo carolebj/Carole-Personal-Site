@@ -1,4 +1,5 @@
 import { MediaImage } from "../components/MediaImage";
+import { ChristmasTrim } from "../components/ChristmasTrim";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useMemo, useRef } from "react";
@@ -129,7 +130,7 @@ export default function About() {
       <article className={`mx-auto max-w-[680px] px-5 pt-28 sm:px-8 md:pt-36 ${PAGE_SCROLL_MARGIN}`}>
         <motion.header
           {...fadeUp}
-          className="border-b border-border-subtle pb-12 md:pb-14"
+          className="relative border-b border-border-subtle pb-12 md:pb-14"
         >
           <h1 className="font-serif text-[clamp(2.25rem,5vw,3.25rem)] leading-[1.08] tracking-[-0.02em] text-text-primary">
             {content.hero.title}
@@ -144,6 +145,7 @@ export default function About() {
             {t("homeEditorial.viewCv")}
             <ArrowRightIcon className="size-4 shrink-0" aria-hidden="true" />
           </Link>
+          <ChristmasTrim motif="sprig" className="bottom-4 right-0 w-[6.25rem] sm:w-40" />
         </motion.header>
 
         <motion.section
@@ -201,7 +203,8 @@ export default function About() {
       </article>
 
       <div id="about-journey" className="mt-14 border-y border-border-accent-muted bg-surface-accent-muted px-5 sm:px-8 md:mt-20">
-        <div className="mx-auto max-w-[1120px] py-14 md:py-20">
+        <div className="relative mx-auto max-w-[1120px] py-14 md:py-20">
+          <ChristmasTrim motif="garland" className="inset-x-0 top-0 mx-auto w-full max-w-[44rem]" />
           <section className="grid gap-x-8 gap-y-6 md:grid-cols-2 md:gap-y-10 lg:gap-x-16">
             <div>
               <SectionEyebrow as="h2">{t("aboutEditorial.journeyTitle")}</SectionEyebrow>

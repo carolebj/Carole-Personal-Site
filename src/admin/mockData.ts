@@ -439,6 +439,7 @@ export const seedContent = {
   ],
   siteSettings: {
     id: "siteSettings",
+    seasonalFooter: { mode: "auto" },
     title: L("Carole Tonoukouen", "Carole Tonoukouen"),
     description: L(
       "Site personnel de Carole Tonoukouen, chargée de communication digitale.",

@@ -12,6 +12,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import {
+  AdjustmentsHorizontalIcon,
   NewspaperIcon,
   Squares2X2Icon,
   ChatBubbleLeftRightIcon,
@@ -20,6 +21,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { contentTypes, type ContentType } from "./schema";
 import { TypeIcon } from "./iconMap";
+import { usePublishedSeason } from "../cms/useSeason";
 import type { AnyDoc, ContentStore } from "./store";
 import { documentCompleteness } from "./validation";
 
@@ -63,6 +65,35 @@ function Kpi({
   );
 }
 
+type OpenEditor = (type: ContentType, initialField?: string) => void;
+
+function ChristmasShortcut({ onOpen, pending }: { onOpen: OpenEditor; pending: boolean }) {
+  const { active, selected, earlyOption, showShortcut, loading, error } = usePublishedSeason();
+  const settings = contentTypes.find(type => type.name === "siteSettings");
+  if (!settings || !showShortcut) return null;
+
+  const state = loading ? "Vérification du décor publié…"
+    : error ? "Impossible de vérifier le décor publié. Recharge la page pour réessayer."
+    : selected === "standard" ? "Désactivé. Les vagues restent visibles toute l’année."
+    : active ? "Actif jusqu’au 1er janvier inclus. Les vagues reviennent le 2 janvier à minuit, heure de Cotonou."
+    : "Prévu le 15 décembre. Tu peux l’activer dès maintenant pour cette saison.";
+
+  return (
+    <section aria-labelledby="christmas-title" className="mt-6 flex flex-wrap items-center gap-4 rounded-xl border border-border-accent-muted bg-surface-accent-muted/40 p-5">
+      <div className="min-w-0 flex-[1_1_22rem]">
+        <h2 id="christmas-title" className="text-lg font-semibold text-text-primary">Mode Noël</h2>
+        <p role="status" className="mt-1 text-sm leading-relaxed text-text-secondary">{state}</p>
+        {pending && <p className="mt-2 text-sm font-medium text-text-accent">Les réglages du site contiennent un brouillon non publié.</p>}
+      </div>
+      <button type="button" onClick={() => onOpen(settings, "seasonalFooter.mode")}
+        className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-md bg-action-strong px-4 py-2 text-sm font-medium text-text-on-strong hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]">
+        <AdjustmentsHorizontalIcon aria-hidden="true" className="size-5 shrink-0" />
+        {earlyOption && !active && !loading && !error ? "Préparer Noël" : "Régler le mode Noël"}
+      </button>
+    </section>
+  );
+}
+
 export default function Overview({
   email,
   content,
@@ -71,7 +102,7 @@ export default function Overview({
 }: {
   email: string;
   content: ContentStore;
-  onOpen: (type: ContentType) => void;
+  onOpen: OpenEditor;
   trashCount: number;
 }) {
   const firstName = email.split("@")[0];
@@ -125,6 +156,7 @@ export default function Overview({
     <div className="mx-auto w-full max-w-5xl px-6 py-10">
       <h1 className="font-serif text-3xl text-text-primary">Bonjour {firstName}</h1>
       <p className="mt-2 text-sm text-text-muted">Vue d'ensemble du contenu du site.</p>
+      <ChristmasShortcut onOpen={onOpen} pending={asArray(content.siteSettings)[0]?.status === "draft"} />
 
       <div className="mt-8 grid grid-cols-2 gap-4 xl:grid-cols-5">
         <Kpi icon={<Squares2X2Icon className="size-5" />} label="Éléments au total" value={totalItems} />

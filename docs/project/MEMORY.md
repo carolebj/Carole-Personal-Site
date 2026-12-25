@@ -4,7 +4,7 @@
 
 This file is the project-level memory for the Carole Personal Site repo. Keep it short, current, and useful for future agents working on the site.
 
-Last reviewed: 2026-12-22
+Last reviewed: 2026-12-25
 
 ## Current Branch Workflow
 
@@ -281,6 +281,9 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
   - Known book covers are losslessly optimized local JPEG assets; the public reading page prefers them over Google Books URLs and the 3D book texture uses CSS rather than a remote asset
   - Reading references use editorial object metaphors by type: newsletters render as ring-bound ruled notebooks, while cited content renders as taped sticky notes with a folded corner
   - The footer reveal keeps its elastic opening, hover hold and long-press effect. Upward scrolling stays native: do not consume reverse wheel deltas or restart a spring on every tick. If a short gesture leaves the panel partially visible, close the remaining gap after the gesture.
+  - “Cotonou sous la neige”: one published `siteSettings.seasonalFooter.mode` controls paper trim (right branch only) and the second footer. Automatic from 15 December through 1 January inclusive in Cotonou. Recheck at midnight and when a tab resumes. The dashboard shortcut appears 1 December through 1 January and focuses the permanent Christmas setting, never publishes a draft. Show the public state separately from pending edits. An early start (`early-YYYY`) works only in that December and expires with the season; `standard` keeps the waves. Test date boundaries, the following year, and draft isolation. Static HTML, print, estimates and dashboard chrome stay independent. Optional bilingual lines override the greeting. The ornament links to `#noel` without leaving the page.
+  - On both home pages, keep the branch and crystals on the right only. Leave the left margin of the headline clear. Other pages keep their corner branches.
+  - Preserve the normal footer’s resistance on entry, timed return, and free upward scroll. Hover, focus and holds keep the scene open. Load artwork near the viewport, suspend it offscreen. Reduced motion freezes ambient movement, not intentional clicks and holds. No pause button. Hits use the cropped panorama’s coordinates. A sustained press builds a viewport snowstorm; release clears it, Escape cancels.
   - subtle audio haptics are enabled by default and can be toggled via the sound button next to the language selector in the footer
   - the design brief wizard is a direct meeting/intake tool: adaptive French questions, local browser persistence, review-before-submit, Supabase submission (`design_brief_submissions`), private `brief-assets` storage, and an authenticated dashboard view under "Briefs design"
   - CLOGIS was split into its own project on 2026-06-28: `/Users/mrsteven/Documents/GitHub/CLOGIS`. The brief originally came through Carole's design brief flow, but project follow-up, memory, sources, and deliverables should now live in the CLOGIS project.

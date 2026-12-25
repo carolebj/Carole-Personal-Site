@@ -16,6 +16,7 @@ export type FieldType =
   | "url"
   | "email"
   | "select"
+  | "seasonalMode"
   | "tags"
   | "localizedString"
   | "localizedText"
@@ -588,7 +589,7 @@ export const contentTypes: ContentType[] = [
     kind: "singleton",
     label: "Réglages du site",
     labelSingular: "Réglages du site",
-    description: "Nom, SEO global, métadonnées par page, email et réseaux sociaux.",
+    description: "Nom, mode Noël, SEO, e-mail et réseaux sociaux.",
     icon: "settings",
     group: "settings",
     titleField: "title",
@@ -596,6 +597,23 @@ export const contentTypes: ContentType[] = [
     preview: "page",
     fields: [
       requiredLocalizedString("title", "Nom du site"),
+      {
+        name: "seasonalFooter",
+        label: "Mode Noël",
+        type: "group",
+        fields: [
+          {
+            name: "mode",
+            type: "seasonalMode",
+            label: "Décor du site",
+          },
+          localizedString("line1", "Message de Noël : première ligne", { placeholder: "Un peu de magie." }),
+          localizedString("line2", "Message de Noël : suite", {
+            placeholder: "Beaucoup de belles choses à venir.",
+            help: "Privilégiez deux phrases courtes. Une ligne vide reprend le texte par défaut dans la langue de la page.",
+          }),
+        ],
+      },
       { name: "description", label: "Description par défaut (SEO)", type: "localizedText" },
       {
         name: "siteUrl",

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ChristmasTrim } from "./ChristmasTrim";
 import { SectionEyebrow } from "./SectionEyebrow";
 
 type PageHeroProps = {
@@ -25,7 +26,8 @@ export function PageHero({
   const alignClass = align === "center" ? "text-center" : "";
 
   return (
-    <div className={`${alignClass} ${className}`.trim()}>
+    <div className={`relative ${alignClass} ${className}`.trim()}>
+      {align === "center" && <ChristmasTrim motif="garland" className="inset-x-0 bottom-full mx-auto mb-1 w-full max-w-[31rem]" />}
       <SectionEyebrow tone={eyebrowTone}>{eyebrow}</SectionEyebrow>
       <h1
         className={`mt-5 text-balance font-serif text-text-primary ${titleClassName}`.trim()}
