@@ -1,10 +1,8 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "../routing/LocalizedLink";
-import { useCmsSingleton } from "../../cms/cmsContent";
 import type { CmsSiteSettings } from "../../cms/types";
-import { canUseDemoDashboard, isSupabaseConfigured } from "../../lib/supabase";
-import { isChristmas, publishedDemoFooter, untilNextMidnight } from "../../cms/seasonalFooter";
+import { usePublishedSeason } from "../../cms/useSeason";
 
 type Season = {
   siteData: CmsSiteSettings | null;
@@ -20,32 +18,9 @@ export function useSeasonalFooter() {
 
 // The whole public layout shares one published setting, even during navigation.
 export function SeasonProvider({ children }: { children: ReactNode }) {
-  const { data: siteData, loading } = useCmsSingleton<CmsSiteSettings | null>("siteSettings", null);
-  const [demoFooter] = useState(() =>
-    !isSupabaseConfigured && canUseDemoDashboard() ? publishedDemoFooter() : undefined,
-  );
-  const seasonal = siteData?.seasonalFooter ?? demoFooter;
-  // Static HTML outlives the holiday. Choose the scene at visit time, not at build time.
-  const [inSeason, setInSeason] = useState(() => !import.meta.env.SSR && isChristmas());
-  useEffect(() => {
-    if (seasonal?.mode === "standard" || seasonal?.mode === "christmas") return;
-    let timer: number;
-    const refresh = () => {
-      window.clearTimeout(timer);
-      if (document.hidden) return;
-      const now = new Date();
-      setInSeason(isChristmas("auto", now));
-      timer = window.setTimeout(refresh, untilNextMidnight(now));
-    };
-    refresh();
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [seasonal?.mode]);
-  const christmas = !import.meta.env.SSR && !loading && (seasonal?.mode === "christmas" ||
-    (seasonal?.mode !== "standard" && inSeason));
+  const { siteData, seasonal, active, loading } = usePublishedSeason();
+  // The static HTML outlives the holiday. Activate the scene at visit time.
+  const christmas = !import.meta.env.SSR && !loading && active;
   const value = useMemo(() => ({
     siteData, seasonal, christmas,
   }), [siteData, seasonal, christmas]);

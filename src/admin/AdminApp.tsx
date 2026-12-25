@@ -74,7 +74,7 @@ type View =
   | { kind: "briefs" }
   | { kind: "trash" }
   | { kind: "list"; typeName: string }
-  | { kind: "edit"; typeName: string; doc: AnyDoc };
+  | { kind: "edit"; typeName: string; doc: AnyDoc; initialField?: string };
 
 function asArray(value: AnyDoc | AnyDoc[] | undefined): AnyDoc[] {
   if (Array.isArray(value)) return value;
@@ -274,11 +274,11 @@ export default function AdminApp() {
     action();
   }, [dirty]);
 
-  const openType = useCallback((type: ContentType) => {
+  const openType = useCallback((type: ContentType, initialField?: string) => {
     if (!content) return;
     guard(() => {
       if (type.kind === "singleton") {
-        setView({ kind: "edit", typeName: type.name, doc: (content[type.name] as AnyDoc) ?? emptyDoc(type.name) });
+        setView({ kind: "edit", typeName: type.name, initialField, doc: (content[type.name] as AnyDoc) ?? emptyDoc(type.name) });
       } else setView({ kind: "list", typeName: type.name });
     });
   }, [content, guard]);
@@ -511,6 +511,7 @@ export default function AdminApp() {
             key={`${currentType.name}-${view.doc.id}`}
             type={currentType}
             doc={view.doc}
+            initialField={view.initialField}
             onBack={() => guard(() => setView(currentType.kind === "collection" ? { kind: "list", typeName: currentType.name } : { kind: "home" }))}
             onSave={(doc) => save(currentType, doc)}
             onPublish={(doc) => publish(currentType, doc)}

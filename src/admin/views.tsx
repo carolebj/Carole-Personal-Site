@@ -78,11 +78,11 @@ function fieldAnchor(path: string) {
   return `field-cms-${path.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 }
 
-function scrollToIssue(path: string) {
+function focusEditorField(path: string, behavior: ScrollBehavior = "smooth") {
   const direct = document.getElementById(fieldAnchor(path));
   const parentPath = path.endsWith(".alt") ? path.slice(0, -4) : "";
   const target = direct || (parentPath ? document.getElementById(fieldAnchor(parentPath)) : null);
-  target?.scrollIntoView({ behavior: "smooth", block: "center" });
+  target?.scrollIntoView({ behavior, block: "center" });
   target?.querySelector<HTMLElement>("input, textarea, select, button")?.focus({ preventScroll: true });
 }
 
@@ -413,6 +413,7 @@ export function TrashView({
 }
 
 export function DocumentEditor({
+  initialField,
   type,
   doc,
   onBack,
@@ -428,6 +429,7 @@ export function DocumentEditor({
   type: ContentType;
   doc: AnyDoc;
   onBack: () => void;
+  initialField?: string;
   onSave: (doc: AnyDoc) => Promise<AnyDoc>;
   onPublish: (doc: AnyDoc) => Promise<AnyDoc>;
   onUnpublish: (doc: AnyDoc) => Promise<AnyDoc>;
@@ -452,6 +454,10 @@ export function DocumentEditor({
   const isSynced = draft.status === "published" && isLive;
   const actionBusy = saveState === "saving";
   const historyDialogRef = useDialogFocus(historyOpen, () => setHistoryOpen(false));
+
+  useEffect(() => {
+    if (initialField) focusEditorField(initialField, "instant");
+  }, [initialField]);
 
   useEffect(() => {
     setDraft(doc);
@@ -504,7 +510,7 @@ export function DocumentEditor({
   const publish = async () => {
     if (blockingIssues.length) {
       notify("error", `${blockingIssues.length} champ(s) requis doivent être corrigés avant publication.`);
-      scrollToIssue(blockingIssues[0].path);
+      focusEditorField(blockingIssues[0].path);
       return;
     }
     setSaveState("saving");
@@ -589,7 +595,7 @@ export function DocumentEditor({
           <ul className="mt-2 space-y-1">
             {blockingIssues.map((issue) => (
               <li key={`${issue.path}-${issue.message}`}>
-                <button onClick={() => scrollToIssue(issue.path)} className="text-left underline">{issue.message}</button>
+                <button onClick={() => focusEditorField(issue.path)} className="text-left underline">{issue.message}</button>
               </li>
             ))}
           </ul>

@@ -4,14 +4,21 @@ export type SeasonalFooter = NonNullable<CmsSiteSettings["seasonalFooter"]>;
 
 const timeZone = "Africa/Porto-Novo";
 
-export function isChristmas(mode?: SeasonalFooter["mode"], now = new Date()) {
-  if (mode === "christmas" || mode === "standard") return mode === "christmas";
-  const local = new Intl.DateTimeFormat("en", {
-    timeZone, month: "numeric", day: "numeric",
+// An early start belongs to one December, never to future seasons. Treat
+// an expired or unknown setting like an omitted one, without writing to the CMS.
+export function seasonStatus(mode: unknown, now = new Date()) {
+  const date = new Intl.DateTimeFormat("en", {
+    timeZone, year: "numeric", month: "numeric", day: "numeric",
   }).formatToParts(now);
-  const month = Number(local.find(part => part.type === "month")?.value);
-  const day = Number(local.find(part => part.type === "day")?.value);
-  return (month === 12 && day >= 15) || (month === 1 && day === 1);
+  const part = (name: string) => Number(date.find(p => p.type === name)?.value);
+  const month = part("month");
+  const day = part("day");
+  const januaryFirst = month === 1 && day === 1;
+  const showShortcut = month === 12 || januaryFirst;
+  const earlyOption = month === 12 && day < 15 ? `early-${part("year")}` as const : null;
+  const selected = mode === "standard" ? mode : earlyOption && mode === earlyOption ? earlyOption : "auto";
+  const active = selected !== "standard" && showShortcut && (!earlyOption || selected === earlyOption);
+  return { active, selected, showShortcut, earlyOption };
 }
 
 // Cotonou does not observe daylight saving. Schedule one check at local

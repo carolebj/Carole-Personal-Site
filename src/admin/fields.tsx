@@ -1,5 +1,6 @@
 import { CommonsCover } from "./CommonsCover";
 import type { CmsImage } from "../cms/types";
+import { useSeason } from "../cms/useSeason";
 import { BlogTools } from "./BlogTools";
 import { useRef, useState } from "react";
 import {
@@ -325,6 +326,37 @@ function ImageInput({
   );
 }
 
+function SeasonalModeSelect({ id, value, onChange }: {
+  id: string;
+  value: unknown;
+  onChange: (next: string) => void;
+}) {
+  const { selected, earlyOption } = useSeason(value);
+  return (
+    <>
+      <Select name={id} value={selected} onValueChange={onChange}>
+        <SelectTrigger id={id} className="rounded-md border-border-subtle bg-surface-panel-muted" aria-describedby={id + "-help"}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent className="bg-surface-panel text-text-primary" collisionPadding={12}>
+          <SelectItem value="auto">Automatique</SelectItem>
+          {earlyOption && <SelectItem value={earlyOption}>Noël dès maintenant</SelectItem>}
+          <SelectItem value="standard">Vagues toute l’année</SelectItem>
+        </SelectContent>
+      </Select>
+      <p id={id + "-help"} className="mt-2 text-sm leading-relaxed text-text-secondary">
+        {selected === "standard"
+          ? "Le décor de Noël reste désactivé tant que ce choix est publié."
+          : selected === earlyOption
+            ? "Noël commence dès la publication. Les vagues reviennent le 2 janvier à minuit, heure de Cotonou. L’année suivante, Noël reprend le 15 décembre."
+            : "Du 15 décembre au 1er janvier inclus, le site se décore pour Noël et la neige remplace les vagues. Retour aux vagues le 2 janvier à minuit, heure de Cotonou."}
+        {earlyOption && selected !== earlyOption && " Pour commencer plus tôt cette année, choisis « Noël dès maintenant »."}
+        {" "}La publication s’applique à tous les réglages du site.
+      </p>
+    </>
+  );
+}
+
 export function FieldRenderer({
   field,
   value,
@@ -452,30 +484,13 @@ export function FieldRenderer({
         </button>
       );
     }
+    case "seasonalMode":
+      return (
+        <FieldShell id={fieldId} label={field.label} issues={ownIssues}>
+          <SeasonalModeSelect id={fieldId} value={value} onChange={onChange} />
+        </FieldShell>
+      );
     case "select":
-      if (field.defaultOption) {
-        return (
-          <FieldShell id={fieldId} label={field.label} help={field.help} issues={ownIssues}>
-            <Select name={fieldId} value={(value as string) || field.defaultOption} onValueChange={onChange}>
-              <SelectTrigger
-                id={fieldId}
-                size="sm"
-                className="rounded-md border-border-subtle bg-surface-panel-muted"
-                aria-describedby={issueId}
-                aria-invalid={invalid || undefined}
-                aria-required={field.required || undefined}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="bg-surface-panel text-text-primary" collisionPadding={12}>
-                {field.options?.map(opt => (
-                  <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </FieldShell>
-        );
-      }
       return (
         <FieldShell id={fieldId} label={field.label} help={field.help} issues={ownIssues}>
           <select

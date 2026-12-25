@@ -16,6 +16,7 @@ export type FieldType =
   | "url"
   | "email"
   | "select"
+  | "seasonalMode"
   | "tags"
   | "localizedString"
   | "localizedText"
@@ -34,8 +35,6 @@ export type FieldDef = {
   help?: string;
   placeholder?: string;
   options?: SelectOption[];
-  /** Non-empty selection used when an older document omits this field. */
-  defaultOption?: string;
   fields?: FieldDef[];
   required?: boolean;
   validation?: "slug" | "url" | "email" | "date";
@@ -596,7 +595,7 @@ export const contentTypes: ContentType[] = [
     kind: "singleton",
     label: "Réglages du site",
     labelSingular: "Réglages du site",
-    description: "Nom, SEO global, métadonnées par page, email et réseaux sociaux.",
+    description: "Nom, mode Noël, SEO, e-mail et réseaux sociaux.",
     icon: "settings",
     group: "settings",
     titleField: "title",
@@ -606,20 +605,13 @@ export const contentTypes: ContentType[] = [
       requiredLocalizedString("title", "Nom du site"),
       {
         name: "seasonalFooter",
-        label: "Second volet du pied de page",
+        label: "Mode Noël",
         type: "group",
         fields: [
           {
             name: "mode",
-            type: "select",
-            label: "Décor",
-            defaultOption: "auto",
-            options: [
-              { value: "auto", label: "Automatique" },
-              { value: "christmas", label: "Cotonou sous la neige" },
-              { value: "standard", label: "Vagues habituelles" },
-            ],
-            help: "Ce choix s’applique au second volet du pied de page et aux décorations du site. En mode automatique, Noël apparaît du 15 décembre au 1er janvier inclus, à l’heure de Cotonou.",
+            type: "seasonalMode",
+            label: "Décor du site",
           },
           localizedString("line1", "Message de Noël : première ligne", { placeholder: "Un peu de magie." }),
           localizedString("line2", "Message de Noël : suite", {

@@ -103,7 +103,7 @@ export type CmsSeoPageMeta = {
 
 export type CmsSiteSettings = {
   seasonalFooter?: {
-    mode?: "auto" | "christmas" | "standard";
+    mode?: "auto" | "standard" | `early-${number}`;
     line1?: LocalizedValue;
     line2?: LocalizedValue;
   };
