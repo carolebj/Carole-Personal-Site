@@ -1,3 +1,4 @@
+import { ChristmasOrnament } from "../components/ChristmasOrnament";
 import { ServiceState } from "../serviceJourney/ServiceState";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import { useMemo, useState } from "react";
@@ -37,7 +38,8 @@ export default function Services() {
 
   return (
     <div className={PAGE_MAIN_SPACIOUS}>
-      <div className="@container mx-auto max-w-[1180px] pt-6 lg:pt-12">
+      <div className="@container relative mx-auto max-w-[1180px] pt-6 lg:pt-12">
+        <ChristmasOrnament className="right-0 -top-10 w-12 lg:right-2 lg:top-12 lg:w-[4.75rem]" />
         <h1 className="text-balance font-serif text-[min(10.8cqw,clamp(3rem,6.4vw,5.5rem))] leading-[1.08] tracking-[-.035em] [overflow-wrap:normal]">
           {en ? "Give your communication" : "Une communication"}{" "}
           <span className="block italic text-text-accent">

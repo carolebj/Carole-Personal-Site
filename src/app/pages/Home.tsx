@@ -1,4 +1,5 @@
 import { usePublicCatalogue } from "../usePublicOffers";
+import { ChristmasTrim } from "../components/ChristmasTrim";
 import { offerSlugs, type OfferSlug } from "../serviceJourney/offerModel";
 import { serviceBentoRowSpans, serviceRows } from "./homeServiceGrid";
 import { MediaImage } from "../components/MediaImage";
@@ -20,6 +21,7 @@ import {
 import { Link } from "../routing/LocalizedLink";
 import { useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
+import { ChristmasOrnament } from "../components/ChristmasOrnament";
 import { useCmsSingleton } from "../../cms/cmsContent";
 import { localized, type CmsHomePage } from "../../cms/types";
 import { useHaptics } from "../interactions/HapticContext";
@@ -1681,6 +1683,7 @@ export default function Home() {
       </AnimatePresence>
       <section id="home" className="relative flex min-h-[calc(100dvh-4rem)] items-start bg-[linear-gradient(160deg,#fffafa_0%,#fcf9f8_42%,#fbf8f7_100%)] px-5 pb-12 pt-24 dark:bg-[linear-gradient(160deg,#1b1515_0%,#13100f_54%,#21171a_100%)] sm:px-8 sm:pt-28 md:min-h-[755px] lg:items-center lg:px-8 lg:pb-16 lg:pt-28">
         <div className="pointer-events-none absolute right-[-14rem] top-[-13rem] size-[38rem] rounded-full bg-[#ffd9e4]/35 blur-[90px] dark:bg-[#854d63]/18" />
+        <ChristmasTrim motif="crystals" className="christmas-crystals right-3 top-[53%] -scale-x-100" />
         <div className="mx-auto grid w-full max-w-[1200px] items-center gap-8 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -1790,6 +1793,7 @@ export default function Home() {
                 style={heroPortraitStyle}
               />
             </div>
+            <ChristmasOrnament className="right-[2%] top-4 w-16 lg:top-6 lg:w-[5rem]" />
             <motion.div
               animate={
                 reduceMotion
@@ -1875,6 +1879,7 @@ export default function Home() {
         className="relative bg-surface-page px-5 py-16 dark:bg-surface-page sm:px-8 lg:py-24"
       >
         <div className="relative mx-auto max-w-[48rem] text-center">
+          <ChristmasTrim motif="sprig" className="bottom-full left-1/2 mb-2 w-28 -translate-x-1/2 lg:mb-4 lg:w-40" />
           <h2 className="font-serif text-[clamp(2rem,4vw,3.45rem)] leading-[1.04] dark:text-text-primary">
             {usingCms ? localized(manifestoData?.title, locale) : t("manifesto.titleTop")}
             <br />
@@ -2050,7 +2055,8 @@ export default function Home() {
         {...sectionRevealProps(0.2)}
         className="scroll-mt-24 bg-[#f6f3f2]/80 px-5 py-16 dark:bg-[#1f1716] sm:px-8 lg:py-24"
       >
-        <div className="mx-auto max-w-[1200px]">
+        <div className="relative mx-auto max-w-[1200px]">
+          <ChristmasTrim motif="snowman" className="right-0 -top-[3.8rem] w-[6.5rem] lg:top-0 lg:w-[13%] xl:w-[15%]" />
           <div className="mx-auto mb-10 max-w-[40rem] text-center">
             <h2 className="font-serif text-[clamp(2.1rem,3.7vw,3.1rem)] leading-none">
               <span className="italic text-text-accent dark:text-text-accent">{servicesTitleAccent}</span>{" "}
@@ -2159,7 +2165,10 @@ export default function Home() {
       >
         <div className="mx-auto grid max-w-[1120px] gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
           <div>
-            <SectionEyebrow>{contactEyebrow}</SectionEyebrow>
+            <div className="relative">
+              <ChristmasTrim motif="sprig" className="bottom-full left-0 mb-1 w-28 lg:mb-2 lg:w-36" />
+              <SectionEyebrow>{contactEyebrow}</SectionEyebrow>
+            </div>
             <h2 className="mt-3 font-serif text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.06] dark:text-text-primary">
               {contactTitleStart}{" "}
               <span className="italic text-text-accent dark:text-text-accent">{contactTitleAccent}</span>

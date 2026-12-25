@@ -1,4 +1,5 @@
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
+import { ChristmasTrim } from "../components/ChristmasTrim";
 import { Link } from "../routing/LocalizedLink";
 import { useTranslation } from "react-i18next";
 import { toBlogPostViewModel } from "../../cms/adapters";
@@ -21,7 +22,8 @@ export function HomeSelectedWork() {
   if (loading || !featuredWork.length) return null;
   return (
     <section id="realisations" aria-labelledby="selected-work-title" tabIndex={-1} className="scroll-mt-24 [--focus-ring:var(--text-accent)] bg-surface-panel px-5 py-14 sm:px-8 lg:py-20">
-      <div className="mx-auto max-w-[1120px]">
+      <div className="relative mx-auto max-w-[1120px]">
+        <ChristmasTrim motif="parcels" className="right-0 bottom-full mb-1 w-24 md:bottom-auto md:-top-8 md:w-40 lg:w-44" />
         <h2 id="selected-work-title" className={`${titleClass} mb-7`}>{t("nav.work")}</h2>
         <WorkCards projects={featuredWork} heading="h3" />
         <Link

@@ -1,4 +1,5 @@
 import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from "@heroicons/react/24/outline";
+import { ChristmasTrim } from "../components/ChristmasTrim";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
@@ -141,8 +142,9 @@ export function HomeTestimonials() {
       id="testimonials"
       aria-labelledby="home-testimonials-title"
       data-haptic-silent="true"
-      className="overflow-x-clip bg-black py-14 text-[#fff8f7] [--focus-ring:#f0adc4] lg:py-20"
+      className="relative overflow-x-clip bg-black py-14 text-[#fff8f7] [--focus-ring:#f0adc4] lg:py-20"
     >
+      <ChristmasTrim motif="garland" className="inset-x-0 top-0 mx-auto w-full max-w-[40rem] lg:max-w-[56rem]" />
       <h2 id="home-testimonials-title" className="px-5 text-center font-serif text-[clamp(2rem,4vw,3.5rem)] leading-tight">
         {t("homeEditorial.recommendations")}
       </h2>

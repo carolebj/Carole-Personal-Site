@@ -4,7 +4,7 @@
 
 This file is the project-level memory for the Carole Personal Site repo. Keep it short, current, and useful for future agents working on the site.
 
-Last reviewed: 2026-12-22
+Last reviewed: 2026-12-25
 
 ## Project Control Center
 
@@ -301,6 +301,9 @@ The `resource` and `community` types are **distinct** — no "type" selector fie
   - Known book covers are losslessly optimized local JPEG assets; the public reading page prefers them over Google Books URLs and the 3D book texture uses CSS rather than a remote asset
   - Reading references use editorial object metaphors by type: newsletters render as ring-bound ruled notebooks, while cited content renders as taped sticky notes with a folded corner
   - The footer reveal keeps its elastic opening, hover hold and long-press effect. Upward scrolling stays native: do not consume reverse wheel deltas or restart a spring on every tick. If a short gesture leaves the panel partially visible, close the remaining gap after the gesture.
+  - “Cotonou sous la neige”: the public layout shares one published `siteSettings.seasonalFooter.mode` (`standard`, `christmas` or default `auto`, 15 December through 1 January inclusive in Cotonou). Recheck at midnight and when the tab becomes visible. Use the paper branch on the right only across public pages, in sync with the second footer. Keep static HTML, print, estimates and dashboard independent. Optional bilingual lines override the greeting. The ornament links to `#noel` without leaving the page.
+  - On both home pages, keep the branch and crystals on the right only. Leave the left margin of the headline clear. Other pages keep their corner branches.
+  - Preserve the normal footer’s resistance on entry, timed return, and free upward scroll. Hover, focus and holds keep the scene open. Load artwork near the viewport, suspend it offscreen. Reduced motion freezes ambient movement, not intentional clicks and holds. No pause button. Hits use the cropped panorama’s coordinates. A sustained press builds a viewport snowstorm; release clears it, Escape cancels.
   - subtle audio haptics are enabled by default and can be toggled via the sound button next to the language selector in the footer
   - the former design brief is now the Visual Identity Client Brief. Its legacy
     `design_brief_submissions` remain readable, while the five new bilingual

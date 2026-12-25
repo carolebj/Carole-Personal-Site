@@ -1,6 +1,6 @@
 # Carole Personal Site — Centre de contrôle
 
-Last reviewed: 2026-12-22 WAT
+Last reviewed: 2026-12-25 WAT
 
 ## Identité et frontière
 
@@ -97,6 +97,7 @@ committé, poussé et réellement publié.
 |---|---|---|---|---|---|
 | Centre de contrôle | `019ff632-f77f-7a33-be83-d9723b32e8f6` | P0 vérifié sur les deux domaines | Coordination exclusive | Cinq offres sur l’accueil, traitement des lectures lentes et exclusion des parcours privés. `dev` 32b52d9 ; `main` d143abb | [Visibilité et liens sortants](PUBLIC_SEARCH.md) sur `codex/feat/public-search-visibility`, local uniquement. Recette Vercel après autorisation. |
 | Intégrer les correctifs de l'audit | `019fa0d2-33a8-7a51-ac90-36be8d4ba280` | TERMINÉ — poussé sur dev | Audit et validation des correctifs | D3-A public, footer final, correctifs audit et documentation poussés sur `dev` à `e1d0b96` | Rester disponible ; aucune reprise sans nouvelle mission |
+| Cotonou sous la neige | Centre de contrôle | Mode Noël validé par Steven, publication autorisée | Décor de saison partagé, branche à droite uniquement sur toutes les pages, second volet interactif et vœux FR/EN | Réglage automatique à l’heure de Cotonou, sans migration de données | Vérifier le réglage publié, les gestes et les deux langues en Preview avant la reprise sélective sur main. |
 
 ### Arbitrages remontés au centre
 

@@ -1,4 +1,5 @@
 import { usePublicOffers } from "../usePublicOffers";
+import { ChristmasTrim } from "./ChristmasTrim";
 import { routePath } from "../routing/publicPath";
 import { MediaImage } from "./MediaImage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -535,6 +536,7 @@ export default function Navbar() {
           aria-label={t("nav.openHeader")}
         >
           <MediaImage src={caroleLogoSymbol} alt="" aria-hidden="true" className="size-9 invert dark:invert-0" />
+          <ChristmasTrim motif="cap" className="left-7 top-1 w-7 -rotate-[21deg] -scale-x-100" />
         </motion.button>
       ) : null}
     </AnimatePresence>
@@ -552,9 +554,10 @@ export default function Navbar() {
         <Link
           to="/"
           onClick={() => window.scrollTo({ top: 0, behavior: shouldReduceMotion ? "auto" : "smooth" })}
-          className="flex min-h-12 min-w-12 items-center gap-2 rounded-xl px-1.5 text-text-primary"
+          className="relative flex min-h-12 min-w-12 items-center gap-2 rounded-xl px-1.5 text-text-primary"
           aria-label="Carole Tonoukouen"
         >
+          <ChristmasTrim motif="cap" className="z-10 -left-1 -top-0.5 w-[2.05rem] -rotate-[21deg] -scale-x-100 md:-top-1.5 md:w-[2.45rem]" />
           <MediaImage
             src={caroleLogoSymbol}
             alt=""
@@ -569,6 +572,7 @@ export default function Navbar() {
           </span>
         </Link>
 
+        <ChristmasTrim motif="lights" className="left-1/2 top-8 md:top-11 w-[47vw] -translate-y-1/2 -translate-x-1/2 sm:left-[60%] sm:w-[31vw] lg:hidden" />
         <LayoutGroup id="portfolio-primary-nav-dropdowns">
         <ul ref={primaryNavRef} className="relative hidden items-center gap-0 lg:flex">
           {navLinks.map((link) => {

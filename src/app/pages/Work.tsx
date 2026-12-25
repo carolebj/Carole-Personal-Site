@@ -1,4 +1,5 @@
 import { ArrowLeftIcon, ArrowUpRightIcon } from "@heroicons/react/24/outline";
+import { ChristmasTrim } from "../components/ChristmasTrim";
 import { useMemo, useState } from "react";
 import { ServiceState } from "../serviceJourney/ServiceState";
 import { Link, SiteLink } from "../routing/LocalizedLink";
@@ -30,7 +31,8 @@ export function WorkIndex() {
   return (
     <div className={workPage}>
       <div className="mx-auto max-w-[1120px]">
-        <header className="mb-8 sm:mb-12">
+        <header className="relative mb-8 sm:mb-12">
+          <ChristmasTrim motif="snowman" className="bottom-full right-0 mb-0.5 w-[4.75rem] md:w-20 lg:bottom-0 lg:w-44" />
           <h1 className={titleClass}>{first} <em className="text-text-accent">{rest.join(" ")}</em></h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-text-secondary">{description}</p>
         </header>
