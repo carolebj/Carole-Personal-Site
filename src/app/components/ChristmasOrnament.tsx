@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "../routing/LocalizedLink";
 import type { CmsSiteSettings } from "../../cms/types";
@@ -16,11 +16,70 @@ export function useSeasonalFooter() {
   return useContext(SeasonContext);
 }
 
+// Preview only. No setting, URL or consent is shared with other visitors.
+const preview = !import.meta.env.SSR && (import.meta.env.CHRISTMAS_PREVIEW === true ||
+  window.location.hostname === "preview.carolebj.com");
+const previewKey = "carole:preview:christmas";
+const sequence = ["ArrowUp", "ArrowDown", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+
+function usePreviewSnow() {
+  const [enabled, setEnabled] = useState(() => {
+    try { return preview && sessionStorage.getItem(previewKey) === "on"; }
+    catch { return false; }
+  });
+  useEffect(() => {
+    if (!preview) return;
+    try {
+      if (enabled) sessionStorage.setItem(previewKey, "on");
+      else sessionStorage.removeItem(previewKey);
+    } catch { /* The in-memory switch still works if storage is disabled. */ }
+
+    let index = 0;
+    let lastKey = 0;
+    let taps = 0;
+    let firstTap = 0;
+    const keydown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey ||
+          event.metaKey || event.altKey || event.shiftKey ||
+          (event.target instanceof Element && event.target.closest(
+            'input,textarea,select,form,[contenteditable],[role="combobox"],[role="dialog"],[role="slider"]',
+          ))) {
+        index = 0;
+        return;
+      }
+      if (event.timeStamp - lastKey > 1800) index = 0;
+      lastKey = event.timeStamp;
+      index = event.key === sequence[index] ? index + 1 : event.key === sequence[0] ? 1 : 0;
+      if (index === sequence.length) setEnabled(value => !value);
+    };
+    const tap = (event: PointerEvent) => {
+      if (!event.isPrimary || event.pointerType !== "touch" ||
+          !(event.target instanceof Element && event.target.closest('nav[data-portfolio-navbar] a[aria-label="Carole Tonoukouen"]'))) {
+        taps = 0;
+        return;
+      }
+      if (!taps || event.timeStamp - firstTap > 3000) {
+        taps = 0;
+        firstTap = event.timeStamp;
+      }
+      if (++taps === 5) setEnabled(value => !value);
+    };
+    window.addEventListener("keydown", keydown);
+    window.addEventListener("pointerup", tap);
+    return () => {
+      window.removeEventListener("keydown", keydown);
+      window.removeEventListener("pointerup", tap);
+    };
+  }, [enabled]);
+  return enabled;
+}
+
 // The whole public layout shares one published setting, even during navigation.
 export function SeasonProvider({ children }: { children: ReactNode }) {
   const { siteData, seasonal, active, loading } = usePublishedSeason();
   // The static HTML outlives the holiday. Activate the scene at visit time.
-  const christmas = !import.meta.env.SSR && !loading && active;
+  const previewSnow = usePreviewSnow();
+  const christmas = preview ? previewSnow : !import.meta.env.SSR && !loading && active;
   const value = useMemo(() => ({
     siteData, seasonal, christmas,
   }), [siteData, seasonal, christmas]);

@@ -18,6 +18,9 @@ const readJsonBody = async (request: import('node:http').IncomingMessage) => {
 }
 
 export default defineConfig({
+  define: {
+    'import.meta.env.CHRISTMAS_PREVIEW': JSON.stringify(process.env.VERCEL_ENV === 'preview'),
+  },
   plugins: [
     {
       name: 'carole-preview-documents',
