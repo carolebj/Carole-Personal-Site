@@ -1,0 +1,223 @@
+.christmas-trim {
+  overflow: visible;
+  filter: drop-shadow(1px 3px 2px #49142920);
+}
+
+.christmas-crystals {
+  width: clamp(0px, calc(50vw - 40rem), 7rem);
+  color: #bc7898;
+  opacity: .54;
+}
+
+@media (max-width: 83rem) {
+  .christmas-crystals { display: none; }
+}
+
+.christmas-branch {
+  top: 5.5rem;
+  z-index: 2;
+  width: clamp(3.75rem, calc(50vw - 38rem), 13.5rem);
+  overflow: hidden;
+}
+
+@media (max-width: 63.99rem) {
+  .christmas-branch { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .christmas-lamp {
+    animation: festive-glow 3.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes festive-glow {
+  0%, 21% { opacity: .52; }
+  63%, 100% { opacity: 1; }
+}
+
+@media print {
+  .christmas-trim,
+  .christmas-ornament,
+  .christmas,
+  .christmas-frost { display: none !important; }
+}
+
+.christmas-ornament {
+  filter: drop-shadow(1px 4px 3px #54162e26);
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .christmas-ornament:is(:hover, :focus-visible) {
+    animation: bauble-swing 850ms ease-in-out;
+  }
+}
+
+@keyframes bauble-swing {
+  24% { transform: rotate(-10deg); }
+  58% { transform: rotate(6deg); }
+  82% { transform: rotate(-2deg); }
+}
+
+.christmas {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: #43051c;
+  color: #fff2cf;
+  isolation: isolate;
+}
+
+.christmas [data-media-placeholder] {
+  visibility: hidden;
+}
+
+.christmas-landscape {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3;
+  align-self: end;
+  grid-area: 1/1;
+  background: linear-gradient(135deg, #43051c 40%, #da7159);
+  pointer-events: none;
+}
+
+/* Same coordinates as the panorama, incl. when only its right side fits. */
+.christmas-monument {
+  position: absolute;
+  left: 75%;
+  transform: translateX(-50%);
+  bottom: 20%;
+  height: 70%;
+  width: auto;
+}
+
+.christmas-message {
+  grid-area: 1/1;
+  position: relative;
+  align-self: center;
+  width: 34.5%;
+  margin: 1rem 0 5% 5%;
+  padding-block-end: 3%;
+  font-size: clamp(1.125rem, 2.43vw, 3.75rem);
+  line-height: 1.26;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  text-shadow: 0 1px 10px #43051c;
+}
+
+.christmas-play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+
+.christmas-play:focus-visible {
+  outline: 2px solid #fff4cf;
+  outline-offset: -6px;
+}
+
+.christmas-hint,
+.christmas-instructions {
+  position: absolute;
+  pointer-events: none;
+  background: #fff7ef;
+  color: #5c0e29;
+  font-size: 0.8125rem;
+  line-height: 1.42;
+  font-weight: 500;
+  padding: 0.55rem 0.9rem;
+  border-radius: 1.25rem;
+  box-shadow: 0 3px 18px #34001545;
+}
+
+.christmas-hint {
+  width: max-content;
+  max-width: min(21rem, 46vw);
+  transform: translate(var(--hint-x, 14px), var(--hint-y, 14px));
+}
+
+.christmas-hint[data-side="left"] { --hint-x: calc(-100% - 14px); }
+.christmas-hint[data-above="true"] { --hint-y: calc(-100% - 14px); }
+
+.christmas-instructions {
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(33rem, 92%);
+}
+
+.christmas-touch,
+.christmas-play:not(:focus-visible) .christmas-instructions,
+.christmas-play:focus-visible ~ .christmas-hint {
+  display: none;
+}
+
+.christmas-play:focus-visible ~ .christmas-touch {
+  visibility: hidden;
+}
+
+.christmas-frost {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .christmas-touch {
+    display: block;
+    pointer-events: none;
+    position: absolute;
+    bottom: 22%;
+    left: 5%;
+    color: #fff2cf;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .christmas-landscape {
+    grid-area: 2/1;
+    width: 164%;
+    justify-self: end;
+    min-width: 0;
+  }
+
+  .christmas-landscape::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 12%;
+    background: linear-gradient(#43051c, transparent);
+  }
+
+  .christmas-message {
+    width: auto;
+    margin: 0;
+    padding: 1.5rem 1.25rem 1rem;
+    font-size: clamp(1.055rem, 5.2vw, 1.625rem);
+    text-wrap: balance;
+  }
+
+  .christmas-touch {
+    position: relative;
+    grid-area: 2/1;
+    left: 0;
+    bottom: 0;
+    margin: 0 1.25rem 0.6rem;
+  }
+
+  .christmas:has(.christmas-touch) .christmas-landscape {
+    grid-area: 3/1;
+  }
+}

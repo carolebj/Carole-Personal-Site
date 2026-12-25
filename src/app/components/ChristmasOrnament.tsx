@@ -1,0 +1,99 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "../routing/LocalizedLink";
+import { useCmsSingleton } from "../../cms/cmsContent";
+import type { CmsSiteSettings } from "../../cms/types";
+import { canUseDemoDashboard, isSupabaseConfigured } from "../../lib/supabase";
+import { isChristmas, publishedDemoFooter, untilNextMidnight } from "../../cms/seasonalFooter";
+
+type Season = {
+  siteData: CmsSiteSettings | null;
+  seasonal?: CmsSiteSettings["seasonalFooter"];
+  christmas: boolean;
+};
+
+const SeasonContext = createContext<Season>({ siteData: null, christmas: false });
+
+export function useSeasonalFooter() {
+  return useContext(SeasonContext);
+}
+
+// The whole public layout shares one published setting, even during navigation.
+export function SeasonProvider({ children }: { children: ReactNode }) {
+  const { data: siteData, loading } = useCmsSingleton<CmsSiteSettings | null>("siteSettings", null);
+  const [demoFooter] = useState(() =>
+    !isSupabaseConfigured && canUseDemoDashboard() ? publishedDemoFooter() : undefined,
+  );
+  const seasonal = siteData?.seasonalFooter ?? demoFooter;
+  // Static HTML outlives the holiday. Choose the scene at visit time, not at build time.
+  const [inSeason, setInSeason] = useState(() => !import.meta.env.SSR && isChristmas());
+  useEffect(() => {
+    if (seasonal?.mode === "standard" || seasonal?.mode === "christmas") return;
+    let timer: number;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const now = new Date();
+      setInSeason(isChristmas("auto", now));
+      timer = window.setTimeout(refresh, untilNextMidnight(now));
+    };
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [seasonal?.mode]);
+  const christmas = !import.meta.env.SSR && !loading && (seasonal?.mode === "christmas" ||
+    (seasonal?.mode !== "standard" && inSeason));
+  const value = useMemo(() => ({
+    siteData, seasonal, christmas,
+  }), [siteData, seasonal, christmas]);
+  return <SeasonContext.Provider value={value}>{children}</SeasonContext.Provider>;
+}
+
+export function Star({ x, y, size }: { x: number; y: number; size: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${size / 36})`}>
+      {[0, 72, 144, 216, 288].map(angle => (
+        <g key={angle} transform={`rotate(${angle})`}>
+          <path d="M0-18 4-6 0 0Z" fill="#bd7128" />
+          <path d="M0-18 -4-6 0 0Z" fill="#ffce67" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+// A folded-paper ornament doubles as a shortcut to the snow globe. No
+// seasonal art is requested with the hero, even on a slow connection.
+export function ChristmasOrnament({ className }: { className: string }) {
+  const { christmas } = useSeasonalFooter();
+  const { t } = useTranslation();
+  if (!christmas) return null;
+  const label = t("footer.visitSnow");
+  return (
+    <Link
+      to="#noel"
+      title={label}
+      aria-label={label}
+      className={"christmas-ornament absolute z-20 origin-top rounded-lg focus-visible:outline-offset-4 " + className}
+    >
+      <svg aria-hidden="true" viewBox="0 0 84 106" className="w-full overflow-visible">
+        <path d="M30 4V50M64 4V28" fill="none" stroke="#c08343" strokeWidth="1.4" />
+        <g fill="#d79946"><circle cx="30" cy="4" r="2.5"/><circle cx="64" cy="4" r="2.5"/></g>
+        <path d="M23 56v-9q7-4 14 0v9" fill="#b46a28" />
+        <path d="M25 52v-6h6v6" fill="#ffe594" />
+        <circle cx="30" cy="76" r="24" fill="#89203f" />
+        <path d="M30 52a24 24 0 0 1 0 48c18-11 18-37 0-48" fill="#620e30" />
+        <path d="M30 52a24 24 0 0 0 0 48C8 89 8 61 30 52" fill="#e05e58" />
+        <ellipse cx="30" cy="76" rx="13.5" ry="24" fill="#c7384b" />
+        <path d="M30 52v48c-11-10-11-38 0-48" fill="#fa8363" />
+        <path d="M30 50v50" stroke="#ffd794" opacity=".7" />
+        <path d="M30 52Q16 33 13 43t17 9Q48 32 49 44T30 52" stroke="#8c1d3b" strokeWidth="3" fill="none" />
+        <Star x={64} y={35} size={36} />
+        <path fill="#d78c31" d="M68 71l2 7 6 2-6 2-2 7-2-7-6-2 6-2zM9 16l1 5 4 1-4 1-1 5-1-5-4-1 4-1z" />
+      </svg>
+    </Link>
+  );
+}

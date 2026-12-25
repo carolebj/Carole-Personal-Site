@@ -5,6 +5,8 @@ import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import { SeasonProvider } from "./components/ChristmasOrnament";
+import { ChristmasTrim } from "./components/ChristmasTrim";
 import EstimatorShell from "./components/EstimatorShell";
 import Seo from "./components/Seo";
 import { MAIN_CONTENT_ID, PAGE_SCROLL_MARGIN } from "./components/layout/publicPage";
@@ -63,7 +65,7 @@ export default function Layout() {
                 <Outlet />
               </EstimatorShell>
             ) : (
-              <>
+              <SeasonProvider>
                 <a
                   href={`#${MAIN_CONTENT_ID}`}
                   className="sr-only z-[100] rounded-md bg-action-strong px-4 py-2 text-text-on-strong focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-surface-page"
@@ -78,12 +80,13 @@ export default function Layout() {
                   tabIndex={-1}
                   className={`outline-none ${PAGE_SCROLL_MARGIN}`}
                 >
+                  <ChristmasTrim motif="branch" className="christmas-branch right-0 -scale-x-100" />
                   <ProjectDraftProvider>
                     <Outlet />
                   </ProjectDraftProvider>
                 </main>
                 <Footer />
-              </>
+              </SeasonProvider>
             )}
             {/* Direct visits share the router's "default" key. Never restore the
                 position of a different language or section in the same tab. */}
