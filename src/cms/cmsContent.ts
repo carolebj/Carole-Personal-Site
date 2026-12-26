@@ -134,7 +134,7 @@ export function useCmsCollection<T>(type: string, fallback: T[], attempt = 0): C
 
 type SingletonState<T> = CmsState<T>;
 
-export function useCmsSingleton<T>(type: string, fallback: T): SingletonState<T> {
+export function useCmsSingleton<T>(type: string, fallback: T, publishedAt?: string): SingletonState<T> {
   const published = useContext(InitialContent)?.[type]?.[0] as T | undefined;
   const [state, setState] = useState<SingletonState<T>>(() => published ? cmsSuccess(published) : ({
     data: fallback,
@@ -171,7 +171,7 @@ export function useCmsSingleton<T>(type: string, fallback: T): SingletonState<T>
     return () => {
       cancelled = true;
     };
-  }, [type]);
+  }, [type, publishedAt]);
 
   return state;
 }

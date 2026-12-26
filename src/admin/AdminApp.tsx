@@ -9,6 +9,8 @@ import {
   TrashIcon,
 } from "@heroicons/react/24/outline";
 import { cn } from "../app/components/ui/utils";
+import { SeasonProvider } from "../app/components/ChristmasOrnament";
+import { ChristmasTrim } from "../app/components/ChristmasTrim";
 import { contentTypes, type ContentType } from "./schema";
 import { TypeIcon } from "./iconMap";
 import { emptyDoc, type AnyDoc, type ContentStore } from "./store";
@@ -139,10 +141,14 @@ function Sidebar({
 
   return (
     <aside className={cn("sticky top-0 flex h-dvh shrink-0 flex-col border-r border-border-subtle bg-surface-panel transition-[width] duration-200", collapsed ? "w-[4.5rem]" : "w-64")}>
-      <div className="flex items-center justify-between gap-2 px-3 py-4">
+      <div className="relative flex items-center justify-between gap-2 px-3 py-4">
+        {collapsed && <ChristmasTrim motif="sprig" className="bottom-0 left-1/2 w-9 -translate-x-1/2 print:hidden" />}
         {!collapsed ? (
           <button onClick={onHome} className="min-w-0 text-left">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-text-accent">Admin</p>
+            <p className="relative w-fit text-[10px] font-semibold uppercase tracking-[0.2em] text-text-accent">
+              Admin
+              <ChristmasTrim motif="sprig" className="bottom-0 left-full ml-2 w-12 print:hidden" />
+            </p>
             <p className="truncate font-serif text-lg text-text-primary">Carole Tonoukouen</p>
           </button>
         ) : null}
@@ -420,7 +426,9 @@ export default function AdminApp() {
 
   if (!content) return <div className="flex min-h-dvh bg-surface-page"><div className="w-64 border-r border-border-subtle bg-surface-panel" /><main className="flex-1"><LoadingShell /></main></div>;
 
-  return (
+  // Refresh only on publication, never from an unsaved or draft setting.
+  const publishedAt = asArray(content.siteSettings)[0]?.publishedAtMeta;
+  const dashboard = (
     <div className="flex min-h-dvh bg-surface-page text-text-primary">
       <a href="#cms-main" className="sr-only z-[100] rounded-md bg-action-strong px-4 py-2 text-text-on-strong focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Aller au contenu principal
@@ -531,4 +539,5 @@ export default function AdminApp() {
       <ToastStack toasts={toasts} onDismiss={dismiss} />
     </div>
   );
+  return <SeasonProvider publishedAt={publishedAt}>{dashboard}</SeasonProvider>;
 }

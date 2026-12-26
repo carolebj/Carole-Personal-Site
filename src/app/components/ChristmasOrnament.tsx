@@ -1,16 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "../routing/LocalizedLink";
-import type { CmsSiteSettings } from "../../cms/types";
 import { usePublishedSeason } from "../../cms/useSeason";
 
-type Season = {
-  siteData: CmsSiteSettings | null;
-  seasonal?: CmsSiteSettings["seasonalFooter"];
-  christmas: boolean;
-};
+type Season = ReturnType<typeof usePublishedSeason> & { christmas: boolean };
 
-const SeasonContext = createContext<Season>({ siteData: null, christmas: false });
+const SeasonContext = createContext<Season>({
+  siteData: null, seasonal: undefined, christmas: false, active: false,
+  selected: "auto", earlyOption: null, showShortcut: false, loading: false, error: null,
+});
 
 export function useSeasonalFooter() {
   return useContext(SeasonContext);
@@ -74,15 +72,15 @@ function usePreviewSnow() {
   return enabled;
 }
 
-// The whole public layout shares one published setting, even during navigation.
-export function SeasonProvider({ children }: { children: ReactNode }) {
-  const { siteData, seasonal, active, loading } = usePublishedSeason();
+// The published status stays distinct from the tab's Preview-only override.
+export function SeasonProvider({ children, publishedAt }: { children: ReactNode; publishedAt?: string }) {
+  const { siteData, seasonal, active, selected, earlyOption, showShortcut, loading, error } = usePublishedSeason(publishedAt);
   // The static HTML outlives the holiday. Activate the scene at visit time.
   const previewSnow = usePreviewSnow();
   const christmas = preview ? previewSnow : !import.meta.env.SSR && !loading && active;
   const value = useMemo(() => ({
-    siteData, seasonal, christmas,
-  }), [siteData, seasonal, christmas]);
+    siteData, seasonal, christmas, active, selected, earlyOption, showShortcut, loading, error,
+  }), [siteData, seasonal, christmas, active, selected, earlyOption, showShortcut, loading, error]);
   return <SeasonContext.Provider value={value}>{children}</SeasonContext.Provider>;
 }
 
