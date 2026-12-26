@@ -21,7 +21,8 @@ import {
 } from "@heroicons/react/24/outline";
 import { contentTypes, type ContentType } from "./schema";
 import { TypeIcon } from "./iconMap";
-import { usePublishedSeason } from "../cms/useSeason";
+import { useSeasonalFooter } from "../app/components/ChristmasOrnament";
+import { ChristmasTrim } from "../app/components/ChristmasTrim";
 import type { AnyDoc, ContentStore } from "./store";
 import { documentCompleteness } from "./validation";
 
@@ -68,7 +69,7 @@ function Kpi({
 type OpenEditor = (type: ContentType, initialField?: string) => void;
 
 function ChristmasShortcut({ onOpen, pending }: { onOpen: OpenEditor; pending: boolean }) {
-  const { active, selected, earlyOption, showShortcut, loading, error } = usePublishedSeason();
+  const { active, selected, earlyOption, showShortcut, loading, error } = useSeasonalFooter();
   const settings = contentTypes.find(type => type.name === "siteSettings");
   if (!settings || !showShortcut) return null;
 
@@ -154,8 +155,13 @@ export default function Overview({
 
   return (
     <div className="mx-auto w-full max-w-5xl px-6 py-10">
-      <h1 className="font-serif text-3xl text-text-primary">Bonjour {firstName}</h1>
-      <p className="mt-2 text-sm text-text-muted">Vue d'ensemble du contenu du site.</p>
+      <div className="relative flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-serif text-3xl text-text-primary [overflow-wrap:anywhere]">Bonjour {firstName}</h1>
+          <p className="mt-2 text-sm text-text-muted">Vue d'ensemble du contenu du site.</p>
+        </div>
+        <ChristmasTrim motif="snowman" className="right-0 bottom-full mb-1 w-14 shrink-0 sm:static! sm:mb-0 sm:w-24 lg:w-28 print:hidden" />
+      </div>
       <ChristmasShortcut onOpen={onOpen} pending={asArray(content.siteSettings)[0]?.status === "draft"} />
 
       <div className="mt-8 grid grid-cols-2 gap-4 xl:grid-cols-5">

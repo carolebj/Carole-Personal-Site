@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { canUseDemoDashboard, isSupabaseConfigured } from "../lib/supabase";
 import { useCmsSingleton } from "./cmsContent";
 import { publishedDemoFooter, seasonStatus, untilNextMidnight } from "./seasonalFooter";
@@ -26,10 +26,11 @@ export function useSeason(mode: unknown) {
   return seasonStatus(mode, date);
 }
 
-export function usePublishedSeason() {
-  const { data: siteData, loading, error } = useCmsSingleton<CmsSiteSettings | null>("siteSettings", null);
-  const [demoFooter] = useState(() =>
+export function usePublishedSeason(publishedAt?: string) {
+  const { data: siteData, loading, error } = useCmsSingleton<CmsSiteSettings | null>("siteSettings", null, publishedAt);
+  const demoFooter = useMemo(() =>
     !isSupabaseConfigured && canUseDemoDashboard() ? publishedDemoFooter() : undefined,
+    [publishedAt],
   );
   const seasonal = siteData?.seasonalFooter ?? demoFooter;
   return { siteData, seasonal, loading, error, ...useSeason(seasonal?.mode) };
